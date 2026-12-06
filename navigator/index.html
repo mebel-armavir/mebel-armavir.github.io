@@ -29,6 +29,9 @@
 <!-- Нижняя зона: всё под большой палец -->
 <div class="bottom">
   <div class="fabs">
+    <button id="btnSettings" class="fab" type="button" aria-label="Настройки голоса">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+    </button>
     <button id="btnVoice" class="fab" type="button" aria-label="Голосовые подсказки"></button>
     <button id="btnLocate" class="fab" type="button" aria-label="Моё местоположение">
       <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>
@@ -46,6 +49,23 @@
       <button id="btnGo" class="primary" type="button">Поехали</button>
       <button id="btnCancel" class="ghost" type="button">Отмена</button>
     </div>
+  </section>
+
+  <section id="settings" class="sheet settings" hidden aria-label="Настройки голоса">
+    <h2>Голос подсказок</h2>
+    <div class="seg" role="group" aria-label="Чей голос">
+      <button type="button" data-src="mine">Мой голос</button>
+      <button type="button" data-src="tts">Голос телефона</button>
+    </div>
+    <p id="packInfo" class="muted"></p>
+    <label class="opt"><span>Обращения «мам», «мамуль»</span><input type="checkbox" id="optPersonal"></label>
+    <label class="opt"><span>Шутки на длинных прямых</span><input type="checkbox" id="optChatter"></label>
+    <div class="actions wrap">
+      <button id="btnTest" class="ghost" type="button">Проверить голос</button>
+      <a class="ghost" href="studio.html">Студия записи</a>
+      <label class="ghost">Загрузить голос из файла<input type="file" id="packFile" accept=".json,application/json" hidden></label>
+    </div>
+    <button id="btnCloseSettings" class="primary full" type="button">Готово</button>
   </section>
 
   <ul id="results" class="results" hidden></ul>

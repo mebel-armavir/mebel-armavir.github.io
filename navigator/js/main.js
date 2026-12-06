@@ -6,8 +6,11 @@ import { initSearch, reverseGeocode } from './search.js';
 import { fetchRoute } from './route.js';
 import { createNav } from './nav.js';
 import { bounds } from './geo.js';
-import { spokenDistance } from './instructions.js';
 import * as voice from './voice.js';
+import * as assistant from './assistant.js';
+import * as prefs from './settings.js';
+import { ITEMS } from './phrases.js';
+import * as pack from './voicepack.js';
 import * as ui from './ui.js';
 
 const S = {
@@ -19,6 +22,8 @@ const S = {
   firstFix: true,
   req: null,         // текущий запрос маршрута
   lastReroute: 0,
+  lastFixAt: 0,      // когда пришла последняя точка GPS
+  gpsLost: false,
 };
 
 const map = createMap('map');
@@ -32,6 +37,8 @@ startGps(onFix, (err) => ui.toast(gpsErrorText(err), 6000));
 
 function onFix(fix) {
   S.me = fix;
+  S.lastFixAt = Date.now();
+  if (S.gpsLost) { S.gpsLost = false; if (S.mode === 'nav') assistant.gpsBack(); }
   if (!car) car = createCarMarker(map, CONFIG.car.color);
   car.setLngLat([fix.lng, fix.lat]);
   if (fix.heading != null) car.setRotation(fix.heading);
@@ -184,11 +191,12 @@ const nav = createNav({
   onUpdate: (p) => {
     ui.showManeuver(p.step, p.toNext);
     ui.setStats(p.remaining, p.timeLeft);
+    assistant.tick(p);
   },
   onReroute: async () => {
     if (Date.now() - S.lastReroute < CONFIG.rerouteCooldownMs) return;
     S.lastReroute = Date.now();
-    voice.say('Перестраиваю маршрут');
+    assistant.reroute();
     await buildRoute({ silent: true });
   },
   onArrive: () => {
@@ -212,7 +220,7 @@ ui.el.go.addEventListener('click', async () => {
   ui.setLocateActive(true);
   nav.load(S.route);
   keepAwake(true);
-  voice.say(`Поехали. Ехать ${spokenDistance(S.route.distance)}`);
+  assistant.start();
   nav.update(S.me);
   camera(S.me);
 });
@@ -255,6 +263,79 @@ async function keepAwake(on) {
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && S.mode === 'nav') keepAwake(true);
+});
+
+// Сигнал GPS пропал больше чем на 15 секунд во время поездки — говорим об этом (это реальное событие)
+setInterval(() => {
+  if (S.mode === 'nav' && !S.gpsLost && S.lastFixAt && Date.now() - S.lastFixAt > 15000) {
+    S.gpsLost = true;
+    assistant.gpsLost();
+  }
+}, 5000);
+
+// ---------- Настройки голоса ----------
+const st = {
+  panel: document.getElementById('settings'),
+  open: document.getElementById('btnSettings'),
+  close: document.getElementById('btnCloseSettings'),
+  personal: document.getElementById('optPersonal'),
+  chatter: document.getElementById('optChatter'),
+  info: document.getElementById('packInfo'),
+  test: document.getElementById('btnTest'),
+  file: document.getElementById('packFile'),
+  src: [...document.querySelectorAll('[data-src]')],
+};
+
+async function showPackInfo() {
+  let meta = null;
+  let ids = [];
+  try { meta = await pack.getMeta(); ids = await pack.clipIds(); } catch { /* нет IndexedDB */ }
+  const req = ITEMS.filter((i) => i.req);
+  const reqDone = req.filter((i) => ids.includes(i.id)).length;
+  if (!meta?.consent || !ids.length) {
+    st.info.textContent = 'Записей пока нет — звучит голос телефона. Запиши фразы в студии или загрузи файл.';
+  } else {
+    st.info.textContent = `Голос: ${meta.owner}. Записано ${ids.length} из ${ITEMS.length}, для навигации ${reqDone} из ${req.length}.` +
+      (reqDone < req.length ? ' Недостающие подсказки скажет голос телефона.' : '');
+  }
+}
+
+function syncSettings() {
+  const p = prefs.get();
+  st.src.forEach((b) => b.classList.toggle('on', b.dataset.src === p.source));
+  st.personal.checked = p.personal;
+  st.chatter.checked = p.chatter;
+  st.chatter.disabled = false;
+}
+
+st.open.addEventListener('click', () => {
+  syncSettings();
+  showPackInfo();
+  st.panel.hidden = false;
+});
+st.close.addEventListener('click', () => { st.panel.hidden = true; });
+st.src.forEach((b) => b.addEventListener('click', () => { prefs.set({ source: b.dataset.src }); syncSettings(); }));
+st.personal.addEventListener('change', () => prefs.set({ personal: st.personal.checked }));
+st.chatter.addEventListener('change', () => prefs.set({ chatter: st.chatter.checked }));
+st.test.addEventListener('click', () => {
+  voice.unlock();
+  if (!voice.isEnabled()) { voice.setEnabled(true); ui.setVoiceButton(true); }
+  assistant.test();
+});
+st.file.addEventListener('change', async (e) => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  try {
+    const n = await pack.importPack(f);
+    voice.clearCache();
+    prefs.set({ source: 'mine' });
+    syncSettings();
+    await showPackInfo();
+    ui.toast(`Голос загружен: ${n} фраз`);
+  } catch (err) {
+    ui.toast(err.message, 5000);
+  }
+  e.target.value = '';
 });
 
 // ---------- Офлайн-оболочка ----------

@@ -1,46 +1,138 @@
-// Голосовые подсказки. Сейчас — встроенный синтез речи телефона (бесплатно, работает офлайн).
-// Следующий этап «свой голос»: say() будет проигрывать фразы, записанные человеком с его согласия.
+// Озвучка. Два источника:
+//  1) записи владельца голоса (сделаны в studio.html с его согласием) — склеиваются из коротких фраз;
+//  2) голос телефона — если записей нет, какой-то фразы не хватает или так выбрано в настройках.
+// Важные подсказки перебивают болтовню, болтовня никогда не перебивает подсказки.
+import { getClip } from './voicepack.js';
+import { get as prefs } from './settings.js';
+
 const KEY = 'nav.voice';
 let enabled = true;
-let ruVoice = null;
-
 try { enabled = localStorage.getItem(KEY) !== 'off'; } catch { /* приватный режим */ }
 
-const supported = 'speechSynthesis' in window;
-
+const ttsOk = 'speechSynthesis' in window;
+let ruVoice = null;
 function pickVoice() {
-  const voices = speechSynthesis.getVoices();
-  ruVoice = voices.find((v) => v.lang?.toLowerCase().startsWith('ru') && v.localService) ||
-            voices.find((v) => v.lang?.toLowerCase().startsWith('ru')) || null;
+  const vs = speechSynthesis.getVoices();
+  ruVoice = vs.find((v) => v.lang?.toLowerCase().startsWith('ru') && v.localService) ||
+            vs.find((v) => v.lang?.toLowerCase().startsWith('ru')) || null;
 }
-if (supported) {
-  pickVoice();
-  speechSynthesis.addEventListener?.('voiceschanged', pickVoice);
+if (ttsOk) { pickVoice(); speechSynthesis.addEventListener?.('voiceschanged', pickVoice); }
+
+let ctx = null;
+function audio() {
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) ctx = new AC();
+  }
+  return ctx;
 }
 
-// iPhone разрешает звук только после нажатия — вызываем из обработчика кнопки
+// iPhone разрешает звук только после нажатия — вызывать из обработчика кнопки
 export function unlock() {
-  if (!supported) return;
-  const u = new SpeechSynthesisUtterance(' ');
-  u.volume = 0;
-  speechSynthesis.speak(u);
+  if (ttsOk) {
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0;
+    speechSynthesis.speak(u);
+  }
+  const c = audio();
+  if (c) {
+    c.resume?.();
+    const s = c.createBufferSource();
+    s.buffer = c.createBuffer(1, 1, 22050);
+    s.connect(c.destination);
+    s.start(0);
+  }
 }
 
-export function say(text) {
-  if (!enabled || !supported || !text) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'ru-RU';
-  if (ruVoice) u.voice = ruVoice;
-  u.rate = 1.03;
-  speechSynthesis.speak(u);
+const cache = new Map();
+export function clearCache() { cache.clear(); }
+
+async function buffer(id) {
+  if (cache.has(id)) return cache.get(id);
+  const data = await getClip(id).catch(() => null);
+  if (!data || !audio()) return null;
+  const b = await new Promise((res) => ctx.decodeAudioData(data.slice(0), res, () => res(null)));
+  if (b) cache.set(id, b);
+  return b;
 }
 
-export const isEnabled = () => enabled && supported;
-export const isSupported = () => supported;
+let current = null;   // {priority, stop()}
+let lastEnd = 0;
+export const lastSpokeAt = () => (current ? Date.now() : lastEnd);
+
+function finish(job, res) {
+  if (current === job) { current = null; lastEnd = Date.now(); }
+  res();
+}
+
+function playBuffers(bufs, priority) {
+  return new Promise((res) => {
+    ctx.resume?.();
+    let t = ctx.currentTime + 0.05;
+    const nodes = bufs.map((b) => {
+      const s = ctx.createBufferSource();
+      s.buffer = b;
+      s.connect(ctx.destination);
+      s.start(t);
+      t += b.duration + 0.07;
+      return s;
+    });
+    const job = { priority, stop() { nodes.forEach((n) => { try { n.stop(); } catch { /* уже */ } }); finish(job, res); } };
+    nodes[nodes.length - 1].onended = () => finish(job, res);
+    current = job;
+  });
+}
+
+function playTts(text, priority) {
+  return new Promise((res) => {
+    if (!ttsOk || !text) { res(); return; }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ru-RU';
+    if (ruVoice) u.voice = ruVoice;
+    u.rate = 1.03;
+    const job = { priority, stop() { speechSynthesis.cancel(); finish(job, res); } };
+    u.onend = u.onerror = () => finish(job, res);
+    setTimeout(() => finish(job, res), 15000); // страховка, если onend не пришёл
+    current = job;
+    speechSynthesis.speak(u);
+  });
+}
+
+// ids — фразы из каталога; text — то же самое словами для голоса телефона
+// priority: 0 болтовня, 1 прощание, 2 подсказка, 3 манёвр прямо сейчас
+export async function speak({ ids = [], text = '', priority = 2 }) {
+  if (!enabled) return;
+  if (current) {
+    if (priority === 0 || priority < current.priority) return;
+    current.stop();
+  }
+  if (prefs().source === 'mine' && ids.length && audio()) {
+    const bufs = await Promise.all(ids.map(buffer));
+    if (bufs.every(Boolean)) {
+      // пока грузились записи, могла начаться другая фраза
+      if (current) {
+        if (current.priority > priority || priority === 0) return;
+        current.stop();
+      }
+      return playBuffers(bufs, priority);
+    }
+  }
+  if (current) {
+    if (current.priority > priority || priority === 0) return;
+    current.stop();
+  }
+  return playTts(text, priority);
+}
+
+// Простая фраза голосом телефона (служебные сообщения)
+export function say(text) { return speak({ text, priority: 2 }); }
+
+export const isEnabled = () => enabled && (ttsOk || !!(window.AudioContext || window.webkitAudioContext));
+export const isSupported = () => ttsOk || !!(window.AudioContext || window.webkitAudioContext);
 
 export function setEnabled(on) {
   enabled = on;
-  if (!on && supported) speechSynthesis.cancel();
+  if (!on) current?.stop();
   try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch { /* ок */ }
 }

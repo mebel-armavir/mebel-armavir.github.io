@@ -1,8 +1,7 @@
 // Ведение по маршруту: где я на линии, какой следующий манёвр, когда говорить, съехал ли я
 import { CONFIG } from './config.js';
 import { snap, cumulative, distance } from './geo.js';
-import { phrase, lowerFirst, spokenDistance } from './instructions.js';
-import { say } from './voice.js';
+import * as assistant from './assistant.js';
 
 export function createNav({ onUpdate, onReroute, onArrive }) {
   let r = null;
@@ -65,7 +64,7 @@ export function createNav({ onUpdate, onReroute, onArrive }) {
     const end = r.coords[n - 1];
     if (remaining < CONFIG.arriveMeters || distance(fix, { lng: end[0], lat: end[1] }) < CONFIG.arriveMeters) {
       active = false;
-      say('Вы прибыли');
+      assistant.arrived(r.steps[r.steps.length - 1]);
       onArrive();
       return;
     }
@@ -96,26 +95,23 @@ export function createNav({ onUpdate, onReroute, onArrive }) {
     const v = speed ?? 10;
 
     if (step.type === 'arrive') {
-      if (!f.near && d <= (v > 15 ? 600 : 250)) {
-        f.near = true;
-        say(`Через ${spokenDistance(d)} пункт назначения`);
-      }
+      if (!f.near && d <= (v > 15 ? 500 : 300)) { f.near = true; assistant.arriveNear(d); }
       return;
     }
     // «Продолжайте прямо» на смене названия улицы — не болтаем
     if ((step.type === 'new name' || step.type === 'continue') && (!step.modifier || step.modifier === 'straight')) return;
 
-    const far = v > 22 ? 1500 : 600;   // трасса / город
-    const near = v > 22 ? 450 : 200;
+    // Пороги совпадают с записанными расстояниями: 2 км / 500 м на трассе, 500 / 200 м в городе
+    const far = v > 22 ? 2000 : 500;
+    const near = v > 22 ? 500 : 200;
     const now = Math.max(35, v * 3.5);
-    const text = phrase(step);
 
     if (d <= now) {
-      if (!f.now) { f.now = f.near = f.far = true; say(text); }
+      if (!f.now) { f.now = f.near = f.far = true; assistant.maneuver(step, d, 'now'); }
     } else if (d <= near) {
-      if (!f.near) { f.near = f.far = true; say(`Через ${spokenDistance(d)} ${lowerFirst(text)}`); }
+      if (!f.near) { f.near = f.far = true; assistant.maneuver(step, d, 'near'); }
     } else if (d <= far) {
-      if (!f.far) { f.far = true; say(`Через ${spokenDistance(d)} ${lowerFirst(text)}`); }
+      if (!f.far) { f.far = true; assistant.maneuver(step, d, 'far'); }
     }
   }
 

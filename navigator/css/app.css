@@ -77,3 +77,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--route);outline-
 .car{width:34px;height:60px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
 .car svg{display:block}
 .pin{width:36px;height:48px}
+
+/* Настройки голоса */
+.settings{position:relative;z-index:8;max-height:72vh;overflow:auto}
+.settings h2{margin:0 0 12px;font-size:20px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:5px;border-radius:16px}
+.seg button{height:50px;border-radius:12px;font-weight:600;color:var(--mute)}
+.seg button.on{background:var(--panel2);color:var(--ink)}
+.muted{color:var(--mute);font-size:14px;margin:10px 2px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;border-top:1px solid #242c38;font-size:16px}
+.opt input{width:26px;height:26px;accent-color:var(--accent);flex:none}
+.actions.wrap{flex-wrap:wrap;margin:12px 0}
+.actions.wrap .ghost{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);height:52px;font-size:15px}
+.primary.full{width:100%;flex:none}

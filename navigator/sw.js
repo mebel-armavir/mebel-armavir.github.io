@@ -1,6 +1,6 @@
 // Service worker: приложение открывается без сети, просмотренные участки карты остаются в кэше.
 // Полный офлайн (скачать область заранее + маршруты без интернета) — этап 3, см. README.
-const SHELL = 'nav-shell-v1';
+const SHELL = 'nav-shell-v2';
 const TILES = 'nav-tiles-v1';
 const MAX_TILES = 4000;
 
@@ -8,6 +8,7 @@ const SHELL_FILES = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest',
   'js/main.js', 'js/config.js', 'js/map.js', 'js/gps.js', 'js/search.js', 'js/route.js',
   'js/nav.js', 'js/geo.js', 'js/instructions.js', 'js/icons.js', 'js/voice.js', 'js/ui.js',
+  'js/phrases.js', 'js/assistant.js', 'js/settings.js', 'js/voicepack.js', 'js/studio.js', 'studio.html',
   'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
