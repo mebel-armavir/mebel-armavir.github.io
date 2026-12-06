@@ -1,0 +1,263 @@
+// Точка входа: связывает карту, GPS, поиск, маршрут, ведение и голос
+import { CONFIG } from './config.js';
+import { createMap, drawRoute, clearRoute, createCarMarker, setDestMarker } from './map.js';
+import { startGps, gpsErrorText } from './gps.js';
+import { initSearch, reverseGeocode } from './search.js';
+import { fetchRoute } from './route.js';
+import { createNav } from './nav.js';
+import { bounds } from './geo.js';
+import { spokenDistance } from './instructions.js';
+import * as voice from './voice.js';
+import * as ui from './ui.js';
+
+const S = {
+  me: null,          // последняя точка GPS
+  dest: null,        // куда едем
+  route: null,       // текущий маршрут
+  mode: 'browse',    // browse | preview | nav
+  follow: true,      // камера следит за машиной
+  firstFix: true,
+  req: null,         // текущий запрос маршрута
+  lastReroute: 0,
+};
+
+const map = createMap('map');
+const mapReady = new Promise((res) => map.once('load', res));
+let car = null;
+
+// ---------- GPS ----------
+if (!window.isSecureContext) ui.toast(gpsErrorText(), 8000);
+
+startGps(onFix, (err) => ui.toast(gpsErrorText(err), 6000));
+
+function onFix(fix) {
+  S.me = fix;
+  if (!car) car = createCarMarker(map, CONFIG.car.color);
+  car.setLngLat([fix.lng, fix.lat]);
+  if (fix.heading != null) car.setRotation(fix.heading);
+
+  if (S.firstFix) {
+    S.firstFix = false;
+    if (S.mode === 'browse') map.flyTo({ center: [fix.lng, fix.lat], zoom: 15.5, duration: 2200 });
+    ui.setLocateActive(true);
+  } else if (S.follow) {
+    camera(fix);
+  }
+  if (S.mode === 'nav') nav.update(fix);
+}
+
+function camera(fix) {
+  if (S.mode === 'nav') {
+    const v = fix.speed ?? 0;
+    map.easeTo({
+      center: [fix.lng, fix.lat],
+      bearing: fix.heading ?? map.getBearing(),
+      pitch: 55,
+      zoom: v > 22 ? 15 : v > 11 ? 16 : 17,
+      padding: { top: Math.round(window.innerHeight * 0.38), bottom: 0, left: 0, right: 0 },
+      duration: 950,
+      easing: (t) => t,
+    });
+  } else {
+    map.easeTo({ center: [fix.lng, fix.lat], duration: 600 });
+  }
+}
+
+// Любое касание карты пальцем отключает слежение
+map.on('movestart', (e) => {
+  if (e.originalEvent) { S.follow = false; ui.setLocateActive(false); }
+});
+
+ui.el.locate.addEventListener('click', () => {
+  if (!S.me) { ui.toast('Ищу спутники…'); return; }
+  S.follow = true;
+  ui.setLocateActive(true);
+  if (S.mode === 'nav') camera(S.me);
+  else map.flyTo({ center: [S.me.lng, S.me.lat], zoom: Math.max(map.getZoom(), 15.5), bearing: 0, pitch: 0, duration: 900 });
+});
+
+// ---------- Голос ----------
+ui.setVoiceButton(voice.isEnabled());
+ui.el.voice.addEventListener('click', () => {
+  if (!voice.isSupported()) { ui.toast('Этот браузер не умеет говорить'); return; }
+  const on = !voice.isEnabled();
+  voice.setEnabled(on);
+  ui.setVoiceButton(on);
+  if (on) { voice.unlock(); voice.say('Голосовые подсказки включены'); }
+});
+
+// ---------- Поиск ----------
+const search = initSearch({
+  form: ui.el.search,
+  input: ui.el.q,
+  list: ui.el.results,
+  clearBtn: ui.el.clearQ,
+  getBias: () => S.me || map.getCenter(),
+  onPick: setDestination,
+});
+
+// Долгое нажатие на карту — точка назначения
+let lpTimer = null;
+let lpStart = null;
+map.on('touchstart', (e) => {
+  if (S.mode === 'nav' || e.originalEvent.touches.length !== 1) return;
+  lpStart = e.point;
+  const lngLat = e.lngLat;
+  lpTimer = setTimeout(() => pickPoint(lngLat), 600);
+});
+map.on('touchmove', (e) => {
+  if (lpStart && (Math.abs(e.point.x - lpStart.x) > 10 || Math.abs(e.point.y - lpStart.y) > 10)) clearTimeout(lpTimer);
+});
+map.on('touchend', () => clearTimeout(lpTimer));
+map.on('touchcancel', () => clearTimeout(lpTimer));
+map.on('contextmenu', (e) => { if (S.mode !== 'nav') pickPoint(e.lngLat); });
+
+async function pickPoint(lngLat) {
+  navigator.vibrate?.(30);
+  const place = await reverseGeocode(lngLat);
+  ui.el.q.value = place.name;
+  ui.el.clearQ.hidden = false;
+  setDestination(place);
+}
+
+// ---------- Маршрут ----------
+function setDestination(place) {
+  S.dest = place;
+  S.mode = 'preview';
+  S.follow = false;
+  ui.setLocateActive(false);
+  setDestMarker(map, [place.lng, place.lat]);
+  buildRoute();
+}
+
+async function buildRoute({ silent = false } = {}) {
+  if (!S.dest) return null;
+  let from = S.me;
+  if (!from) {
+    const c = map.getCenter();
+    from = { lng: c.lng, lat: c.lat };
+    ui.toast('GPS ещё не найден — маршрут от центра карты');
+  }
+  S.req?.abort();
+  const ac = new AbortController();
+  S.req = ac;
+  if (!silent) ui.sheetLoading(S.dest);
+
+  try {
+    const route = await fetchRoute(from, S.dest, ac.signal);
+    route.fromGps = !!S.me;
+    await mapReady;
+    if (ac.signal.aborted || !S.dest) return null;
+    S.route = route;
+    drawRoute(map, route.coords);
+    if (S.mode === 'nav') {
+      nav.load(route);
+    } else {
+      ui.showPreview(S.dest, route);
+      fitRoute(route);
+    }
+    return route;
+  } catch (e) {
+    if (e.name === 'AbortError') return null;
+    ui.toast(e.message || 'Не удалось построить маршрут', 5000);
+    if (!silent) ui.sheetError();
+    return null;
+  }
+}
+
+function fitRoute(route) {
+  const sheetH = ui.el.sheet.getBoundingClientRect().height || 220;
+  const wide = window.innerWidth >= 720;
+  map.fitBounds(bounds(route.coords), {
+    padding: {
+      top: 70,
+      bottom: wide ? 60 : sheetH + 110,
+      left: wide ? 480 : 40,
+      right: wide ? 100 : 40,
+    },
+    bearing: 0, pitch: 0, duration: 900, maxZoom: 16,
+  });
+}
+
+// ---------- Ведение ----------
+const nav = createNav({
+  onUpdate: (p) => {
+    ui.showManeuver(p.step, p.toNext);
+    ui.setStats(p.remaining, p.timeLeft);
+  },
+  onReroute: async () => {
+    if (Date.now() - S.lastReroute < CONFIG.rerouteCooldownMs) return;
+    S.lastReroute = Date.now();
+    voice.say('Перестраиваю маршрут');
+    await buildRoute({ silent: true });
+  },
+  onArrive: () => {
+    ui.toast('Вы на месте', 5000);
+    stopNav();
+  },
+});
+
+ui.el.go.addEventListener('click', async () => {
+  if (!S.route) return;
+  if (!S.me) { ui.toast('Нужна геопозиция, чтобы вести по маршруту', 5000); return; }
+  voice.unlock();
+  if (!S.route.fromGps) {
+    ui.toast('Перестраиваю от твоего местоположения');
+    if (!(await buildRoute())) return;
+  }
+  S.mode = 'nav';
+  S.follow = true;
+  search.hide();
+  ui.navMode(true);
+  ui.setLocateActive(true);
+  nav.load(S.route);
+  keepAwake(true);
+  voice.say(`Поехали. Ехать ${spokenDistance(S.route.distance)}`);
+  nav.update(S.me);
+  camera(S.me);
+});
+
+ui.el.cancel.addEventListener('click', () => {
+  if (S.mode === 'nav') stopNav();
+  else resetRoute();
+});
+
+function stopNav() {
+  nav.stop();
+  keepAwake(false);
+  ui.navMode(false);
+  resetRoute();
+  if (S.me) {
+    S.follow = true;
+    map.easeTo({ center: [S.me.lng, S.me.lat], zoom: 15.5, pitch: 0, bearing: 0,
+      padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 900 });
+  }
+}
+
+function resetRoute() {
+  S.req?.abort();
+  S.mode = 'browse';
+  S.dest = null;
+  S.route = null;
+  clearRoute(map);
+  setDestMarker(map, null);
+  search.clear();
+  ui.hideSheet();
+}
+
+// Экран не гаснет во время поездки (где поддерживается)
+let wake = null;
+async function keepAwake(on) {
+  try {
+    if (on && 'wakeLock' in navigator) wake = await navigator.wakeLock.request('screen');
+    else if (!on && wake) { await wake.release(); wake = null; }
+  } catch { /* не критично */ }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && S.mode === 'nav') keepAwake(true);
+});
+
+// ---------- Офлайн-оболочка ----------
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}

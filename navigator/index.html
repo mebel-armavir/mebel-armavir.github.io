@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Навигатор">
+<title>Навигатор</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="map" aria-label="Карта"></div>
+
+<!-- Панель манёвра (видна во время ведения) -->
+<section id="maneuver" class="maneuver" hidden>
+  <div class="m-icon" id="mIcon"></div>
+  <div class="m-text"><b id="mDist"></b><span id="mName"></span></div>
+</section>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<!-- Нижняя зона: всё под большой палец -->
+<div class="bottom">
+  <div class="fabs">
+    <button id="btnVoice" class="fab" type="button" aria-label="Голосовые подсказки"></button>
+    <button id="btnLocate" class="fab" type="button" aria-label="Моё местоположение">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>
+    </button>
+  </div>
+
+  <section id="sheet" class="sheet" hidden>
+    <div class="dest"><b id="destName"></b><span id="destAddr"></span></div>
+    <div class="stats">
+      <div><b id="sTime">—</b><span>в пути</span></div>
+      <div><b id="sDist">—</b><span>осталось</span></div>
+      <div><b id="sArrive">—</b><span>прибытие</span></div>
+    </div>
+    <div class="actions">
+      <button id="btnGo" class="primary" type="button">Поехали</button>
+      <button id="btnCancel" class="ghost" type="button">Отмена</button>
+    </div>
+  </section>
+
+  <ul id="results" class="results" hidden></ul>
+  <form id="searchForm" class="search" autocomplete="off" role="search">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="q" type="search" placeholder="Куда едем? Город, улица, место" enterkeyhint="search" aria-label="Поиск адреса">
+    <button type="button" id="clearQ" class="icon-btn" aria-label="Очистить" hidden>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </form>
+  <p class="hint" id="hint">Найди адрес или зажми точку на карте</p>
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
