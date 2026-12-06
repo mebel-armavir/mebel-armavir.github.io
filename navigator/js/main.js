@@ -91,6 +91,7 @@ ui.el.voice.addEventListener('click', () => {
   voice.setEnabled(on);
   ui.setVoiceButton(on);
   if (on) { voice.unlock(); voice.say('Голосовые подсказки включены'); }
+  else ui.toast('Звук выключен. Нажми ещё раз, чтобы включить');
 });
 
 // ---------- Поиск ----------

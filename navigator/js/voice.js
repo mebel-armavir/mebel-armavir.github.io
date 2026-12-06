@@ -2,7 +2,7 @@
 //  1) записи владельца голоса (сделаны в studio.html с его согласием) — склеиваются из коротких фраз;
 //  2) голос телефона — если записей нет, какой-то фразы не хватает или так выбрано в настройках.
 // Важные подсказки перебивают болтовню, болтовня никогда не перебивает подсказки.
-import { getClip } from './voicepack.js';
+import { getClip, clipIds } from './voicepack.js';
 import { get as prefs } from './settings.js';
 
 const KEY = 'nav.voice';
@@ -27,13 +27,28 @@ function audio() {
   return ctx;
 }
 
+// Какие записи есть на телефоне — знаем заранее, чтобы не ждать базу в момент нажатия
+let available = new Set();
+export async function refreshAvailable() {
+  try { available = new Set(await clipIds()); } catch { available = new Set(); }
+}
+refreshAvailable();
+
+// Звук как у плеера: играет даже при беззвучном режиме iPhone (Safari 17+)
+function playbackSession() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* старый iOS */ }
+}
+
 // iPhone разрешает звук только после нажатия — вызывать из обработчика кнопки
+let unlockedAt = 0;
 export function unlock() {
-  if (ttsOk) {
+  playbackSession();
+  if (ttsOk && !unlockedAt) {
     const u = new SpeechSynthesisUtterance(' ');
     u.volume = 0;
     speechSynthesis.speak(u);
   }
+  unlockedAt = Date.now();
   const c = audio();
   if (c) {
     c.resume?.();
@@ -45,7 +60,7 @@ export function unlock() {
 }
 
 const cache = new Map();
-export function clearCache() { cache.clear(); }
+export function clearCache() { cache.clear(); refreshAvailable(); }
 
 async function buffer(id) {
   if (cache.has(id)) return cache.get(id);
@@ -83,19 +98,28 @@ function playBuffers(bufs, priority) {
   });
 }
 
+let keepRef = null; // Safari теряет фразу, если на неё нет ссылки
 function playTts(text, priority) {
   return new Promise((res) => {
     if (!ttsOk || !text) { res(); return; }
-    speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'ru-RU';
     if (ruVoice) u.voice = ruVoice;
     u.rate = 1.03;
+    keepRef = u;
     const job = { priority, stop() { speechSynthesis.cancel(); finish(job, res); } };
     u.onend = u.onerror = () => finish(job, res);
     setTimeout(() => finish(job, res), 15000); // страховка, если onend не пришёл
     current = job;
-    speechSynthesis.speak(u);
+    const busy = speechSynthesis.speaking || speechSynthesis.pending;
+    if (!busy || Date.now() - unlockedAt < 1500) {
+      // Сразу, в том же нажатии. Пустую «разблокирующую» фразу не отменяем:
+      // после cancel() Safari пропускает следующую фразу
+      speechSynthesis.speak(u);
+    } else {
+      speechSynthesis.cancel();
+      setTimeout(() => speechSynthesis.speak(u), 150);
+    }
   });
 }
 
@@ -107,7 +131,8 @@ export async function speak({ ids = [], text = '', priority = 2 }) {
     if (priority === 0 || priority < current.priority) return;
     current.stop();
   }
-  if (prefs().source === 'mine' && ids.length && audio()) {
+  // Записи — только если есть все нужные; иначе сразу голос телефона, без ожидания базы
+  if (prefs().source === 'mine' && ids.length && ids.every((id) => available.has(id)) && audio()) {
     const bufs = await Promise.all(ids.map(buffer));
     if (bufs.every(Boolean)) {
       // пока грузились записи, могла начаться другая фраза
