@@ -1,6 +1,6 @@
 // Service worker: приложение открывается без сети, просмотренные участки карты остаются в кэше.
 // Полный офлайн (скачать область заранее + маршруты без интернета) — этап 3, см. README.
-const SHELL = 'nav-shell-v4';
+const SHELL = 'nav-shell-v5';
 const TILES = 'nav-tiles-v1';
 const MAX_TILES = 4000;
 

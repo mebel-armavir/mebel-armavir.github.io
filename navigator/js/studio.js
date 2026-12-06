@@ -20,8 +20,9 @@ function toast(t, ms = 3000) {
   tTimer = setTimeout(() => { $('toast').hidden = true; }, ms);
 }
 
-const MIC = '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg>';
-const STOP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+const MIC_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>';
+const recLabel = (done) => `${MIC_ICON}<span>${done ? 'Перезаписать' : 'Записать'}</span>`;
+const STOP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>Стоп</span>';
 const DEL = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
 const PLAY = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
 
@@ -52,7 +53,7 @@ function render() {
       const rb = document.createElement('button');
       rb.className = 'rec';
       rb.type = 'button';
-      rb.innerHTML = MIC;
+      rb.innerHTML = recLabel(have.has(it.id));
       rb.setAttribute('aria-label', 'Записать: ' + it.text);
       rb.disabled = !meta;
       rb.addEventListener('click', () => toggleRec(it.id, rb, li));
@@ -75,10 +76,11 @@ function render() {
         li.classList.remove('done');
         pb.hidden = true;
         db.hidden = true;
+        rb.innerHTML = recLabel(false);
         stats();
         toast('Запись удалена. Нажми красную кнопку, чтобы записать заново');
       });
-      li.append(txt, db, pb, rb);
+      li.append(txt, rb, pb, db);
       ul.append(li);
     }
     card.append(ul);
@@ -130,25 +132,45 @@ $('btnWipe').addEventListener('click', async () => {
 });
 
 // ---------- Запись ----------
+let busy = false; // пока ждём микрофон или сохраняем — повторные касания не ломают запись
+
+function setBtn(btn, state, done) {
+  btn.classList.toggle('on', state === 'rec');
+  btn.classList.toggle('wait', state === 'wait');
+  if (state === 'rec') btn.innerHTML = STOP;
+  else if (state === 'wait') btn.innerHTML = '<span>Секунду…</span>';
+  else btn.innerHTML = recLabel(done);
+}
+
 async function toggleRec(id, btn, li) {
-  if (rec) { const same = rec.id === id; rec.recorder.stop(); if (same) return; }
+  if (rec) {
+    const same = rec.id === id;
+    if (rec.recorder.state === 'recording') rec.recorder.stop();
+    if (same) return;
+  }
+  if (busy) return;
+  busy = true;
+  navigator.vibrate?.(15);
+  setBtn(btn, 'wait');   // сразу видно, что нажатие прошло
   try {
     stream ??= await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     });
   } catch {
+    busy = false;
+    setBtn(btn, 'idle', have.has(id));
     toast('Нет доступа к микрофону. Разреши его в настройках браузера', 5000);
     return;
   }
   audio().resume?.();
   const recorder = new MediaRecorder(stream);
   const chunks = [];
+  const cur = { id, recorder, btn, timer: 0 };
   recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
   recorder.onstop = async () => {
     clearTimeout(cur.timer);
-    btn.classList.remove('on');
-    btn.innerHTML = MIC;
     if (rec === cur) rec = null;
+    setBtn(btn, 'wait');
     try {
       const raw = await new Blob(chunks, { type: recorder.mimeType }).arrayBuffer();
       const decoded = await new Promise((res, rej) => audio().decodeAudioData(raw, res, rej));
@@ -163,13 +185,15 @@ async function toggleRec(id, btn, li) {
       play([id]);
     } catch {
       toast('Не получилось сохранить запись, попробуй ещё раз');
+    } finally {
+      setBtn(btn, 'idle', have.has(id));
     }
   };
-  const cur = { id, recorder, btn, timer: setTimeout(() => recorder.state === 'recording' && recorder.stop(), 8000) };
-  rec = cur;
-  btn.classList.add('on');
-  btn.innerHTML = STOP;
   recorder.start();
+  cur.timer = setTimeout(() => recorder.state === 'recording' && recorder.stop(), 8000);
+  rec = cur;
+  busy = false;
+  setBtn(btn, 'rec');
 }
 
 // Моно 24 кГц, обрезка тишины по краям, громкость к одному уровню, мягкие края
