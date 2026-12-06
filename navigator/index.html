@@ -65,6 +65,13 @@
       <a class="ghost" href="studio.html">Студия записи</a>
       <label class="ghost">Загрузить голос из файла<input type="file" id="packFile" accept=".json,application/json" hidden></label>
     </div>
+    <h2 class="sub">Офлайн-карта</h2>
+    <p id="offInfo" class="muted">Проверяю…</p>
+    <div class="progress" id="offProg" hidden><i id="offBar"></i></div>
+    <div class="actions wrap">
+      <button id="btnOffDl" class="ghost" type="button" hidden>Скачать</button>
+      <button id="btnOffDel" class="ghost" type="button" hidden>Удалить офлайн-карту</button>
+    </div>
     <button id="btnCloseSettings" class="primary full" type="button">Готово</button>
   </section>
 
@@ -80,6 +87,7 @@
 </div>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/pmtiles@3.0.6/dist/pmtiles.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

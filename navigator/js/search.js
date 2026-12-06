@@ -1,5 +1,6 @@
 // Поиск городов и адресов по данным OpenStreetMap (Photon)
 import { CONFIG } from './config.js';
+import * as offline from './offline/packs.js';
 
 export function toPlace(f) {
   const p = f.properties || {};
@@ -42,24 +43,40 @@ export function initSearch({ form, input, list, clearBtn, getBias, onPick, onOpe
   async function run(q) {
     ac?.abort();
     ac = new AbortController();
+    const my = ac;
     const b = getBias();
-    let url = `${CONFIG.geocoder}?q=${encodeURIComponent(q)}&limit=8`;
-    if (b) url += `&lat=${b.lat.toFixed(5)}&lon=${b.lng.toFixed(5)}`;
+    const bias = b ? { lng: b.lng, lat: b.lat } : null;
+    const hasPack = await offline.ready();
+    if (navigator.onLine || !hasPack) {
+      let url = `${CONFIG.geocoder}?q=${encodeURIComponent(q)}&limit=8`;
+      if (bias) url += `&lat=${bias.lat.toFixed(5)}&lon=${bias.lng.toFixed(5)}`;
+      const timer = hasPack ? setTimeout(() => my.abort(), 5000) : 0;
+      try {
+        const r = await fetch(url, { signal: my.signal });
+        if (!r.ok) throw new Error(String(r.status));
+        const j = await r.json();
+        clearTimeout(timer);
+        render((j.features || []).map(toPlace));
+        return;
+      } catch (e) {
+        clearTimeout(timer);
+        if (ac !== my) return; // уже идёт новый поиск
+        if (!hasPack) { if (e.name !== 'AbortError') message('Поиск недоступен. Проверь интернет'); return; }
+      }
+    }
     try {
-      const r = await fetch(url, { signal: ac.signal });
-      if (!r.ok) throw new Error(String(r.status));
-      const j = await r.json();
-      render(j.features || []);
+      message('Ищу в офлайн-карте…');
+      const places = await offline.search(q, bias);
+      if (ac === my) render(places);
     } catch (e) {
-      if (e.name !== 'AbortError') message('Поиск недоступен. Проверь интернет');
+      if (ac === my) message(e.message || 'Офлайн-поиск недоступен');
     }
   }
 
-  function render(features) {
+  function render(places) {
     list.replaceChildren();
-    if (!features.length) { message('Ничего не найдено'); return; }
-    for (const f of features) {
-      const place = toPlace(f);
+    if (!places.length) { message('Ничего не найдено'); return; }
+    for (const place of places) {
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -97,10 +114,21 @@ export function initSearch({ form, input, list, clearBtn, getBias, onPick, onOpe
 }
 
 export async function reverseGeocode({ lng, lat }) {
-  try {
-    const r = await fetch(`${CONFIG.reverse}?lon=${lng}&lat=${lat}`);
-    const j = await r.json();
-    if (j.features?.length) return { ...toPlace(j.features[0]), lng, lat };
-  } catch { /* нет сети — вернём координаты */ }
+  if (navigator.onLine) {
+    try {
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), 5000);
+      const r = await fetch(`${CONFIG.reverse}?lon=${lng}&lat=${lat}`, { signal: ac.signal });
+      clearTimeout(timer);
+      const j = await r.json();
+      if (j.features?.length) return { ...toPlace(j.features[0]), lng, lat };
+    } catch { /* нет сети — попробуем офлайн */ }
+  }
+  if (await offline.ready()) {
+    try {
+      const p = await offline.reverse({ lng, lat });
+      if (p) return p;
+    } catch { /* нет индекса */ }
+  }
   return { lng, lat, name: 'Точка на карте', addr: `${lat.toFixed(5)}, ${lng.toFixed(5)}` };
 }

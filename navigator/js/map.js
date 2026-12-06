@@ -1,10 +1,10 @@
 // Карта: MapLibre GL + векторные тайлы OpenStreetMap. Маршрут, машина, точка назначения.
 import { CONFIG } from './config.js';
 
-export function createMap(container) {
+export function createMap(container, style = CONFIG.styleUrl) {
   const map = new maplibregl.Map({
     container,
-    style: CONFIG.styleUrl,
+    style,
     center: CONFIG.startCenter,
     zoom: CONFIG.startZoom,
     attributionControl: false,

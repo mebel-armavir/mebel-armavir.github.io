@@ -90,3 +90,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--route);outline-
 .actions.wrap{flex-wrap:wrap;margin:12px 0}
 .actions.wrap .ghost{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);height:52px;font-size:15px}
 .primary.full{width:100%;flex:none}
+.settings h2.sub{margin:18px 0 0;padding-top:16px;border-top:1px solid #242c38;font-size:18px}
+.progress{height:10px;border-radius:5px;background:var(--bg);overflow:hidden;margin:6px 0 10px}
+.progress i{display:block;height:100%;width:0;background:var(--route);transition:width .3s}

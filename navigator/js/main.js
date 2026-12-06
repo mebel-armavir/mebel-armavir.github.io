@@ -11,6 +11,7 @@ import * as assistant from './assistant.js';
 import * as prefs from './settings.js';
 import { ITEMS } from './phrases.js';
 import * as pack from './voicepack.js';
+import * as offline from './offline/packs.js';
 import * as ui from './ui.js';
 
 const S = {
@@ -26,7 +27,12 @@ const S = {
   gpsLost: false,
 };
 
-const map = createMap('map');
+// Есть скачанная офлайн-карта — рисуем из памяти телефона, интернет не нужен
+const offStyle = await offline.offlineStyle().catch(() => null);
+const map = createMap('map', offStyle || undefined);
+if (!offStyle && !navigator.onLine) ui.toast('Нет интернета. Офлайн-карту можно скачать в настройках, пока есть связь', 8000);
+if (offStyle && !navigator.onLine) offline.warm();
+window.addEventListener('offline', () => { offline.warm(); });
 const mapReady = new Promise((res) => map.once('load', res));
 let car = null;
 
@@ -312,7 +318,74 @@ function syncSettings() {
 st.open.addEventListener('click', () => {
   syncSettings();
   showPackInfo();
+  showOffline();
   st.panel.hidden = false;
+});
+
+// ---------- Офлайн-карта ----------
+const off = {
+  info: document.getElementById('offInfo'),
+  prog: document.getElementById('offProg'),
+  bar: document.getElementById('offBar'),
+  dl: document.getElementById('btnOffDl'),
+  del: document.getElementById('btnOffDel'),
+};
+const mb = (b) => `${Math.round(b / 1e6)} МБ`;
+let offPack = null;
+let downloading = false;
+
+async function showOffline() {
+  if (downloading) return;
+  off.prog.hidden = true;
+  if (await offline.ready()) {
+    const p = offline.current();
+    const d = new Date(p.installedAt).toLocaleDateString('ru-RU');
+    off.info.textContent = `${p.name}: ${p.regions.join(', ')}. Скачано ${d}, ${mb(p.size)}. Карта, поиск и маршруты работают без интернета.`;
+    off.dl.hidden = true;
+    off.del.hidden = false;
+    return;
+  }
+  off.del.hidden = true;
+  try {
+    const list = await offline.manifest();
+    offPack = list[0];
+    if (!offPack) throw new Error('Офлайн-карты пока не готовы');
+    off.info.textContent = `${offPack.name}: ${offPack.regions.join(', ')}. Размер ${mb(offPack.size)} — лучше качать по Wi-Fi и не закрывать навигатор, пока идёт загрузка.`;
+    off.dl.textContent = `Скачать ${mb(offPack.size)}`;
+    off.dl.hidden = false;
+  } catch (e) {
+    off.info.textContent = navigator.onLine ? e.message : 'Чтобы скачать офлайн-карту, нужен интернет';
+    off.dl.hidden = true;
+  }
+}
+
+off.dl.addEventListener('click', async () => {
+  if (!offPack || downloading) return;
+  downloading = true;
+  off.dl.disabled = true;
+  off.prog.hidden = false;
+  keepAwake(true);
+  try {
+    await offline.download(offPack, ({ done, total }) => {
+      off.bar.style.width = `${Math.min(100, (done / total) * 100).toFixed(1)}%`;
+      off.info.textContent = `Скачиваю: ${mb(done)} из ${mb(total)}. Не закрывай навигатор.`;
+    });
+    off.info.textContent = 'Готово! Перезапускаю карту…';
+    if (S.mode !== 'nav') setTimeout(() => location.reload(), 1200);
+    else ui.toast('Офлайн-карта скачана, включится после поездки', 5000);
+  } catch (e) {
+    off.info.textContent = `${e.message || 'Загрузка прервалась'}. Нажми «Скачать» ещё раз — продолжит с места.`;
+  } finally {
+    downloading = false;
+    off.dl.disabled = false;
+    if (S.mode !== 'nav') keepAwake(false);
+  }
+});
+
+off.del.addEventListener('click', async () => {
+  if (!window.confirm('Удалить офлайн-карту с телефона? Без интернета навигатор работать не будет.')) return;
+  await offline.remove();
+  location.reload();
 });
 st.close.addEventListener('click', () => { st.panel.hidden = true; });
 st.src.forEach((b) => b.addEventListener('click', () => { prefs.set({ source: b.dataset.src }); syncSettings(); }));

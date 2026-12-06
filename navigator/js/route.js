@@ -1,7 +1,32 @@
 // Построение автомобильного маршрута по дорогам OSM (OSRM)
 import { CONFIG } from './config.js';
+import * as offline from './offline/packs.js';
 
+// Сначала онлайн (там учтены запреты поворотов), без интернета — офлайн-карта в телефоне
 export async function fetchRoute(from, to, signal) {
+  const hasPack = await offline.ready();
+  if (navigator.onLine || !hasPack) {
+    const t = new AbortController();
+    const stop = () => t.abort();
+    signal?.addEventListener('abort', stop);
+    const timer = setTimeout(stop, hasPack ? 7000 : 20000);
+    try {
+      return await onlineRoute(from, to, t.signal);
+    } catch (e) {
+      if (signal?.aborted) throw e;
+      if (!hasPack) throw e.name === 'AbortError' ? new Error('Сервер маршрутов не отвечает') : e;
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', stop);
+    }
+  }
+  if (!offline.inside(from) && !offline.inside(to)) throw new Error('Нет интернета, а эта точка вне скачанной офлайн-карты');
+  const r = await offline.route(from, to);
+  if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
+  return r;
+}
+
+async function onlineRoute(from, to, signal) {
   const url = `${CONFIG.router}${from.lng},${from.lat};${to.lng},${to.lat}` +
     '?overview=full&geometries=geojson&steps=true&alternatives=false';
   let r;
