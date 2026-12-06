@@ -40,8 +40,9 @@ li:first-child{border-top:0}
 .txt{flex:1;font-size:17px}
 .txt small{display:block;color:var(--mute);font-size:13px}
 .req{color:var(--accent);font-size:12px;font-weight:600}
-.rec,.play{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--panel2)}
+.rec,.play,.del{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--panel2)}
 .rec{color:var(--rec)}
+.del{color:var(--mute);background:none}
 .rec.on{background:var(--rec);color:#fff;animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(.92)}}
 .done .txt::before{content:"✓ ";color:var(--ok);font-weight:700}
@@ -72,10 +73,10 @@ li:first-child{border-top:0}
     <b id="packOwner"></b>
     <p class="muted" id="packStat"></p>
     <div class="progress"><i id="bar"></i></div>
-    <p class="muted">Совет: тихая комната, телефон в 20 см от рта, говори спокойно. Пока не записаны обязательные фразы, эти подсказки звучат голосом телефона.</p>
+    <p class="muted">Не понравилась запись — нажми корзину у фразы или просто запиши её заново красной кнопкой, старая заменится. Совет: тихая комната, телефон в 20 см от рта, говори спокойно. Пока не записаны обязательные фразы, эти подсказки звучат голосом телефона.</p>
     <div class="row-btns">
       <button class="btn" id="btnSample">Послушать пример</button>
-      <button class="btn" id="btnWipe">Удалить мой голос</button>
+      <button class="btn" id="btnWipe">Удалить все записи</button>
     </div>
   </section>
 

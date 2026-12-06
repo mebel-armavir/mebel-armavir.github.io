@@ -22,6 +22,7 @@ function toast(t, ms = 3000) {
 
 const MIC = '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg>';
 const STOP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+const DEL = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
 const PLAY = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
 
 function render() {
@@ -62,7 +63,22 @@ function render() {
       pb.setAttribute('aria-label', 'Послушать');
       pb.hidden = !have.has(it.id);
       pb.addEventListener('click', () => play([it.id]));
-      li.append(txt, pb, rb);
+      const db = document.createElement('button');
+      db.className = 'del';
+      db.type = 'button';
+      db.innerHTML = DEL;
+      db.setAttribute('aria-label', 'Удалить запись: ' + it.text);
+      db.hidden = !have.has(it.id);
+      db.addEventListener('click', async () => {
+        await pack.delClip(it.id);
+        have.delete(it.id);
+        li.classList.remove('done');
+        pb.hidden = true;
+        db.hidden = true;
+        stats();
+        toast('Запись удалена. Нажми красную кнопку, чтобы записать заново');
+      });
+      li.append(txt, db, pb, rb);
       ul.append(li);
     }
     card.append(ul);
@@ -142,6 +158,7 @@ async function toggleRec(id, btn, li) {
       have.add(id);
       li.classList.add('done');
       li.querySelector('.play').hidden = false;
+      li.querySelector('.del').hidden = false;
       stats();
       play([id]);
     } catch {
