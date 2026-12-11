@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Иван Дерека — электромонтаж, 12 лет практики</title>
+<meta name="claude:search" content="Сайт мастера-электрика с 12 годами практики в тёмном стиле Liquid Glass: стеклянные кнопки и карточки, медные блики, огромная цифра 12 со световой волной, ток бежит по чертёжной сетке. Интерактивный щит с планом квартиры, принципы «чего я не делаю», слайдер до и после, тест безопасности проводки, словарь, окно подтверждения звонка. Похоже на премиальный сайт в стиле Apple.">
+<meta name="description" content="Иван Дерека — мастер-электрик, 12 лет практики. Проводка, электрощиты, освещение и подключение техники с расчётом нагрузок, защитой и подписанной схемой. +7 984 114-57-80.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Иван Дерека — электромонтаж, 12 лет практики">
+<meta property="og:description" content="Электрика, которую не стыдно открыть: расчёт нагрузок, защита, подписанный щит и схема.">
+<meta property="og:locale" content="ru_RU">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314161a'/%3E%3Ctext x='31' y='42' font-family='Arial,sans-serif' font-weight='700' font-size='25' text-anchor='middle' fill='%23f2ab6f'%3E%D0%98%D0%94%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Electrician","name":"Иван Дерека — электромонтажные работы","telephone":"+79841145780","description":"Проводка, электрощиты, освещение, подключение техники, поиск неисправностей. 12 лет практики."}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: сдержанный, точный, взрослый — мастер, которому не нужно кричать о себе
+   IDEA: ночной чертёж под жидким стеклом — по сетке бежит ток, за стеклом плывут медные блики, огромная «12» с волной света
+   PICTURE: «12» и чертёж щита в стеклянной карточке; интерактивный щит с планом квартиры; слайдер до/после
+   COLOUR and TYPE: графит #0b0c0f, бумага #f1efea для читаемых блоков, единственный акцент — медь; Manrope 800, крупно и плотно
+   LAYOUT: плавающая стеклянная шапка и нижнее меню; вкладки-сегменты; страницы короткие */
+:root{color-scheme:dark;--k0:#07080a;--k:#0b0c0f;--k1:#121418;--k2:#1a1d22;--hl:rgba(255,255,255,.09);--hl2:rgba(255,255,255,.18);--w:#efeee9;--wm:#9ca1a9;--p:#f1efea;--p2:#e7e4dc;--ink:#121315;--im:#5f636a;--il:rgba(18,19,21,.12);--cu:#d9813f;--cu2:#f2ab6f;--cud:#a9561f;--e:cubic-bezier(.22,.7,.2,1);--sp:cubic-bezier(.3,1.5,.5,1)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:100px;background:var(--k0);overflow-x:clip}
+body{margin:0;background:var(--k);color:var(--w);font:16px/1.6 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+h1,h2,h3{font-weight:800;line-height:1.03;letter-spacing:-.032em;text-wrap:balance;margin:0}
+h1{font-size:clamp(38px,5.4vw,72px)}h2{font-size:clamp(28px,3.4vw,46px)}h3{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+p{margin:0 0 12px;max-width:66ch}a{color:inherit}button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cu2);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,18px)}
+.dk{background:var(--k);color:var(--w)}.lt{background:var(--p);color:var(--ink)}
+.m{color:var(--wm)}.lt .m{color:var(--im)}
+.grid-bg{position:relative;isolation:isolate;overflow:clip;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:32px 32px;background-position:-1px -1px}
+.lt.grid-bg{background-image:linear-gradient(rgba(18,19,21,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(18,19,21,.055) 1px,transparent 1px)}
+.fx{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block}
+.amb{position:absolute;inset:0;overflow:hidden;z-index:-2;pointer-events:none}
+.amb i{position:absolute;border-radius:50%;width:70vmax;height:70vmax;left:var(--x);top:var(--y);background:radial-gradient(closest-side,var(--c),transparent);animation:drift var(--t) ease-in-out infinite alternate}
+.amb i:nth-child(1){--x:48%;--y:-38%;--c:rgba(217,129,63,.24);--t:18s}
+.amb i:nth-child(2){--x:-30%;--y:35%;--c:rgba(169,86,31,.2);--t:24s}
+.amb i:nth-child(3){--x:25%;--y:55%;--c:rgba(255,214,170,.07);--t:30s}
+@keyframes drift{to{transform:translate3d(-9vmax,7vmax,0) scale(1.15)}}
+.lbl{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--cu2)}.lt .lbl{color:var(--cud)}
+.lbl::before{content:"";width:22px;height:1.5px;background:currentColor}
+
+/* ---------- Liquid Glass ---------- */
+.glass{position:relative;isolation:isolate;background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.03) 45%,rgba(255,255,255,.06));-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 1px rgba(255,255,255,.04),0 22px 50px -24px rgba(0,0,0,.75)}
+.glass::after,.btn::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(150deg,rgba(255,255,255,.6),rgba(255,255,255,.1) 30%,rgba(255,255,255,0) 55%,rgba(255,255,255,.24) 92%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(280px circle at var(--mx,30%) var(--my,0%),rgba(255,255,255,.1),transparent 62%);pointer-events:none;z-index:-1}
+.lt .glass{background:linear-gradient(160deg,rgba(255,255,255,.82),rgba(255,255,255,.5));-webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%);box-shadow:inset 0 1px 0 #fff,0 22px 44px -26px rgba(60,40,20,.4)}
+.lt .glass::after{background:linear-gradient(150deg,#fff,rgba(255,255,255,.4) 40%,rgba(18,19,21,.1))}
+.lt .glass::before{background:radial-gradient(280px circle at var(--mx,30%) var(--my,0%),rgba(255,255,255,.9),transparent 62%)}
+.btn{--h:52px;position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:var(--h);padding:0 24px;border-radius:999px;border:0;font:700 15.5px Manrope,sans-serif;letter-spacing:-.005em;text-decoration:none;cursor:pointer;color:var(--w);white-space:nowrap;-webkit-tap-highlight-color:transparent;
+  background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 55%,rgba(255,255,255,.1));-webkit-backdrop-filter:blur(12px) saturate(180%);backdrop-filter:blur(12px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -3px 8px rgba(255,255,255,.05),0 12px 28px -12px rgba(0,0,0,.7);transition:transform .5s var(--sp),box-shadow .3s,background .3s}
+.btn::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(90px 46px at var(--mx,50%) var(--my,8%),rgba(255,255,255,.42),transparent 72%);opacity:.55;z-index:-1;pointer-events:none;transition:opacity .3s}
+.btn svg{width:18px;height:18px;flex:none}
+.btn:hover{transform:translateY(-2px)}.btn:hover::before{opacity:1}
+.btn:active{transform:scale(.95,.91);transition-duration:.12s}
+.btn.jl{animation:jelly .65s var(--e)}
+@keyframes jelly{0%{transform:scale(.95,.91)}35%{transform:scale(1.05,.97)}62%{transform:scale(.99,1.02)}100%{transform:none}}
+.btn.cu{color:#fff;text-shadow:0 1px 1px rgba(110,45,8,.45);background:linear-gradient(180deg,rgba(248,176,112,.95),rgba(217,124,56,.82) 52%,rgba(184,94,34,.9));box-shadow:inset 0 1px 0 rgba(255,238,220,.9),inset 0 -4px 10px rgba(120,48,8,.32),0 14px 32px -10px rgba(217,129,63,.65)}
+.btn.cu::after{background:linear-gradient(150deg,rgba(255,240,225,.95),rgba(255,210,170,.2) 35%,rgba(255,255,255,0) 60%,rgba(255,220,190,.5))}
+.lt .btn:not(.cu){color:var(--ink);background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.6));box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(18,19,21,.07),0 12px 26px -14px rgba(60,40,20,.45)}
+.lt .btn:not(.cu)::after{background:linear-gradient(150deg,#fff,rgba(255,255,255,.3) 40%,rgba(18,19,21,.12))}
+.btn.sm{--h:44px;padding:0 18px;font-size:14.5px}
+.chip{display:inline-flex;align-items:center;gap:10px;min-height:38px;padding:0 16px 0 13px;border-radius:999px;font-size:14px;font-weight:600;color:#e9e7e1}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--cu);box-shadow:0 0 0 4px rgba(217,129,63,.18),0 0 12px var(--cu)}
+.rv{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5.2 3.5h3.3l1.6 4.2-2.2 1.5a11.5 11.5 0 0 0 6.9 6.9l1.5-2.2 4.2 1.6v3.3a2 2 0 0 1-2.2 2A17 17 0 0 1 3.2 5.7a2 2 0 0 1 2-2.2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4.5M12 17.5v.01"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M6 9.5V20h12V9.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-case" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/></g></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></g></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></g></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lr" viewBox="0 0 24 24"><path d="M9 6 3 12l6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<style>
+.hdr{position:sticky;top:0;z-index:40;padding-top:10px;margin-bottom:-72px;pointer-events:none}
+.bar{pointer-events:auto;display:flex;align-items:center;gap:12px;min-height:62px;padding:0 8px 0 10px;border-radius:22px;background:linear-gradient(180deg,rgba(28,30,35,.74),rgba(14,15,18,.64))}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;flex:none;color:var(--w)}
+.mono{position:relative;width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none;font-weight:800;font-size:15px;letter-spacing:-.03em;background:linear-gradient(160deg,#2b2e34,#121418);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.08),0 6px 16px -6px rgba(0,0,0,.6)}
+.mono em{font-style:normal;color:var(--cu2)}
+.mono::after{content:"";position:absolute;right:6px;top:6px;width:5px;height:5px;border-radius:50%;background:var(--cu);box-shadow:0 0 8px var(--cu)}
+.logo b{display:block;font-weight:800;font-size:15px;letter-spacing:-.01em;line-height:1.15}.logo small{display:block;color:var(--wm);font-size:12px}
+.nav{position:relative;display:flex;margin-left:auto;padding:4px;border-radius:16px;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.nav a{position:relative;z-index:1;padding:9px 12px;border-radius:12px;text-decoration:none;color:var(--wm);font-size:14.5px;font-weight:600;white-space:nowrap;transition:color .25s}
+.nav a:hover,.nav a[aria-current=page]{color:var(--w)}
+.nav .ind{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:12px;opacity:0;transition:transform .55s var(--sp),width .55s var(--sp),opacity .3s;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.07),0 4px 12px -4px rgba(0,0,0,.6)}
+.hbtn{margin-left:6px}
+.hcall{display:none!important;margin-left:auto;width:46px;padding:0!important}
+@media(max-width:1200px){.nav,.hbtn{display:none!important}.hcall{display:inline-flex!important}}
+.tb{display:none;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:45;border-radius:26px;padding:6px;background:linear-gradient(180deg,rgba(30,32,37,.72),rgba(14,15,18,.7));color:var(--wm)}
+.tb .row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.tb a,.tb button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:20px;text-decoration:none;font-size:11px;font-weight:700;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .3s,color .3s}
+.tb svg{width:21px;height:21px}
+.tb a[aria-current=page]{color:var(--w);background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.tb a[aria-current=page] svg{color:var(--cu2)}
+.tb .call .btn{width:56px;--h:46px;padding:0;border-radius:18px}
+.more{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:44;border-radius:24px;padding:6px;display:none;background:linear-gradient(180deg,rgba(30,32,37,.86),rgba(14,15,18,.86))}
+.more.open{display:block;animation:pop .35s var(--sp)}
+.more a{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:18px;text-decoration:none;font-weight:700}.more a svg{width:18px;height:18px;color:var(--wm)}
+.more a[aria-current=page]{color:var(--cu2);background:rgba(255,255,255,.06)}
+@media(max-width:1200px){.tb{display:block}body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+</style>
+<header class="hdr"><div class="wrap"><div class="bar glass">
+  <a class="logo" href="#glavnaya" aria-label="На главную"><span class="mono">И<em>Д</em></span><span><b data-cfg="name">Иван Дерека</b><small>мастер-электрик · <span data-cfg="years">12</span> лет практики</small></span></a>
+  <nav class="nav" id="nav" aria-label="Разделы"><span class="ind" id="ind" aria-hidden="true"></span></nav>
+  <button class="btn cu sm hbtn" data-call><svg><use href="#i-phone"/></svg><span data-cfg="phoneDisplay"></span></button>
+  <button class="btn cu sm hcall" data-call aria-label="Позвонить"><svg><use href="#i-phone"/></svg></button>
+</div></div></header>
+
+<style>
+.page{display:none}.page.on{display:block;animation:pg .5s ease}
+@keyframes pg{from{opacity:0}to{opacity:1}}
+.sec{padding-block:clamp(40px,5vw,84px)}
+.top{padding-top:calc(72px + clamp(28px,4vw,60px))}
+.ph{padding-block:calc(72px + clamp(28px,4vw,60px)) clamp(30px,3.6vw,52px)}
+.ph h1{margin:16px 0 14px;max-width:18ch;font-size:clamp(34px,4.8vw,62px)}.ph p{color:var(--wm);font-size:17px;margin:0;max-width:56ch}
+.sh{display:flex;flex-wrap:wrap;gap:12px 30px;align-items:end;justify-content:space-between;margin-bottom:26px}.sh h2{margin-top:12px}.sh p{margin:0;max-width:46ch;color:var(--wm)}.lt .sh p{color:var(--im)}
+.go{display:inline-flex;align-items:center;gap:8px;font-weight:700;text-decoration:none;min-height:44px;color:var(--cu2)}.lt .go{color:var(--cud)}.go svg{width:18px;height:18px;transition:transform .3s var(--sp)}.go:hover svg{transform:translateX(4px)}
+/* tabs */
+.tabs{display:grid;grid-template-columns:290px minmax(0,1fr);gap:24px;align-items:start}
+.tabs.top2{grid-template-columns:minmax(0,1fr);gap:22px}
+.seg{display:inline-flex;gap:4px;padding:5px;border-radius:999px;max-width:100%;overflow-x:auto;scrollbar-width:none;justify-self:start}.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;min-height:42px;padding:0 18px;border-radius:999px;border:0;background:none;cursor:pointer;font-weight:700;font-size:14.5px;opacity:.62;transition:opacity .2s,background .35s,box-shadow .35s}
+.seg button:hover{opacity:1}
+.seg button[aria-selected=true]{opacity:1;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 16px -6px rgba(0,0,0,.6)}
+.lt .seg button[aria-selected=true]{background:#fff;box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(18,19,21,.06),0 8px 18px -8px rgba(60,40,20,.45)}
+.vlist{display:flex;flex-direction:column;gap:3px;padding:6px;border-radius:24px;position:sticky;top:96px}
+.vlist button{display:flex;gap:12px;align-items:baseline;text-align:left;padding:12px 14px;border:0;border-radius:18px;background:none;cursor:pointer;font-weight:700;font-size:15px;color:var(--im);min-height:48px;transition:background .3s,color .2s,box-shadow .3s}
+.vlist button i{font-style:normal;font-size:12px;width:20px;flex:none;color:var(--im)}
+.vlist button:hover{color:var(--ink)}
+.vlist button[aria-selected=true]{color:var(--ink);background:#fff;box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(18,19,21,.05),0 10px 20px -10px rgba(60,40,20,.45)}
+.vlist button[aria-selected=true] i{color:var(--cud)}
+.tp{display:none}.tp.on{display:block;animation:pg .4s ease}
+@media(max-width:900px){.tabs{grid-template-columns:minmax(0,1fr);gap:16px}.vlist{flex-direction:row;overflow-x:auto;scrollbar-width:none;position:static;border-radius:999px;padding:5px}.vlist::-webkit-scrollbar{display:none}.vlist button{flex:none;border-radius:999px;min-height:42px;padding:0 16px;align-items:center}.vlist button i{display:none}}
+/* tables, frames */
+.spec{width:100%;border-collapse:collapse;font-size:15.5px}
+.spec th,.spec td{padding:12px 0;border-bottom:1px solid var(--il);text-align:left;vertical-align:top}
+.spec th{width:38%;color:var(--im);font-weight:600;padding-right:16px}.spec tr:first-child th,.spec tr:first-child td{border-top:1px solid var(--il)}
+.dk .spec th,.dk .spec td{border-color:var(--hl)}.dk .spec th{color:var(--wm)}
+.frame{position:relative;border-radius:22px;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;border:1.5px dashed rgba(169,86,31,.35);background:rgba(255,255,255,.4)}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame .need{display:grid;justify-items:center;gap:8px;text-align:center;padding:16px;color:var(--im);font-size:14px;max-width:30ch;line-height:1.4}
+.frame .need svg{width:28px;height:28px;color:var(--cud)}.frame .need b{color:var(--ink);font-size:14.5px}
+.cta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 30px;align-items:center;padding:clamp(24px,3.4vw,44px);border-radius:30px;color:var(--w);background:linear-gradient(160deg,rgba(38,40,46,.92),rgba(12,13,16,.94))!important}
+.cta h2{font-size:clamp(24px,2.8vw,36px)}.cta p{margin:10px 0 0}.cta .m,.lt .cta .m{color:var(--wm)}
+.cta::before{background:radial-gradient(400px circle at var(--mx,85%) var(--my,50%),rgba(217,129,63,.22),transparent 65%)!important}
+@media(max-width:760px){.cta{grid-template-columns:minmax(0,1fr)}.cta .btn{width:100%}}
+</style>
+<main>
+
+<!-- ======================= ГЛАВНАЯ ======================= -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,64px);align-items:center;padding-block:calc(72px + clamp(30px,4.5vw,70px)) clamp(44px,5vw,80px);min-height:min(920px,100svh)}
+.big12{position:absolute;right:-3vw;top:50%;transform:translateY(-50%);font:800 clamp(300px,46vw,760px)/.78 Manrope,sans-serif;letter-spacing:-.07em;color:transparent;-webkit-text-stroke:2px rgba(217,129,63,.36);z-index:-1;pointer-events:none;user-select:none;background:linear-gradient(100deg,transparent 35%,rgba(242,171,111,.5) 47%,rgba(255,226,196,.7) 50%,rgba(242,171,111,.5) 53%,transparent 65%) 0 0/320% 100% no-repeat,linear-gradient(rgba(217,129,63,.07),rgba(217,129,63,.07));-webkit-background-clip:text;background-clip:text;animation:sweep 6.5s linear infinite}
+@keyframes sweep{from{background-position:130% 0}to{background-position:-190% 0}}
+.hx h1{margin:22px 0 18px}
+.hx h1 .y{background:linear-gradient(180deg,#ffd3a6,#e08a46 55%,#b05c22);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hx h1 em{font-style:normal;color:var(--cu2)}
+.lead{font-size:18px;color:#c9c8c3;max-width:50ch}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 30px}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kv div{padding:14px 16px 15px;border-radius:20px}
+.kv b{display:block;white-space:nowrap;font-size:clamp(22px,2.3vw,31px);font-weight:800;letter-spacing:-.035em;line-height:1.1}
+.kv small{display:block;color:var(--wm);font-size:13px;line-height:1.35;margin-top:4px}
+.tilt{perspective:1300px}
+.dwgc{-webkit-backdrop-filter:blur(7px) saturate(160%);backdrop-filter:blur(7px) saturate(160%);border-radius:30px;padding:16px 16px 8px;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .7s var(--e);background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.02) 50%,rgba(255,255,255,.05))}
+.dh{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:600;color:var(--wm);padding:2px 6px 10px}
+.dh i{display:inline-flex;align-items:center;gap:7px;font-style:normal;color:var(--cu2)}.dh i::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--cu2);box-shadow:0 0 10px var(--cu2);animation:blink 2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.dwg svg{width:100%;height:auto;display:block}
+.dwg .t{font:600 9.5px Manrope,sans-serif;fill:#9a9ea6}.dwg .t2{font:700 10.5px Manrope,sans-serif;fill:#ecebe6}
+.dwg .grp{opacity:.25;transition:opacity .6s}.dwg .grp.on{opacity:1}.dwg .grp.on .mod{stroke:#e08a46}.dwg .grp.on .t{fill:#f2ab6f}
+.dwg .mod{fill:none;stroke:#5c6068;stroke-width:1.2;transition:stroke .6s}.dwg .rail{stroke:#3b3e44;stroke-width:6}
+.dwg .ln{fill:none;stroke:#5c6068;stroke-width:1}.dwg .lc{fill:none;stroke:#e08a46;stroke-width:1.4}
+.dwg .draw{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 3.2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.dwg .dim{stroke:#6c7078;stroke-width:.8;fill:none}.dwg .stamp{fill:none;stroke:#5c6068;stroke-width:1}
+@media(max-width:940px){.hero{grid-template-columns:minmax(0,1fr);min-height:0}.big12{top:64px;right:-6vw;transform:none;font-size:66vw;-webkit-text-stroke-width:1px}.tilt{max-width:580px}}
+@media(max-width:560px){.kv{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kv div:first-child{grid-column:1/-1}.acts .btn{flex:1 1 100%}}
+.mq{overflow:hidden;background:var(--k0);border-block:1px solid var(--hl);padding:18px 0;color:var(--w)}
+.mqt{display:flex;width:max-content;animation:mq 42s linear infinite}
+.mqt span{display:flex;align-items:center;gap:22px;padding-right:22px;font-weight:800;font-size:clamp(17px,1.7vw,22px);letter-spacing:-.015em;white-space:nowrap}
+.mqt span::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--cu);box-shadow:0 0 12px var(--cu)}
+.mqt span:nth-child(even){color:transparent;-webkit-text-stroke:1px rgba(239,238,233,.55)}
+@keyframes mq{to{transform:translateX(-50%)}}
+.svg4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.svg4>*{display:grid;grid-template-rows:auto 1fr auto;gap:12px;padding:22px;border-radius:24px;text-decoration:none;min-height:200px;text-align:left;border:0;cursor:pointer;transition:translate .5s var(--sp)}
+.svg4>*:hover{translate:0 -5px}
+.svg4 i{font-style:normal;font-weight:800;color:var(--cud);font-size:13px}
+.svg4 b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.svg4 small{display:block;color:var(--im);font-size:14.5px;margin-top:6px;line-height:1.45}
+.svg4 .ar{display:flex;justify-content:space-between;align-items:center;color:var(--cud);font-weight:700;font-size:14px}.svg4 .ar svg{width:18px;height:18px}
+.lt .svg4 .svc{color:#fff;background:linear-gradient(160deg,#e9914f,#b8622a)}
+.lt .svg4 .svc i,.lt .svg4 .svc .ar,.lt .svg4 .svc small{color:#fff}.lt .svg4 .svc small{opacity:.85}
+.lt .svg4 .svc::after{background:linear-gradient(150deg,rgba(255,240,225,.9),rgba(255,255,255,.1) 40%,rgba(255,220,190,.4))}
+@media(max-width:1000px){.svg4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.svg4{grid-template-columns:minmax(0,1fr)}.svg4>*{min-height:0;padding:18px 20px}}
+/* simulator */
+.sim{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:16px;align-items:stretch}
+.simp,.simm{border-radius:30px;padding:18px}
+.simp{display:flex;flex-direction:column;gap:14px}
+.brks{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:14px;border-radius:18px;background:rgba(0,0,0,.42);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),inset 0 10px 30px rgba(0,0,0,.5)}
+.brk{display:grid;justify-items:center;align-content:start;gap:6px;padding:10px 4px 9px;border-radius:12px;border:0;background:linear-gradient(180deg,#f3f0e9,#d8d4ca);color:#121315;cursor:pointer;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 rgba(0,0,0,.08),0 8px 16px -8px rgba(0,0,0,.8);transition:transform .35s var(--sp);-webkit-tap-highlight-color:transparent}
+.brk:hover{transform:translateY(-2px)}.brk:active{transform:scale(.95)}
+.brk .bid{font-size:11px;font-weight:800;color:var(--cud)}
+.brk .lv{position:relative;width:22px;height:42px;border-radius:7px;background:#2a2d33;box-shadow:inset 0 2px 5px rgba(0,0,0,.7)}
+.brk .lv i{position:absolute;left:3px;right:3px;height:18px;border-radius:5px;top:21px;background:linear-gradient(180deg,#5a5f67,#30343a);transition:top .4s var(--sp),background .3s,box-shadow .3s}
+.brk.on .lv i{top:3px;background:linear-gradient(180deg,#f8b070,#c8692a);box-shadow:0 0 14px rgba(217,129,63,.7)}
+.brk .bn{font-size:11.5px;font-weight:800;line-height:1.15;text-align:center}
+.brk .ba{font-size:10.5px;color:#666a71;text-align:center;line-height:1.2}
+.brk .tt{display:grid;place-items:center;width:34px;height:34px;margin:4px 0;border-radius:50%;background:linear-gradient(180deg,#ffd66b,#e0a92b);box-shadow:inset 0 1px 0 #fff6d0,0 4px 10px -3px rgba(0,0,0,.6);font-weight:800;font-size:14px}
+.simst{min-height:48px;padding:12px 16px;border-radius:16px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);font-size:14.5px;font-weight:600;color:#dedcd5}
+.simm{display:grid;align-content:center}
+.plan{width:100%;height:auto;display:block}
+.plan .wall{fill:none;stroke:#6b7078;stroke-width:3;stroke-linecap:square}
+.plan .rl{opacity:0;transition:opacity .6s ease}.plan .rl.on{opacity:1}
+.plan .lamp{fill:#3a3e45;transition:fill .4s}.plan .lamp.on{fill:#ffe0b5}
+.plan .halo{opacity:0;transition:opacity .6s}.plan .halo.on{opacity:1}
+.plan .rn{font:700 12px Manrope,sans-serif;fill:#8d929a}
+.plan .dev{fill:none;stroke:#4c5159;stroke-width:1.6;transition:stroke .4s,fill .4s}
+.plan .dev.on{stroke:#f2ab6f;fill:rgba(242,171,111,.16)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--wm)}.leg span{display:inline-flex;align-items:center;gap:8px}.leg i{width:10px;height:10px;border-radius:3px;background:var(--cu2);box-shadow:0 0 8px var(--cu)}.leg i.off{background:#4c5159;box-shadow:none}
+@media(max-width:900px){.sim{grid-template-columns:minmax(0,1fr)}.simm{order:-1}}
+@media(max-width:420px){.brks{gap:6px;padding:10px}.brk{padding:8px 2px}.brk .bn{font-size:10.5px}.brk .ba{font-size:9.5px}}
+/* never */
+.nev{border-top:1px solid var(--il)}
+.nev .r{display:grid;grid-template-columns:60px minmax(0,1.15fr) minmax(0,.85fr);gap:18px;align-items:center;padding:18px 0;border-bottom:1px solid var(--il)}
+.nev .n{font-weight:800;color:var(--cud);font-size:14px}
+.nev .st{position:relative;justify-self:start;font-size:clamp(20px,2.4vw,31px);font-weight:800;letter-spacing:-.025em;line-height:1.15;transition:color .6s ease .6s}
+.nev .st::after{content:"";position:absolute;left:-6px;right:-6px;top:55%;height:3px;border-radius:2px;background:var(--cu);box-shadow:0 0 10px rgba(217,129,63,.6);transform:scaleX(0);transform-origin:left;transition:transform .9s var(--e) .35s}
+.nev .r.in .st{color:#8a8e95}.nev .r.in .st::after{transform:scaleX(1)}
+.nev .ok{display:flex;gap:10px;align-items:flex-start;font-size:15.5px;font-weight:600}
+.nev .ok svg{width:20px;height:20px;flex:none;color:#2c7a4b;margin-top:2px}
+@media(max-width:760px){.nev .r{grid-template-columns:36px minmax(0,1fr);gap:6px 12px}.nev .ok{grid-column:2}}
+.alarm{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:18px 22px;border-radius:24px;text-decoration:none;margin-bottom:16px}
+.alarm div{display:flex;gap:14px;align-items:center}.alarm svg{width:26px;height:26px;color:var(--cu2);flex:none}.alarm b{display:block}.alarm small{color:var(--wm);font-size:14.5px}
+</style>
+<section class="page" id="glavnaya" data-title="Иван Дерека — электромонтаж, 12 лет практики">
+  <div class="dk grid-bg glow">
+    <div class="big12" aria-hidden="true">12</div>
+    <div class="wrap hero">
+      <div class="hx">
+        <span class="chip glass"><i></i>Мастер-электрик · <span data-cfg="name">Иван Дерека</span></span>
+        <h1><span class="y" data-cfg="years">12</span> лет практики. Электрика, которую <em>не стыдно открыть</em></h1>
+        <p class="lead">Проводка, щиты и освещение с расчётом нагрузок, правильной защитой и подписанной схемой. Без скруток и «временных» решений — так, чтобы через годы любой специалист понял, что и где проложено.</p>
+        <div class="acts"><button class="btn cu" data-call><svg><use href="#i-phone"/></svg>Позвонить мастеру</button><a class="btn" href="#pomoshch" data-go-tab="pom:1">Проверить свою проводку</a></div>
+        <div class="kv" id="kv"></div>
+      </div>
+      <div class="tilt"><div class="dwgc glass"><div class="dh"><span>Лист 1 · однолинейная схема щита</span><i>монтаж</i></div><div class="dwg" aria-hidden="true"><svg viewBox="0 0 560 472" id="dwg"></svg></div></div></div>
+    </div>
+  </div>
+  <div class="mq" aria-hidden="true"><div class="mqt" id="mqt"></div></div>
+  <div class="lt grid-bg"><div class="wrap sec">
+    <div class="sh"><div><span class="lbl">Услуги</span><h2>Что я делаю</h2></div><p>Отдельные работы и электромонтаж под ключ — от одной розетки до полной замены проводки и сборки щита.</p></div>
+    <div class="svg4" id="svg4"></div>
+  </div></div>
+  <div class="dk grid-bg glow"><div class="wrap sec">
+    <div class="sh"><div><span class="lbl">Пример правильного щита</span><h2>Нажмите на автомат</h2></div><p>В щите, собранном по группам, у каждой линии своя зона. Выключили одну — остальная квартира работает.</p></div>
+    <div class="sim">
+      <div class="simp glass"><div class="brks" id="simBrk"></div><div class="simst" id="simSt" aria-live="polite"></div><div class="leg"><span><i></i>под напряжением</span><span><i class="off"></i>отключено</span></div></div>
+      <div class="simm glass"><svg class="plan" viewBox="0 0 560 380" id="plan" role="img" aria-label="План квартиры: свет и розетки по группам"></svg></div>
+    </div>
+  </div></div>
+  <div class="lt grid-bg"><div class="wrap sec">
+    <div class="sh"><div><span class="lbl">Принципы</span><h2>Чего я не делаю никогда</h2></div><p>За <span data-cfg="years">12</span> лет я видел, к чему приводят «сэкономленные» решения. Поэтому у меня их нет.</p></div>
+    <div class="nev" id="nev"></div>
+  </div></div>
+  <div class="dk grid-bg glow"><div class="wrap sec">
+    <a class="alarm glass" href="#pomoshch" data-go-tab="pom:2"><div><svg><use href="#i-warn"/></svg><span><b>Пахнет гарью, искрит розетка, выбивает автомат?</b><small>Что сделать прямо сейчас, до приезда мастера</small></span></div><span class="go">Открыть памятку<svg><use href="#i-arrow"/></svg></span></a>
+    <div class="cta glass"><div><h2>Опишите задачу — скажу, с чего начать</h2><p class="m">Задам пару вопросов и честно скажу, нужен ли выезд.</p></div><button class="btn cu" data-call><svg><use href="#i-phone"/></svg><span data-cfg="phoneDisplay"></span></button></div>
+  </div></div>
+</section>
+
+<!-- ======================= УСЛУГИ ======================= -->
+<style>
+.svp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:26px;padding:26px;border-radius:30px;align-items:start}
+.svp h2{font-size:clamp(24px,2.6vw,34px);margin:10px 0 14px}.svp p{color:#33353a;font-size:16.5px}
+.inc{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--il)}.inc li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--il);font-size:15.5px}.inc svg{width:18px;height:18px;color:var(--cud);flex:none;margin-top:3px}
+.why{margin-top:16px;padding:14px 16px;border-radius:16px;background:rgba(217,129,63,.1);box-shadow:inset 3px 0 0 var(--cu);font-size:15px}
+.ill{position:relative;border-radius:24px;aspect-ratio:5/4;display:grid;place-items:center;overflow:hidden;background:#0f1114;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:24px 24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 20px 40px -24px rgba(0,0,0,.6)}
+.ill::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 70% 20%,rgba(217,129,63,.18),transparent)}
+.ill svg{width:78%;height:auto;position:relative;z-index:1}
+.ill svg *{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ill .a{stroke:var(--cu2);stroke-width:2}.ill .b{stroke:#6a6f77;stroke-width:1.6}.ill .d{stroke:var(--cu);stroke-width:1.6;stroke-dasharray:4 5}
+.tp.on .ill .a,.tp.on .ill .b{stroke-dasharray:700;stroke-dashoffset:700;animation:draw 2.4s var(--e) forwards}
+.ill small{position:absolute;left:14px;bottom:12px;z-index:1;font-size:12px;color:#8d929a}
+@media(max-width:900px){.svp{grid-template-columns:minmax(0,1fr);padding:20px}}
+</style>
+<section class="page" id="uslugi" data-title="Услуги — Иван Дерека, электромонтаж">
+  <div class="dk grid-bg glow"><div class="wrap ph"><span class="lbl">Услуги</span><h1>Электромонтаж под ключ и отдельные работы</h1><p>Если вашей задачи нет в списке — позвоните. За <span data-cfg="years">12</span> лет почти любая ситуация уже встречалась.</p></div></div>
+  <div class="lt grid-bg"><div class="wrap sec"><div class="tabs" data-tabs="svc"><div class="tl vlist glass" role="tablist" aria-label="Услуги"></div><div class="tpw"></div></div></div></div>
+</section>
+
+<!-- ======================= КЕЙСЫ ======================= -->
+<style>
+.case{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;padding:22px;border-radius:30px;margin-bottom:14px}
+.case .ph2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.case .ph2 .frame{aspect-ratio:3/4}
+.case h3{font-size:22px;margin:8px 0 12px}
+.ba{border-radius:30px;padding:12px;max-width:980px}
+.baw{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:3/2;background:#0f1114;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.baw svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bab{position:absolute;inset:0}
+.bah{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:rgba(255,255,255,.9);box-shadow:0 0 14px rgba(255,255,255,.6);pointer-events:none}
+.bah span{position:absolute;top:50%;left:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.08));-webkit-backdrop-filter:blur(10px) saturate(180%);backdrop-filter:blur(10px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.25),0 10px 24px -8px rgba(0,0,0,.7)}
+.bah svg{width:22px;height:22px}
+.baw:focus-within .bah span{outline:2px solid var(--cu2);outline-offset:3px}
+.tag{position:absolute;top:12px;padding:6px 13px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;background:rgba(12,13,16,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);pointer-events:none}
+.tag.l{left:12px}.tag.r{right:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ba p{margin:12px 8px 4px;font-size:14.5px}
+.err{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.er{padding:22px;border-radius:26px}
+.er .fig{height:92px;margin-bottom:10px}.er .fig svg{height:100%;width:auto;max-width:100%}
+.er h3{margin-bottom:10px}.er dl{margin:0;display:grid;gap:6px;font-size:15px}.er dt{font-size:13px;font-weight:800}.er dt.bad{color:#b3361f}.er dt.ok{color:#2c7a4b;margin-top:4px}.er dd{margin:0;color:#3b3d42}
+@media(max-width:1000px){.err{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.case{grid-template-columns:minmax(0,1fr);padding:16px}}
+@media(max-width:620px){.err{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="page" id="keysy" data-title="Кейсы, до и после, разбор ошибок — Иван Дерека">
+  <div class="dk grid-bg glow"><div class="wrap ph"><span class="lbl">Кейсы</span><h1>Работы и ошибки, которые я исправляю</h1><p>Кейсы с фото «до» и «после» и разбор типичных опасных ошибок монтажа — чтобы вы знали, на что смотреть.</p></div></div>
+  <div class="lt grid-bg"><div class="wrap sec"><div class="tabs top2" data-tabs="cas">
+    <div class="tl seg glass" role="tablist" aria-label="Кейсы"><button role="tab">До и после</button><button role="tab">Разбор чужих ошибок</button><button role="tab">Кейсы</button></div>
+    <div class="tpw">
+      <div class="tp" role="tabpanel"><div class="ba glass">
+        <div class="baw" id="baw"><svg id="baA" viewBox="0 0 600 400" aria-hidden="true"></svg><div class="bab" id="baBefore"><svg id="baB" viewBox="0 0 600 400" aria-hidden="true"></svg></div><div class="bah" id="baH"><span><svg><use href="#i-lr"/></svg></span></div><span class="tag l">До</span><span class="tag r">После</span><input class="sr" type="range" id="baR" min="0" max="100" value="50" aria-label="Сравнение: до и после"></div>
+        <p class="m">Иллюстрация: типичный старый щит и щит после правильной сборки. Потяните ползунок.</p>
+      </div></div>
+      <div class="tp" role="tabpanel"><p class="m" style="margin-bottom:18px">Эти проблемы встречаются в квартирах и домах постоянно. Если узнали что-то у себя — лучше показать специалисту.</p><div class="err" id="err"></div></div>
+      <div class="tp" role="tabpanel"><div id="cases"></div></div>
+    </div>
+  </div>
+  <div class="cta glass" style="margin-top:28px"><div><h2>Хотите проверить свою электрику?</h2><p class="m">Расскажите, что беспокоит, — подскажу, что стоит посмотреть.</p></div><button class="btn cu" data-call><svg><use href="#i-phone"/></svg>Позвонить</button></div>
+  </div></div>
+</section>
+
+<!-- ======================= О МАСТЕРЕ ======================= -->
+<style>
+.ab{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,52px);align-items:start}
+.ab .frame{aspect-ratio:4/5}
+.ab .prose{padding:26px;border-radius:30px}.ab .prose p{font-size:17px;color:#2c2e33}
+.rvw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rs{border:1.5px dashed rgba(18,19,21,.2);border-radius:24px;padding:18px;color:var(--im);font-size:14.5px;min-height:160px;display:grid;align-content:space-between;gap:10px}
+.rs i{display:block;height:8px;border-radius:4px;background:rgba(18,19,21,.08);margin:6px 0}
+.rc{padding:20px;border-radius:24px}.rc p{font-size:15.5px}.rc a{color:var(--cud);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px}.rc a svg{width:15px;height:15px}
+@media(max-width:860px){.ab,.rvw{grid-template-columns:minmax(0,1fr)}.ab .prose{padding:20px}}
+</style>
+<section class="page" id="o-mastere" data-title="О мастере — Иван Дерека, 12 лет практики">
+  <div class="dk grid-bg glow"><div class="wrap ph"><span class="lbl">О мастере</span><h1><span data-cfg="years">12</span> лет делаю электрику, которую не стыдно открыть</h1><p>Работаю сам и лично отвечаю за каждую линию — без диспетчеров и сменяющихся бригад.</p></div></div>
+  <div class="lt grid-bg"><div class="wrap sec"><div class="tabs top2" data-tabs="abt">
+    <div class="tl seg glass" role="tablist" aria-label="О мастере"><button role="tab">Подход</button><button role="tab">Отзывы</button></div>
+    <div class="tpw">
+      <div class="tp" role="tabpanel"><div class="ab">
+        <div class="frame" data-photo="portrait"><div class="need"><svg><use href="#i-cam"/></svg><b>Фото: портрет Ивана</b>В рабочей одежде у щита, мягкий дневной свет</div></div>
+        <div class="prose glass">
+          <p>Меня зовут <b data-cfg="name">Иван Дерека</b>, электромонтажом я занимаюсь <span data-cfg="years">12</span> лет. Квартиры в новостройках и старом фонде, частные дома, щитовые и коммерческие помещения — опыт научил главному: хорошая электрика начинается не с перфоратора, а с правильно заданных вопросов.</p>
+          <p>Перед работой я выясняю, какая техника будет подключена, где удобно включать свет и какие нагрузки появятся через пару лет. Только после этого — схема и смета. Вы платите за нужное, а не за лишние метры кабеля.</p>
+          <p>Я не экономлю на защите, не прячу скрутки в коробках и не оставляю «временных» решений. Каждая линия подписана в щите, а после работы я убираю за собой.</p>
+          <table class="spec" id="facts" style="margin-top:16px"></table>
+          <div style="margin-top:20px"><button class="btn cu" data-call><svg><use href="#i-phone"/></svg>Позвонить Ивану</button></div>
+        </div>
+      </div></div>
+      <div class="tp" role="tabpanel"><div class="rvw" id="rvw"></div><p class="m" style="margin-top:14px;font-size:15px">Отзывы клиентов со ссылками на площадки, где их можно проверить: Авито, Яндекс Карты, Профи.ру.</p></div>
+    </div>
+  </div></div></div>
+</section>
+
+<!-- ======================= ЦЕНЫ И ЭТАПЫ ======================= -->
+<style>
+.tline{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.tline::before{content:"";position:absolute;left:24px;right:24px;top:31px;height:2px;background:linear-gradient(90deg,var(--cu),rgba(217,129,63,.15));border-radius:2px}
+.tline .s{position:relative;padding:0 0 4px}
+.tline .n{position:relative;z-index:1;display:grid;place-items:center;width:62px;height:62px;border-radius:20px;font-size:20px;font-weight:800;color:var(--cud);margin-bottom:14px}
+.tline .c{padding:18px;border-radius:24px;min-height:190px}
+.tline h3{margin-bottom:6px}.tline p{margin:0 0 10px;color:#3b3d42;font-size:15px}.tline .y{font-size:13.5px;color:var(--im)}
+@media(max-width:1000px){.tline{grid-template-columns:minmax(0,1fr);gap:10px}.tline::before{left:30px;right:auto;top:20px;bottom:20px;width:2px;height:auto;background:linear-gradient(180deg,var(--cu),rgba(217,129,63,.15))}.tline .s{display:grid;grid-template-columns:62px minmax(0,1fr);gap:14px}.tline .n{margin:0}.tline .c{min-height:0}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.two>div{padding:24px;border-radius:30px}.two h3{font-size:20px;margin-bottom:12px}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.two>div{padding:20px}}
+</style>
+<section class="page" id="ceny" data-title="Цены и этапы — Иван Дерека">
+  <div class="dk grid-bg glow"><div class="wrap ph"><span class="lbl">Цены и этапы</span><h1>Цена известна до начала работ</h1><p>Точную стоимость называю после осмотра или подробного разговора, и она не меняется в процессе без вашего согласия.</p></div></div>
+  <div class="lt grid-bg"><div class="wrap sec"><div class="tabs top2" data-tabs="cen">
+    <div class="tl seg glass" role="tablist" aria-label="Цены и этапы"><button role="tab">Этапы работы</button><button role="tab">Из чего складывается цена</button></div>
+    <div class="tpw">
+      <div class="tp" role="tabpanel"><div class="tline" id="tline"></div></div>
+      <div class="tp" role="tabpanel"><div class="two">
+        <div class="glass"><h3>От чего зависит стоимость</h3><table class="spec"><tr><th>Объём</th><td>Количество точек, метров трассы, линий и аппаратов в щите</td></tr><tr><th>Стены</th><td>Бетон и монолит штробить дольше, чем кирпич или гипсокартон</td></tr><tr><th>Прокладка</th><td>Скрыто в штробах, за потолком или открыто в кабель-канале</td></tr><tr><th>Щит</th><td>Число групп, защита, реле напряжения, автоматика</td></tr><tr><th>Состояние сети</th><td>Демонтаж и поиск неисправностей — отдельное время</td></tr></table></div>
+        <div class="glass"><h3>Что вы получаете до начала</h3><table class="spec"><tr><th>Смета</th><td>Список работ и материалов — без строки «прочие расходы»</td></tr><tr><th>Схема</th><td>Где будут розетки, выключатели, светильники и линии</td></tr><tr><th>Варианты</th><td>Если можно дешевле без потери надёжности — предложу</td></tr><tr><th>Сроки</th><td>Сколько дней займёт работа и когда нужен доступ</td></tr><tr><th>Материалы</th><td>Покупаете сами по списку или закупаю я</td></tr></table></div>
+      </div></div>
+    </div>
+  </div>
+  <div class="cta glass" style="margin-top:28px"><div><h2>Узнайте стоимость своей задачи</h2><p class="m">Сориентирую по порядку цен и договоримся об осмотре.</p></div><button class="btn cu" data-call><svg><use href="#i-phone"/></svg>Позвонить</button></div>
+  </div></div>
+</section>
+
+<!-- ======================= ПОМОЩЬ ======================= -->
+<style>
+.wiz{display:grid;gap:14px;max-width:940px}
+.q{padding:20px;border-radius:26px}
+.q b{display:block;font-size:16px;margin-bottom:12px}.q .o{display:flex;flex-wrap:wrap;gap:8px}
+.q .o button[aria-pressed=true],.yn button[aria-pressed=true]{color:#fff!important;background:linear-gradient(180deg,#2c2f35,#121418)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 20px -10px rgba(0,0,0,.6)!important}
+.res,.tres{display:none;padding:24px;border-radius:30px;color:var(--w);background:linear-gradient(160deg,rgba(38,40,46,.94),rgba(12,13,16,.95))!important}
+.res.on,.tres.on{display:block;animation:pop .45s var(--sp)}
+.res h3,.tres h3{font-size:23px;margin:10px 0 8px}.res ul,.tres ul{margin:8px 0 16px;padding-left:20px;color:#c9c8c3}.res li,.tres li{margin:4px 0}.res .m,.tres .m{color:var(--wm)}
+.res .acts,.tres .acts{margin:0}
+.danger{display:flex;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(255,106,74,.14);box-shadow:inset 3px 0 0 #ff6a4a;margin-bottom:14px;font-weight:600}.danger svg{width:20px;height:20px;flex:none;color:#ff7a5c}
+.sos{display:flex;gap:12px;align-items:center;padding:16px 18px;border-radius:20px;background:rgba(179,54,31,.08);box-shadow:inset 0 0 0 1.5px rgba(179,54,31,.5);font-weight:700;margin-bottom:14px}.sos svg{width:22px;height:22px;color:#b3361f;flex:none}
+.em{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.em>div{padding:22px;border-radius:26px}
+.em ol{margin:8px 0 0;padding-left:20px;color:#33353a;font-size:15.5px}.em li{margin:4px 0}
+.tst{display:grid;gap:10px;max-width:940px}
+.tpr{display:flex;align-items:center;gap:14px;font-size:14px;font-weight:700;color:var(--im);margin-bottom:4px}
+.tpr span{position:relative;flex:1;height:8px;border-radius:4px;background:rgba(18,19,21,.08);overflow:hidden}
+.tpr span i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;background:linear-gradient(90deg,var(--cud),var(--cu2));transition:width .5s var(--e)}
+.tqi{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 14px 14px 18px;border-radius:22px}
+.tqi .tn{font-weight:800;color:var(--cud);font-size:13px}.tqi p{margin:0;font-weight:600;font-size:15.5px}
+.yn{display:flex;gap:6px}.yn .btn{min-width:72px}
+@media(max-width:640px){.tqi{grid-template-columns:30px minmax(0,1fr)}.yn{grid-column:2}}
+.chs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.chs>div{padding:22px;border-radius:26px}.chs h3{margin-bottom:12px}
+.chs p{display:flex;gap:10px;margin:8px 0 0;font-size:15px}.chs p svg{width:18px;height:18px;flex:none;margin-top:3px}.chs .g svg{color:#2c7a4b}.chs .b svg{color:#b3361f}
+.gls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gls>div{padding:20px 22px;border-radius:24px}.gls b{display:block;font-size:17px;margin-bottom:6px}.gls p{margin:0;color:#3b3d42;font-size:15px}
+.faq{max-width:940px;display:grid;gap:8px}
+.faq details{border-radius:22px;padding:0 20px}
+.faq summary{list-style:none;cursor:pointer;padding:16px 0;display:flex;justify-content:space-between;gap:16px;align-items:center;font-weight:700;font-size:16.5px;min-height:56px}
+.faq summary::-webkit-details-marker{display:none}.faq summary i{font-style:normal;color:var(--cud);font-size:24px;font-weight:400;transition:transform .35s var(--sp)}
+.faq details[open] summary i{transform:rotate(45deg)}.faq .a{padding:0 0 18px;color:#3b3d42}.faq .a p{margin:0}
+@media(max-width:760px){.em,.chs,.gls{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="page" id="pomoshch" data-title="Помощь: подбор услуги, проверка проводки, авария, словарь — Иван Дерека">
+  <div class="dk grid-bg glow"><div class="wrap ph"><span class="lbl">Помощь</span><h1>Разберёмся, что нужно именно вам</h1><p>Подберите услугу, проверьте проводку за минуту, посмотрите, что делать при аварии, и как выбрать мастера.</p></div></div>
+  <div class="lt grid-bg"><div class="wrap sec"><div class="tabs top2" data-tabs="pom">
+    <div class="tl seg glass" role="tablist" aria-label="Помощь"><button role="tab">Подбор услуги</button><button role="tab">Проверка проводки</button><button role="tab">Авария: что делать</button><button role="tab">Как выбрать электрика</button><button role="tab">Словарь</button><button role="tab">Вопросы</button></div>
+    <div class="tpw">
+      <div class="tp" role="tabpanel"><div class="wiz">
+        <div class="q glass" data-q="what"><b>01 · Что нужно сделать?</b><div class="o"><button class="btn sm" data-v="broken">Что-то не работает</button><button class="btn sm" data-v="new">Новая проводка или ремонт</button><button class="btn sm" data-v="tech">Подключить технику или розетки</button><button class="btn sm" data-v="panel">Щит и автоматы</button><button class="btn sm" data-v="light">Освещение</button></div></div>
+        <div class="q glass" data-q="where"><b>02 · Где?</b><div class="o"><button class="btn sm" data-v="flat">Квартира</button><button class="btn sm" data-v="house">Частный дом</button><button class="btn sm" data-v="office">Коммерческое помещение</button></div></div>
+        <div class="q glass" data-q="when"><b>03 · Насколько срочно?</b><div class="o"><button class="btn sm" data-v="danger">Пахнет гарью, искрит или нет света</button><button class="btn sm" data-v="soon">В ближайшие дни</button><button class="btn sm" data-v="plan">Планирую заранее</button></div></div>
+        <div class="res glass" id="res" aria-live="polite"></div>
+      </div></div>
+      <div class="tp" role="tabpanel"><div class="tst">
+        <div class="tpr"><span><i id="tpf"></i></span><em id="tpt" style="font-style:normal">Ответов: 0 из 7</em></div>
+        <div id="tq" style="display:grid;gap:10px"></div>
+        <div class="tres glass" id="tres" aria-live="polite"></div>
+      </div></div>
+      <div class="tp" role="tabpanel"><div class="sos"><svg><use href="#i-warn"/></svg>Открытый огонь, сильный дым или человека ударило током — сразу звоните 112.</div><div class="em" id="em"></div></div>
+      <div class="tp" role="tabpanel"><p class="m" style="margin-bottom:16px;max-width:60ch">Пять вопросов, которые стоит задать любому электрику до начала работ. Ответы сразу покажут, с кем вы имеете дело.</p><div class="chs" id="chs"></div></div>
+      <div class="tp" role="tabpanel"><div class="gls" id="gls"></div></div>
+      <div class="tp" role="tabpanel"><div class="faq" id="faq"></div></div>
+    </div>
+  </div></div></div>
+</section>
+
+<!-- ======================= КОНТАКТЫ ======================= -->
+<style>
+.ct{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:14px;align-items:stretch}
+.ct>div{padding:clamp(22px,3vw,36px);border-radius:32px}
+.big{font-size:clamp(32px,5vw,64px);font-weight:800;letter-spacing:-.035em;line-height:1;margin:16px 0 20px;white-space:nowrap}
+.ct .acts{margin:0}
+@media(max-width:820px){.ct{grid-template-columns:minmax(0,1fr)}.big{white-space:normal}}
+.nf{position:relative;min-height:72svh;display:grid;align-content:center;justify-items:start;gap:14px;padding-bottom:60px}
+.n404{position:absolute;right:0;top:50%;transform:translateY(-40%);font:800 clamp(180px,30vw,460px)/.8 Manrope,sans-serif;letter-spacing:-.07em;color:transparent;-webkit-text-stroke:1.5px rgba(217,129,63,.32);z-index:-1;pointer-events:none}
+.nf h1{font-size:clamp(34px,5vw,60px)}
+</style>
+<section class="page" id="kontakty" data-title="Контакты — позвонить Ивану Дереке">
+  <div class="dk grid-bg glow"><div class="wrap sec top ct">
+    <div class="glass"><span class="lbl"><span data-cfg="name">Иван Дерека</span> · мастер-электрик</span>
+      <div class="big" data-cfg="phoneDisplay"></div>
+      <div class="acts"><button class="btn cu" data-call><svg><use href="#i-phone"/></svg>Позвонить</button><a class="btn" id="waBtn" hidden target="_blank" rel="noopener">WhatsApp</a><a class="btn" id="tgBtn" hidden target="_blank" rel="noopener">Telegram</a></div>
+      <p class="m" style="margin-top:18px">Отвечаю сам. Если не смог взять трубку во время работы — перезвоню.</p>
+      <table class="spec" id="cinfo" style="margin-top:12px"></table></div>
+    <div class="glass"><h3 style="font-size:20px;margin-bottom:12px">Чтобы разговор был быстрым</h3><table class="spec"><tr><th>Объект</th><td>Квартира, дом или коммерческое помещение, площадь</td></tr><tr><th>Задача</th><td>Что нужно сделать или что перестало работать</td></tr><tr><th>Фото щита</th><td>Поможет быстро понять текущую схему</td></tr></table>
+      <div style="margin-top:14px"><a class="go" href="#pomoshch" data-go-tab="pom:0">Подобрать услугу за 3 шага<svg><use href="#i-arrow"/></svg></a></div></div>
+  </div></div>
+</section>
+
+<!-- ======================= 404 ======================= -->
+<section class="page" id="nf" data-title="Страница не найдена — Иван Дерека">
+  <div class="dk grid-bg glow"><div class="wrap top nf">
+    <div class="n404" aria-hidden="true">404</div>
+    <span class="lbl">Лист не найден</span>
+    <h1>Такой страницы нет</h1>
+    <p class="m" style="font-size:17px">Возможно, ссылка устарела. Вернитесь на главную или позвоните — подскажу.</p>
+    <div class="acts"><a class="btn cu" href="#glavnaya">На главную</a><button class="btn" data-call><svg><use href="#i-phone"/></svg>Позвонить</button></div>
+  </div></div>
+</section>
+</main>
+
+<style>
+.foot{background:var(--k0);color:var(--wm);border-top:1px solid var(--hl);padding:28px 0 32px}
+.foot .g{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justify-content:space-between}
+.foot nav{display:flex;flex-wrap:wrap;gap:2px 18px}.foot nav a{text-decoration:none;min-height:36px;display:flex;align-items:center;font-weight:600;font-size:14.5px}.foot nav a:hover{color:var(--w)}
+.foot small{display:block;margin-top:14px;font-size:13px;color:#6f737b}
+</style>
+<footer class="foot"><div class="wrap"><div class="g"><a class="logo" href="#glavnaya"><span class="mono">И<em>Д</em></span><span><b data-cfg="name">Иван Дерека</b><small>мастер-электрик · <span data-cfg="years">12</span> лет практики</small></span></a><nav id="fnav" aria-label="Разделы в подвале"></nav></div>
+<small>© <span id="yr"></span> <span data-cfg="name">Иван Дерека</span> · электромонтажные работы. Информация на сайте не является публичной офертой.</small></div></footer>
+
+<nav class="tb glass" aria-label="Нижняя панель"><div class="row">
+  <a href="#glavnaya" data-p="glavnaya"><svg><use href="#i-home"/></svg>Главная</a>
+  <a href="#uslugi" data-p="uslugi"><svg><use href="#i-list"/></svg>Услуги</a>
+  <span class="call" style="display:grid;place-items:center"><button class="btn cu" data-call aria-label="Позвонить"><svg><use href="#i-phone"/></svg></button></span>
+  <a href="#keysy" data-p="keysy"><svg><use href="#i-case"/></svg>Кейсы</a>
+  <button id="moreBtn" aria-expanded="false" aria-controls="more"><svg><use href="#i-more"/></svg>Ещё</button>
+</div></nav>
+<div class="more glass" id="more"></div>
+
+<!-- ======================= Окно звонка ======================= -->
+<style>
+.ovl{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:16px;background:rgba(6,7,8,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.ovl.open{display:grid;animation:pg .2s ease}
+.dlg{width:min(400px,100%);border-radius:32px;color:var(--w);background:linear-gradient(160deg,rgba(44,46,52,.88),rgba(16,17,20,.9))!important;animation:pop .45s var(--sp)}
+.dlg .hd{display:flex;justify-content:space-between;align-items:center;padding:16px 22px 0;font-size:13px;color:var(--wm)}.dlg .hd i{width:8px;height:8px;border-radius:50%;background:#3ccf7a;box-shadow:0 0 8px #3ccf7a}
+.dlg .bd{padding:14px 22px 22px}
+.dlg .av{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:22px;font-weight:800;font-size:22px;letter-spacing:-.03em;margin:6px 0 14px;background:linear-gradient(160deg,#2b2e34,#121418);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 24px -10px rgba(0,0,0,.7)}.dlg .av em{font-style:normal;color:var(--cu2)}
+.dlg .nm{font-size:25px;font-weight:800;letter-spacing:-.02em;margin:2px 0 2px}.dlg .rl{color:var(--wm);font-size:14px}
+.dlg .tel{font-size:29px;font-weight:800;letter-spacing:-.025em;color:var(--cu2);margin:14px 0 4px;white-space:nowrap}
+.dlg .q2{margin:14px 0 18px;font-size:16.5px;padding-top:14px;border-top:1px solid var(--hl)}
+.dlg .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}.dlg .btn{width:100%}
+</style>
+<div class="ovl" id="ovl" aria-hidden="true"><div class="dlg glass" role="dialog" aria-modal="true" aria-labelledby="dlgQ">
+  <div class="hd"><span>Звонок мастеру</span><i aria-hidden="true"></i></div>
+  <div class="bd"><div class="av" aria-hidden="true">И<em>Д</em></div><div class="rl">Вы звоните</div><div class="nm" id="dlgName"></div><div class="rl">мастер-электрик · <span data-cfg="years">12</span> лет практики</div>
+    <div class="tel" id="dlgTel"></div>
+    <p class="q2" id="dlgQ">Вы действительно хотите позвонить?</p>
+    <div class="acts"><button class="btn" id="dlgNo">Отмена</button><a class="btn cu" id="dlgYes" href="#"><svg><use href="#i-phone"/></svg>Позвонить</a></div></div>
+</div></div>
+
+<style>
+/* блоки выплывают снизу и уплывают в стороны */
+body .rv{opacity:0;transform:translate3d(0,34px,0);transition:opacity .7s var(--e),transform .95s var(--e),translate .5s var(--sp);transition-delay:0s}
+body .rv.in{opacity:1;transform:none;transition-delay:var(--d,0ms),var(--d,0ms),0s}
+body .rv.gl{opacity:0;transform:translate3d(-72px,-10px,0)}
+body .rv.gr{opacity:0;transform:translate3d(72px,-10px,0)}
+@media (prefers-reduced-motion:reduce){body .rv,body .rv.gl,body .rv.gr{opacity:1;transform:none}}
+</style>
+<script>
+{
+/* ================= НАСТРОЙКИ САЙТА — всё меняется здесь ================= */
+window.CONFIG = {
+  name: 'Иван Дерека',
+  phone: '+79841145780',
+  phoneDisplay: '+7 984 114-57-80',
+  years: 12,
+  whatsapp: '',        // номер без «+», например '79841145780' — появится кнопка WhatsApp
+  telegram: '',        // имя без «@» — появится кнопка Telegram
+  city: '',            // город и районы работы
+  hours: '',           // часы связи
+  /* Факты — показываются только заполненные. Не пишите того, что нельзя подтвердить. */
+  clearance: '',       // группа допуска по электробезопасности, например 'IV группа до 1000 В'
+  objects: '',         // примерное число объектов, например 'более 300'
+  warranty: '',        // условия гарантии, например '2 года на монтаж'
+  brands: '',          // оборудование, с которым работает, например 'ABB, Schneider Electric, Hager'
+  tools: '',           // приборы, например 'мегаомметр, тепловизор'
+};
+/* Фото: положите файлы рядом с сайтом и укажите пути. Пустые — показывается рамка с подсказкой, какой кадр нужен. */
+window.PHOTOS = { portrait: '' };
+/* Кейсы: { title, object, area, task, done, days, before: 'photos/do.jpg', after: 'photos/posle.jpg' } */
+window.CASES = [];
+/* Отзывы: { name, text, source: 'Авито', url: 'https://…' } */
+window.REVIEWS = [];
+}
+</script>
+<script>
+{
+const C = window.CONFIG, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const icon = (n) => `<svg><use href="#i-${n}"/></svg>`, pad = (n) => String(n).padStart(2, '0');
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PAGES = [['glavnaya', 'Главная'], ['uslugi', 'Услуги'], ['keysy', 'Кейсы'], ['o-mastere', 'О мастере'], ['ceny', 'Цены и этапы'], ['pomoshch', 'Помощь'], ['kontakty', 'Контакты']];
+
+/* ---------- блоки: выплывают при появлении, уплывают в сторону, когда пролистаны ---------- */
+const RV_SEL = '.ph > *, .hx > *:not(.kv), .kv > div, .tilt, .sh, .svg4 > *, .sim > *, .nev > .r, .alarm, .cta, .svp, .case, .er, .ba, .tline .s, .two > div, .faq details, .em > div, .wiz .q, .sos, .tqi, .chs > div, .gls > div, .ab > *, .rvw > *, .ct > div, .nf > *:not(.n404)';
+const seen = new WeakSet();
+const io = 'IntersectionObserver' in window ? new IntersectionObserver((en) => en.forEach((e) => {
+  const el = e.target, r = e.boundingClientRect;
+  if (e.isIntersecting) { el.classList.remove('gl', 'gr'); el.classList.add('in'); return; }
+  el.classList.remove('in', 'gl', 'gr');
+  if (!r.width && !r.height) return;
+  const top = e.rootBounds ? e.rootBounds.top : 0;
+  if (r.bottom <= top + 1) { const vw = innerWidth, c = (r.left + r.right) / 2 / vw; el.classList.add(r.width > vw * .6 ? el.dataset.side : c < .5 ? 'gl' : 'gr'); }
+}), { rootMargin: '-12% 0px -4% 0px' }) : null;
+let lastY = scrollY;
+addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - lastY) > innerHeight * .8) $$('.page.on .rv.gl, .page.on .rv.gr').filter((el) => el.getBoundingClientRect().top > innerHeight * .5).forEach((el) => el.classList.remove('gl', 'gr')); lastY = y; }, { passive: true });
+function reveal() {
+  $$(RV_SEL).forEach((el) => el.classList.add('rv'));
+  $$('.rv').forEach((el) => {
+    if (seen.has(el)) return; seen.add(el);
+    const i = Math.max(0, [...el.parentElement.children].filter((x) => x.classList.contains('rv')).indexOf(el));
+    el.style.setProperty('--d', Math.min(i, 6) * 70 + 'ms'); el.dataset.side = i % 2 ? 'gr' : 'gl';
+    if (io) io.observe(el); else el.classList.add('in');
+  });
+}
+
+/* ---------- содержание ---------- */
+const SERVICES = [
+  { t: 'Электромонтаж в квартире', s: 'Новая проводка или замена старой', d: 'Новая проводка «с нуля» в новостройке или полная замена старой алюминиевой. Схема — под вашу расстановку мебели и техники; медный кабель нужного сечения; нагрузка разделена по отдельным линиям.', inc: ['Схема розеток, выключателей и света', 'Штробление и прокладка кабеля', 'Подрозетники и распаечные коробки', 'Отдельные линии на мощную технику'], why: 'За 12 лет вижу, где обычно экономят на старте и потом переделывают, — подскажу заранее.',
+    ill: '<rect class="b" x="18" y="16" width="164" height="128" rx="2"/><path class="b" d="M100 16v58M18 84h56M100 108v36M130 84h52"/><path class="b" d="M74 84a26 26 0 0 1 26-26"/><path class="d" d="M30 30h56v40h34v60h48"/><rect class="a" x="25" y="25" width="10" height="10" rx="2"/><rect class="a" x="163" y="125" width="10" height="10" rx="2"/><circle class="a" cx="58" cy="50" r="5"/><circle class="a" cx="142" cy="48" r="5"/>' },
+  { t: 'Электрика в частном доме', s: 'Ввод, разводка, заземление', d: 'Электрика дома целиком: от ввода и вводного щита до розеток на улице и освещения участка. С учётом нагрузок отопления, насосов и мастерской.', inc: ['Ввод и вводной щит', 'Контур заземления и уравнивание потенциалов', 'Разводка по этажам', 'Питание гаража, бани, уличного света'], why: 'В доме ошибки обходятся дороже, поэтому начинаю с расчёта нагрузки.',
+    ill: '<path class="b" d="M26 72 100 22l74 50v70H26z"/><path class="b" d="M112 142v-36h26v36"/><rect class="a" x="44" y="88" width="30" height="38" rx="3"/><path class="a" d="M51 97h16M51 105h16M51 113h16M59 126v22M47 148h24M51 153h16M55 158h8"/><path class="d" d="M74 100h30v-34h40"/>' },
+  { t: 'Сборка электрощитов', s: 'Автоматы, УЗО, реле напряжения', d: 'Новый щит или модернизация старого. Каждая группа защищена правильно подобранным аппаратом, кабели уложены и подписаны. Старый щит с «пробками» заменяю на современный с защитой от утечек тока.', inc: ['Подбор номиналов под нагрузку', 'Защита от утечек и перенапряжения', 'Укладка и маркировка проводов', 'Схема щита для владельца'], why: 'Щит — сердце электрики. За 12 лет собрал их столько, что многое вижу по одной фотографии.',
+    ill: '<rect class="b" x="38" y="12" width="124" height="136" rx="6"/><path class="b" d="M46 58h108M46 112h108"/>' + [0, 1, 2, 3, 4, 5].map((i) => `<rect class="a" x="${52 + i * 16}" y="42" width="12" height="32" rx="2"/>`).join('') + [0, 1, 2, 3, 4].map((i) => `<rect class="a" x="${52 + i * 16}" y="96" width="12" height="32" rx="2"/>`).join('') + '<path class="d" d="M58 42V22M74 42V22M90 42V22M58 128v12M74 128v12"/>' },
+  { t: 'Розетки и подключение техники', s: 'Перенос точек, варочные панели, бойлеры', d: 'Установка и перенос розеток и выключателей, подключение мощной техники по отдельной линии с правильной защитой. Проверяю, выдержит ли проводка новую нагрузку.', inc: ['Установка и перенос розеток', 'Варочные панели и духовые шкафы', 'Бойлеры и водонагреватели', 'Проверка нагрузки на линию'],
+    ill: '<rect class="b" x="20" y="42" width="74" height="74" rx="16"/><rect class="b" x="106" y="42" width="74" height="74" rx="16"/><circle class="a" cx="57" cy="79" r="25"/><circle class="a" cx="143" cy="79" r="25"/><circle class="a" cx="48" cy="79" r="3.5"/><circle class="a" cx="66" cy="79" r="3.5"/><circle class="a" cx="134" cy="79" r="3.5"/><circle class="a" cx="152" cy="79" r="3.5"/><path class="a" d="M57 54v6M57 98v6M143 54v6M143 98v6"/><path class="d" d="M57 116v28h86v-28"/>' },
+  { t: 'Освещение', s: 'Люстры, споты, LED-ленты, улица', d: 'Сценарии освещения и их монтаж: основной свет, подсветка, проходные выключатели. Блоки питания для лент — с запасом, чтобы не перегревались.', inc: ['Люстры, споты, трековые системы', 'Светодиодные ленты и блоки питания', 'Проходные и перекрёстные выключатели', 'Уличное и фасадное освещение'],
+    ill: '<path class="b" d="M100 6v42"/><path class="a" d="M62 86c0-21 17-38 38-38s38 17 38 38z"/><path class="a" d="M91 86a9 9 0 0 0 18 0"/><path class="d" d="M100 106v28M70 100l-16 22M130 100l16 22M52 88H28M148 88h24"/>' },
+  { t: 'Поиск неисправностей', s: 'Выбивает автомат, греется розетка', d: 'Нахожу причину, а не только последствие: проверяю линии, соединения и аппараты защиты. Объясняю, что произошло, и устраняю так, чтобы не повторилось.', inc: ['Диагностика линий и соединений', 'Поиск места повреждения', 'Замена неисправных участков', 'Рекомендации по безопасности'], why: 'Опыт помогает быстро отсеять ложные версии и не менять исправное.',
+    ill: '<rect class="b" x="56" y="10" width="88" height="132" rx="14"/><rect class="a" x="68" y="22" width="64" height="32" rx="5"/><path class="a" d="M76 44l9-11 8 6 11-13 12 9"/><circle class="a" cx="100" cy="92" r="21"/><path class="a" d="M100 92l13-11"/><path class="d" d="M82 142c0 10-12 14-34 14M118 142c0 10 12 14 34 14"/>' },
+  { t: 'Коммерческие помещения', s: 'Офисы, магазины, салоны', d: 'Электромонтаж в офисах, магазинах, салонах и небольших производствах. Работы планирую так, чтобы меньше мешать бизнесу.', inc: ['Расположение рабочих мест и техники', 'Силовые линии для оборудования', 'Освещение торговых и офисных зон', 'Щиты с разделением по группам'],
+    ill: '<path class="b" d="M20 58h160v86H20z"/><path class="a" d="M16 58l14-32h140l14 32"/><path class="b" d="M46 26l-6 32M76 26l-4 32M104 26v32M132 26l4 32M160 26l6 32"/><rect class="b" x="34" y="80" width="56" height="64"/><rect class="b" x="104" y="80" width="62" height="40"/><path class="d" d="M30 70h140"/><circle class="a" cx="52" cy="70" r="4"/><circle class="a" cx="100" cy="70" r="4"/><circle class="a" cx="148" cy="70" r="4"/>' },
+];
+const NEVER = [['Скрутки в распаечных коробках', 'Клеммы или опрессовка гильзами'], ['Автомат «на вырост»', 'Номинал по сечению кабеля и нагрузке'], ['Медь с алюминием напрямую', 'Замена или специальные переходные клеммы'], ['Мокрые зоны без УЗО', 'УЗО или дифавтоматы на ванную, кухню и улицу'], ['Щит без подписей', 'Каждая группа подписана, схема остаётся у вас'], ['Смета «по ходу дела»', 'Цена и список работ до начала'], ['Мусор после себя', 'Уборка после работы']];
+const PRINCIPLES = ['Расчёт нагрузок', 'Клеммы вместо скруток', 'УЗО на мокрых зонах', 'Подписанный щит', 'Схема остаётся у вас', 'Смета до начала работ', 'Уборка после себя', '12 лет практики'];
+const ERRORS = [
+  ['Скрутки в распаечных коробках', 'Контакт со временем ослабевает и окисляется, место начинает греться — одна из частых причин возгораний.', 'Соединяю только клеммами или опрессовкой гильзами.', '<path d="M10 50c20-30 30 30 50 0s30 30 50 0" class="b"/><path d="M10 60c20-30 30 30 50 0s30 30 50 0" class="u"/><circle cx="110" cy="55" r="14" class="r"/>'],
+  ['Медь и алюминий напрямую', 'Разнородные металлы окисляются в месте контакта, сопротивление растёт, соединение нагревается.', 'Меняю алюминий на медь или соединяю через специальные клеммы.', '<path d="M10 55h55" class="cu2"/><path d="M75 55h55" class="al"/><circle cx="70" cy="55" r="10" class="r"/>'],
+  ['Автомат «на вырост»', 'Автомат 25 А на линии с тонким кабелем не отключится при перегрузке — кабель будет греться в стене.', 'Номинал автомата подбираю под сечение кабеля и реальную нагрузку.', '<rect x="20" y="20" width="34" height="70" rx="3" class="g"/><text x="37" y="60" class="tx">25A</text><path d="M54 55h70" class="thin"/><text x="88" y="48" class="tx2">1,5 мм²</text>'],
+  ['Нет УЗО на мокрых зонах', 'Без защиты от утечки тока повреждённая изоляция в ванной или на кухне опасна для жизни.', 'Ставлю УЗО или дифавтоматы на ванную, кухню и улицу.', '<rect x="20" y="22" width="44" height="66" rx="3" class="g"/><text x="42" y="60" class="tx">УЗО</text><path d="M20 22l44 66" class="xr"/>'],
+  ['Щит без подписей', 'При аварии непонятно, что отключать, а любой ремонт начинается с «прозвонки» всех линий.', 'Подписываю каждую группу и оставляю схему щита владельцу.', '<g class="g"><rect x="14" y="30" width="18" height="50" rx="2"/><rect x="36" y="30" width="18" height="50" rx="2"/><rect x="58" y="30" width="18" height="50" rx="2"/><rect x="80" y="30" width="18" height="50" rx="2"/><rect x="102" y="30" width="18" height="50" rx="2"/></g><text x="67" y="100" class="tx2" text-anchor="middle">? ? ? ? ?</text>'],
+  ['Тройники и удлинители «навсегда»', 'Мощная техника через переходники перегружает контакты — они греются и плавятся.', 'Добавляю розетки там, где они реально нужны, с отдельной линией под мощную технику.', '<rect x="20" y="40" width="60" height="30" rx="4" class="g"/><path d="M80 55h40" class="thin"/><rect x="40" y="20" width="16" height="20" class="g"/><rect x="58" y="20" width="16" height="20" class="g"/><path d="M48 20V8M66 20V8" class="thin"/>'],
+];
+const STEPS = [['Звонок', 'Вы описываете задачу, я уточняю детали и говорю, нужен ли выезд.', 'От вас: тип объекта и что нужно сделать'], ['Осмотр и замеры', 'Смотрю состояние проводки и щита, обсуждаем расположение точек.', 'От вас: доступ на объект и пожелания'], ['Смета и схема', 'Список работ и материалов, сроки и стоимость.', 'От вас: согласование или вопросы'], ['Монтаж', 'Работаю по согласованной схеме, защищаю отделку и убираю за собой.', 'От вас: ничего, если не нужно решать по ходу'], ['Проверка и сдача', 'Проверяю каждую линию и защиту, подписываю щит, объясняю схему.', 'От вас: принять работу и задать вопросы']];
+const FAQ = [['Сколько стоят работы?', 'Стоимость зависит от объёма, материала стен и сложности щита. Называю цену после осмотра или подробного разговора и фиксирую её в смете.'], ['Обязательно ли приезжать на осмотр?', 'Для небольших задач часто хватает разговора и пары фото. Для замены проводки, сборки щита или поиска неисправности осмотр нужен — без него нельзя назвать честную цену.'], ['Кто покупает материалы?', 'Как удобнее: сами по моему списку или я закуплю. В любом случае подскажу, на чём не стоит экономить.'], ['Сколько длится замена проводки?', 'Зависит от площади, стен и количества точек. Сроки называю после осмотра вместе со сметой.'], ['Будет ли много пыли?', 'Штробление пыльное, но я защищаю мебель и пол и убираю за собой. Если ремонт уже сделан — обсудим прокладку с минимальным вмешательством.'], ['Можно ли заменить проводку без большого ремонта?', 'Часто частично можно: за натяжным потолком, в кабель-каналах или по существующим трассам. Вариант определяется на осмотре.'], ['Работаете с коммерческими помещениями?', 'Да: офисы, магазины, салоны, небольшие производства. Работы планирую так, чтобы меньше мешать бизнесу.'], ['Что я получу после работ?', 'Проверенную электрику, подписанный щит и объяснение, какая линия за что отвечает. При необходимости — схему линий.']];
+const EMER = [['Запах гари, дым или искрит розетка', ['Если это безопасно, отключите вводной автомат в щите.', 'Не трогайте повреждённую розетку, вилку или провод.', 'Не тушите водой проводку под напряжением.', 'Открытый огонь или сильный дым — уходите и звоните 112.']], ['Человека ударило током', ['Не касайтесь его голыми руками, пока он под напряжением.', 'Отключите автомат или отодвиньте провод сухим непроводящим предметом.', 'Сразу звоните 112.']], ['Выбивает автомат', ['Не включайте его снова и снова.', 'Отключите технику на линии и включите автомат один раз.', 'Выбивает без нагрузки — не включайте, вызывайте электрика.']], ['Вода попала в розетки или щит', ['Если щит сухой и подойти безопасно — отключите вводной автомат.', 'Не включайте электричество до просушки и проверки.', 'Не трогайте мокрые розетки и выключатели.']]];
+const TEST = [['Проводке больше 25 лет или она алюминиевая?', 0], ['Розетки или вилки нагреваются, есть потемнения или следы оплавления?', 1], ['Автомат выбивает без видимой причины?', 0], ['В щите нет УЗО или дифавтоматов — аппаратов с кнопкой «Т»?', 0], ['Розетки без заземляющих контактов?', 0], ['Постоянно пользуетесь удлинителями и тройниками?', 0], ['Бывает треск в розетках, запах гари или мигает свет?', 1]];
+const CHOOSE = [['Как вы подбираете кабель и автоматы?', 'Спрашивает, какая техника будет подключена, и считает нагрузку.', '«Как обычно», «у всех так» — без расчёта.'], ['Чем соединяете провода в коробках?', 'Клеммы или опрессовка гильзами.', 'Скрутка и изолента.'], ['Будет ли защита от утечки тока?', 'УЗО или дифавтоматы на ванную, кухню и улицу.', '«Это лишнее, автоматов хватит».'], ['Подпишете группы в щите?', 'Да, и оставит схему: какая линия за что отвечает.', '«Разберётесь, там всё понятно».'], ['Когда я узнаю цену?', 'Смета до начала работ, без сюрпризов.', '«Посчитаем по факту, когда закончу».']];
+const GLOSS = [['Автоматический выключатель', 'Защищает линию от перегрузки и короткого замыкания: при опасном токе отключает её.'], ['УЗО', 'Устройство защитного отключения. Отключает линию при утечке тока — например, через повреждённую изоляцию или человека.'], ['Дифавтомат', 'Автомат и УЗО в одном корпусе: защищает и от перегрузки, и от утечки тока.'], ['Сечение кабеля', 'Толщина жилы в мм². Чем больше нагрузка, тем больше нужно сечение, иначе кабель будет греться.'], ['Заземление', 'Безопасный путь для тока в землю. Нужно, чтобы корпус техники не оказался под напряжением.'], ['Группа', 'Отдельная линия от щита со своим автоматом: например, «розетки кухни» или «свет».'], ['Реле напряжения', 'Отключает питание при опасных скачках напряжения в сети и включает обратно, когда напряжение в норме.'], ['Распаечная коробка', 'Коробка в стене, где соединяются провода. Соединения в ней — частое слабое место старой проводки.'], ['Штроба', 'Канавка в стене для скрытой прокладки кабеля.'], ['ПУЭ', 'Правила устройства электроустановок — основной свод требований к электромонтажу в России.']];
+
+/* ---------- отрисовка ---------- */
+const frame = (src, title, hint, alt) => src ? `<div class="frame"><img src="${esc(src)}" alt="${esc(alt || title)}" loading="lazy"></div>` : `<div class="frame"><div class="need">${icon('cam')}<b>Фото: ${title}</b>${hint || ''}</div></div>`;
+const KV = [[C.years, 'лет практики', 1], [C.objects, 'объектов'], [C.clearance, 'допуск'], [C.warranty, 'гарантия']].filter(([v]) => v);
+const kvList = KV.length >= 3 ? KV.slice(0, 3) : [...KV, ['1 мастер', 'без посредников и бригад'], ['Схема', 'щита остаётся у вас']].slice(0, 3);
+$('#kv').innerHTML = kvList.map(([v, l, c]) => `<div class="glass"><b${c ? ` data-count="${esc(v)}"` : ''}>${esc(v)}</b><small>${esc(l)}</small></div>`).join('');
+const mq = PRINCIPLES.map((p) => `<span>${p}</span>`).join('');
+$('#mqt').innerHTML = mq + mq;
+$('#svg4').innerHTML = SERVICES.map((s, i) => `<a class="glass" href="#uslugi" data-go-tab="svc:${i}"><i>${pad(i + 1)}</i><span><b>${s.t}</b><small>${s.s}</small></span><span class="ar">Подробнее${icon('arrow')}</span></a>`).join('') + `<button class="glass svc" data-call><i>08</i><span><b>Не нашли свою задачу?</b><small>Опишите её по телефону — подскажу, с чего начать.</small></span><span class="ar">Позвонить${icon('phone')}</span></button>`;
+$('#nev').innerHTML = NEVER.map(([a, b], i) => `<div class="r"><span class="n">${pad(i + 1)}</span><span class="st">${a}</span><span class="ok">${icon('check')}<span>${b}</span></span></div>`).join('');
+const sv = $('[data-tabs=svc]');
+sv.querySelector('.tl').innerHTML = SERVICES.map((s, i) => `<button role="tab"><i>${pad(i + 1)}</i>${s.t}</button>`).join('');
+sv.querySelector('.tpw').innerHTML = SERVICES.map((s, i) => `<div class="tp" role="tabpanel"><div class="svp glass"><div><span class="lbl">${pad(i + 1)} · ${s.s}</span><h2>${s.t}</h2><p>${s.d}</p><ul class="inc">${s.inc.map((x) => `<li>${icon('check')}<span>${x}</span></li>`).join('')}</ul>${s.why ? `<div class="why">${s.why}</div>` : ''}<button class="btn cu" data-call style="margin-top:18px">${icon('phone')}Обсудить по телефону</button></div><div class="ill"><svg viewBox="0 0 200 160" aria-hidden="true">${s.ill}</svg><small>Схема · ${s.t.toLowerCase()}</small></div></div></div>`).join('');
+const CS = window.CASES;
+$('#cases').innerHTML = CS.length ? CS.map((c) => `<article class="case glass"><div class="ph2">${frame(c.before, 'до', '', 'До: ' + c.title)}${frame(c.after, 'после', '', 'После: ' + c.title)}</div><div><span class="lbl">Кейс</span><h3>${esc(c.title)}</h3><table class="spec"><tr><th>Объект</th><td>${esc(c.object)}${c.area ? ', ' + esc(c.area) : ''}</td></tr><tr><th>Задача</th><td>${esc(c.task)}</td></tr><tr><th>Что сделано</th><td>${esc(c.done)}</td></tr>${c.days ? `<tr><th>Срок</th><td>${esc(c.days)}</td></tr>` : ''}</table></div></article>`).join('')
+  : `<article class="case glass"><div class="ph2">${frame('', 'щит «до»', 'Старый щит или проблемная проводка')}${frame('', 'щит «после»', 'Тот же щит после работ, с подписями')}</div><div><span class="lbl">Шаблон кейса</span><h3>Здесь будет первый кейс</h3><table class="spec"><tr><th>Объект</th><td>Например: квартира 78 м², дом 1970-х</td></tr><tr><th>Задача</th><td>С чем обратился клиент</td></tr><tr><th>Что сделано</th><td>Работы по пунктам</td></tr><tr><th>Срок</th><td>Сколько дней заняло</td></tr></table><p class="m" style="margin-top:14px;font-size:15px">Три подробных кейса с фото убеждают сильнее, чем галерея из тридцати снимков без подписей.</p></div></article>`;
+$('#err').innerHTML = ERRORS.map(([t, bad, ok, fig]) => `<div class="er glass"><div class="fig"><svg viewBox="0 0 140 110" aria-hidden="true"><style>.b{fill:none;stroke:#8b5a3c;stroke-width:4}.u{fill:none;stroke:#3a63c8;stroke-width:4}.r{fill:none;stroke:#b3361f;stroke-width:2;stroke-dasharray:4 3}.cu2{stroke:#c8753d;stroke-width:6}.al{stroke:#a9adb4;stroke-width:6}.g{fill:none;stroke:#121315;stroke-width:1.5}.thin{stroke:#121315;stroke-width:1.5;fill:none}.tx{font:700 11px Manrope,sans-serif;fill:#121315;text-anchor:middle}.tx2{font:600 10px Manrope,sans-serif;fill:#61646b}.xr{stroke:#b3361f;stroke-width:2.5}</style>${fig}</svg></div><h3>${t}</h3><dl><dt class="bad">Чем опасно</dt><dd>${bad}</dd><dt class="ok">Как делаю я</dt><dd>${ok}</dd></dl></div>`).join('');
+const FACTS = [['Опыт', C.years + ' лет практики'], ['Допуск', C.clearance], ['Объектов', C.objects], ['Гарантия', C.warranty], ['Оборудование', C.brands], ['Приборы', C.tools], ['Где работаю', C.city], ['Формат', 'Работаю сам, без посредников']].filter(([, v]) => v);
+$('#facts').innerHTML = FACTS.map(([k, v]) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('');
+$('#rvw').innerHTML = window.REVIEWS.length ? window.REVIEWS.map((r) => `<div class="rc glass"><p>«${esc(r.text)}»</p><b>${esc(r.name)}</b>${r.url && /^https:\/\//.test(r.url) ? `<div style="margin-top:6px"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.source || 'Источник')}${icon('ext')}</a></div>` : ''}</div>`).join('')
+  : [0, 1, 2].map(() => `<div class="rs"><div><i style="width:90%"></i><i style="width:75%"></i><i style="width:50%"></i></div><span>Место для отзыва со ссылкой на площадку</span></div>`).join('');
+$('#tline').innerHTML = STEPS.map(([t, d, y], i) => `<div class="s"><div class="n glass">${pad(i + 1)}</div><div class="c glass"><h3>${t}</h3><p>${d}</p><div class="y">${y}</div></div></div>`).join('');
+$('#em').innerHTML = EMER.map(([t, l]) => `<div class="glass"><h3>${t}</h3><ol>${l.map((x) => `<li>${x}</li>`).join('')}</ol></div>`).join('');
+$('#faq').innerHTML = FAQ.map(([q, a]) => `<details class="glass"><summary>${q}<i aria-hidden="true">+</i></summary><div class="a"><p>${a}</p></div></details>`).join('');
+$('#chs').innerHTML = CHOOSE.map(([q, g, b], i) => `<div class="glass"><span class="lbl">Вопрос ${i + 1}</span><h3 style="margin-top:10px">«${q}»</h3><p class="g">${icon('check')}<span><b>Хороший ответ:</b> ${g}</span></p><p class="b">${icon('x')}<span><b>Тревожный сигнал:</b> ${b}</span></p></div>`).join('');
+$('#gls').innerHTML = GLOSS.map(([t, d]) => `<div class="glass"><b>${t}</b><p>${d}</p></div>`).join('');
+$('#cinfo').innerHTML = [['Часы связи', C.hours], ['Где работаю', C.city]].filter(([, v]) => v).map(([k, v]) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('');
+$$('[data-photo]').forEach((el) => { const src = window.PHOTOS[el.dataset.photo]; if (src) el.outerHTML = frame(src, el.dataset.photo, '', 'Иван Дерека'); });
+$$('[data-cfg]').forEach((el) => { const v = C[el.dataset.cfg]; if (v !== '' && v != null) el.textContent = v; });
+if (C.whatsapp) { const w = $('#waBtn'); w.href = 'https://wa.me/' + encodeURIComponent(C.whatsapp); w.hidden = false; }
+if (C.telegram) { const t = $('#tgBtn'); t.href = 'https://t.me/' + encodeURIComponent(C.telegram); t.hidden = false; }
+$('#yr').textContent = new Date().getFullYear();
+
+/* ---------- чертёж щита в первом экране ---------- */
+{
+  const G = [['QF1', 'Ввод', '40 А'], ['QD1', 'Ванная', '30 мА'], ['QF2', 'Свет', '10 А'], ['QF3', 'Кухня', '16 А'], ['QF4', 'Варочная', '32 А'], ['QF5', 'Духовка', '16 А'], ['QF6', 'Комнаты', '16 А'], ['QF7', 'Бойлер', '16 А'], ['QF8', 'Сплит', '16 А'], ['KV1', 'Реле U', '40 А']];
+  const X0 = 110, W = 60, gap = 6;
+  let s = `<rect x="70" y="40" width="400" height="340" rx="6" fill="#121316" stroke="#4a4e55" stroke-width="1.4"/><rect x="84" y="54" width="372" height="312" rx="3" fill="none" stroke="#2c2f34"/>`;
+  s += `<line class="rail" x1="96" y1="144" x2="444" y2="144"/><line class="rail" x1="96" y1="292" x2="444" y2="292"/>`;
+  G.forEach(([id, name, a], i) => {
+    const row = i < 5 ? 0 : 1, k = i % 5, x = X0 + k * (W + gap), y = row ? 252 : 104, w = W;
+    s += `<g class="grp"><rect class="mod" x="${x}" y="${y}" width="${w - 4}" height="80" rx="3"/><rect class="mod" x="${x + (w - 4) / 2 - 7}" y="${y + 28}" width="14" height="22" rx="2"/><path class="mod" d="M${x + 6} ${y + 10}h${w - 16}M${x + 6} ${y + 70}h${w - 16}"/><text class="t2" x="${x + (w - 4) / 2}" y="${y - 8}" text-anchor="middle">${id}</text><text class="t" x="${x + (w - 4) / 2}" y="${y + 96}" text-anchor="middle">${name}</text><text class="t" x="${x + (w - 4) / 2}" y="${y + 108}" text-anchor="middle">${a}</text></g>`;
+  });
+  s += `<path class="ln draw" d="M120 40V8M146 40V8M172 40V8"/><path class="lc draw" d="M120 8v32M120 40v64"/>`;
+  s += `<path class="dim" d="M70 398h400M70 392v12M470 392v12"/><text class="t" x="270" y="394" text-anchor="middle">600 мм</text>`;
+  s += `<path class="dim" d="M492 40v340M486 40h12M486 380h12"/><text class="t" x="500" y="208" transform="rotate(90 500 208)" text-anchor="middle">500 мм</text>`;
+  s += `<g><rect class="stamp" x="300" y="412" width="250" height="52"/><path class="stamp" d="M300 430h250M420 430v34M490 430v34"/><text class="t2" x="310" y="425">Щит ЩРВ · однолинейная схема</text><text class="t" x="430" y="444">Лист</text><text class="t2" x="455" y="457">1</text><text class="t" x="498" y="444">Листов</text><text class="t2" x="515" y="457">1</text><text class="t" x="310" y="446">Разработал</text><text class="t2" x="310" y="458">${esc(C.name)}</text></g>`;
+  $('#dwg').innerHTML = s;
+  const gs = $$('#dwg .grp'); let k = 0;
+  const step = () => { gs.forEach((g, i) => g.classList.toggle('on', i <= k)); k = k >= gs.length + 2 ? 0 : k + 1; };
+  if (!RM) { step(); setInterval(step, 650); } else gs.forEach((g) => g.classList.add('on'));
+}
+
+/* ---------- счётчик «12» ---------- */
+if ('IntersectionObserver' in window && !RM) {
+  const co = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return; co.unobserve(e.target);
+    const el = e.target, n = parseInt(el.dataset.count, 10); if (!n) return;
+    const t0 = performance.now(), D = 1500;
+    const tick = (t) => { const q = Math.min(1, (t - t0) / D); el.textContent = Math.round(n * (1 - Math.pow(1 - q, 3))); if (q < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }), { threshold: .6 });
+  $$('[data-count]').forEach((el) => co.observe(el));
+}
+
+/* ---------- наклон стеклянной карточки ---------- */
+{
+  const card = $('.dwgc'), host = $('.hero');
+  if (card && !RM && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    host.addEventListener('pointermove', (e) => { const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; card.style.setProperty('--ry', (Math.max(-1, Math.min(1, x)) * 7).toFixed(2) + 'deg'); card.style.setProperty('--rx', (Math.max(-1, Math.min(1, -y)) * 7).toFixed(2) + 'deg'); });
+    host.addEventListener('pointerleave', () => { card.style.setProperty('--ry', '0deg'); card.style.setProperty('--rx', '0deg'); });
+  }
+}
+
+/* ---------- интерактивный щит ---------- */
+{
+  const SIM = [{ id: 'QF1', n: 'Ввод', a: '40 А', main: 1 }, { id: 'QF2', n: 'Свет', a: '10 А', z: 'light' }, { id: 'QF3', n: 'Кухня', a: '16 А', z: 'kit' }, { id: 'QF4', n: 'Варочная', a: '32 А', z: 'hob' }, { id: 'QF5', n: 'Комнаты', a: '16 А', z: 'room' }, { id: 'QFD1', n: 'Ванная', a: '16 А · 30 мА', z: 'bath', rcd: 1 }, { id: 'QF6', n: 'Кондиционер', a: '16 А', z: 'ac' }];
+  const ROOMS = [['Кухня', 16, 16, 200, 170], ['Гостиная', 216, 16, 328, 170], ['Ванная', 16, 186, 140, 178], ['Прихожая', 156, 186, 150, 178], ['Спальня', 306, 186, 238, 178]];
+  let p = '<defs><radialGradient id="rmG"><stop offset="0" stop-color="#ffd3a0" stop-opacity=".38"/><stop offset=".6" stop-color="#d9813f" stop-opacity=".12"/><stop offset="1" stop-color="#d9813f" stop-opacity="0"/></radialGradient><radialGradient id="haG"><stop offset="0" stop-color="#ffe4c0" stop-opacity=".9"/><stop offset=".35" stop-color="#f2ab6f" stop-opacity=".35"/><stop offset="1" stop-color="#f2ab6f" stop-opacity="0"/></radialGradient></defs>';
+  p += '<rect x="16" y="16" width="528" height="348" fill="rgba(255,255,255,.015)"/>';
+  ROOMS.forEach(([, x, y, w, h]) => { p += `<rect class="rl" data-z="light" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#rmG)"/>`; });
+  const sock = (x, y, z) => `<rect class="dev" data-z="${z}" x="${x - 7}" y="${y - 5}" width="14" height="10" rx="2"/>`;
+  p += [sock(130, 25, 'kit'), sock(180, 25, 'kit'), sock(25, 140, 'kit'), sock(262, 25, 'room'), sock(512, 25, 'room'), sock(535, 120, 'room'), sock(535, 250, 'room'), sock(420, 355, 'room'), sock(315, 320, 'room'), sock(100, 195, 'bath')].join('');
+  p += '<g class="dev" data-z="hob"><rect x="28" y="34" width="66" height="44" rx="4"/><circle cx="45" cy="50" r="7"/><circle cx="77" cy="50" r="7"/><circle cx="45" cy="66" r="5"/><circle cx="77" cy="66" r="5"/></g>';
+  p += '<g class="dev" data-z="bath"><rect x="28" y="290" width="44" height="44" rx="5"/><circle cx="50" cy="312" r="13"/></g>';
+  p += '<g class="dev" data-z="ac"><rect x="398" y="24" width="92" height="16" rx="5"/><path d="M408 32h72"/></g>';
+  p += '<rect class="wall" x="16" y="16" width="528" height="348" rx="3"/><path class="wall" d="M216 16V140M16 186H170M210 186H250M290 186H544M156 186V300M156 340V364M306 186V220M306 260V364"/>';
+  ROOMS.forEach(([n, x, y, w, h]) => { const cx = x + w / 2, cy = y + h / 2 - 8; p += `<circle class="halo" data-z="light" cx="${cx}" cy="${cy}" r="46" fill="url(#haG)"/><circle class="lamp" data-z="light" cx="${cx}" cy="${cy}" r="6"/><text class="rn" x="${cx}" y="${y + h - 14}" text-anchor="middle">${n}</text>`; });
+  $('#plan').innerHTML = p;
+  const st = SIM.map(() => true);
+  const zoneOn = (z) => st[0] && SIM.some((b, i) => b.z === z && st[i]);
+  const upd = (msg) => {
+    $$('#simBrk .brk[data-i]').forEach((b) => { const i = +b.dataset.i; b.classList.toggle('on', st[i]); b.setAttribute('aria-pressed', st[i]); });
+    $$('#plan [data-z]').forEach((el) => el.classList.toggle('on', zoneOn(el.dataset.z)));
+    const off = SIM.filter((b, i) => !st[i] && !b.main);
+    $('#simSt').textContent = msg || (!st[0] ? 'Вводной автомат выключен — обесточена вся квартира.' : off.length ? `Отключено: ${off.map((b) => '«' + b.n + '»').join(', ')}. Остальная квартира работает.` : 'Все группы включены. Нажмите на любой автомат.');
+  };
+  $('#simBrk').innerHTML = SIM.map((b, i) => `<button class="brk on" aria-pressed="true" data-i="${i}" aria-label="${b.id}, ${b.n}"><span class="bid">${b.id}</span><span class="lv"><i></i></span><span class="bn">${b.n}</span><span class="ba">${b.a}</span></button>`).join('') + '<button class="brk" id="simT" aria-label="Проверить УЗО ванной кнопкой «Т»"><span class="bid">Тест</span><span class="tt">Т</span><span class="bn">Кнопка УЗО</span><span class="ba">ванная</span></button>';
+  $('#simBrk').addEventListener('click', (e) => {
+    const b = e.target.closest('.brk'); if (!b) return;
+    if (b.id === 'simT') { const i = SIM.findIndex((x) => x.rcd); if (!st[0] || !st[i]) { upd('Чтобы проверить УЗО, включите ввод и группу «Ванная».'); return; } st[i] = false; upd('Сработало УЗО ванной: при утечке тока защита отключает только эту группу. Поднимите рычаг, чтобы включить снова.'); return; }
+    const i = +b.dataset.i; st[i] = !st[i]; upd();
+  });
+  upd();
+}
+
+/* ---------- до и после (иллюстрация) ---------- */
+{
+  const srand = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const before = () => {
+    const r = srand(11), R = (a, b) => (a + r() * (b - a)).toFixed(1);
+    let s = '<defs><radialGradient id="scorch"><stop offset="0" stop-color="#000" stop-opacity=".85"/><stop offset=".6" stop-color="#1a0c04" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs><rect width="600" height="400" fill="#15110e"/>';
+    s += '<rect x="130" y="36" width="340" height="328" rx="8" fill="#2c251f" stroke="#5c4b3c" stroke-width="3"/><rect x="146" y="52" width="308" height="296" rx="4" fill="#211b17"/>';
+    [[210, 112], [290, 112], [370, 112]].forEach(([x, y]) => { s += `<circle cx="${x}" cy="${y}" r="27" fill="#cfc5b4" stroke="#7a6d5d" stroke-width="2"/><circle cx="${x}" cy="${y}" r="13" fill="#968a78"/><circle cx="${x}" cy="${y}" r="4.5" fill="#5d5346"/>`; });
+    s += '<circle cx="372" cy="112" r="46" fill="url(#scorch)"/><rect x="196" y="176" width="208" height="70" rx="4" fill="#1b1714" stroke="#4a3d31" stroke-width="2"/><text x="300" y="218" text-anchor="middle" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="700" fill="#5c4b3c">0 0 4 7 1 2</text>';
+    ['#8b5a3c', '#3d5fae', '#7f848c', '#1c1c1c', '#a33a28', '#8b5a3c', '#6e737a', '#3d5fae', '#1c1c1c', '#7f848c'].forEach((c) => {
+      const d = `M${R(170, 430)} ${R(120, 170)} C${R(110, 490)} ${R(150, 390)} ${R(110, 490)} ${R(150, 390)} ${R(170, 430)} ${R(240, 330)} S${R(110, 490)} ${R(300, 400)} ${R(140, 460)} ${R(405, 430)}`;
+      s += `<path d="${d}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="8" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
+    });
+    [[250, 262, '#151515'], [334, 222, '#2f4f9e'], [300, 306, '#151515'], [214, 300, '#7a1f12']].forEach(([x, y, c]) => { s += `<g transform="rotate(${R(-45, 45)} ${x} ${y})"><rect x="${x - 15}" y="${y - 8}" width="30" height="16" rx="3" fill="${c}"/><path d="M${x - 13} ${y - 8}l6 16M${x - 3} ${y - 8}l6 16M${x + 7} ${y - 8}l6 16" stroke="#000" stroke-opacity=".45"/></g>`; });
+    s += '<path d="M418 296c22 10 32 30 36 56" stroke="#7f848c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M454 352l3 14M449 353l-1 14" stroke="#d9813f" stroke-width="2.5" stroke-linecap="round"/>';
+    return s;
+  };
+  const after = () => {
+    let s = '<rect width="600" height="400" fill="#0f1114"/><rect x="130" y="36" width="340" height="328" rx="10" fill="#1c1f24" stroke="#3e434b" stroke-width="3"/><rect x="146" y="52" width="308" height="296" rx="6" fill="#15171b"/>';
+    let cab = '', mod = '', tie = '';
+    const row = (cy, tags, up) => {
+      const n = tags.length, w = 30, gap = 4, span = n * w + (n - 1) * gap, x0 = 300 - span / 2;
+      tags.forEach((t, i) => {
+        const x = x0 + i * (w + gap), cx = x + w / 2;
+        cab += up ? `<path d="M${cx} ${cy - 40}V56" stroke="#c8c5be" stroke-width="3"/>` : `<path d="M${cx} ${cy + 42}V344" stroke="#c8c5be" stroke-width="3"/>`;
+        mod += `<rect x="${x}" y="${cy - 40}" width="${w}" height="82" rx="3" fill="#ece9e2"/><rect x="${x + 10}" y="${cy - 4}" width="10" height="20" rx="2" fill="#2b2e33"/><rect x="${x + 10}" y="${cy - 4}" width="10" height="9" rx="2" fill="#d9813f"/><text x="${cx}" y="${cy - 24}" text-anchor="middle" font-family="Manrope,Arial,sans-serif" font-size="8" font-weight="800" fill="#a9561f">${t}</text>`;
+      });
+      tie += `<rect x="${x0 - 6}" y="${up ? 70 : 318}" width="${span + 12}" height="6" rx="3" fill="#3a3f47"/>`;
+    };
+    s += '<rect x="156" y="120" width="288" height="10" fill="#4a4f57"/><rect x="156" y="236" width="288" height="10" fill="#4a4f57"/>';
+    row(125, ['QF1', 'QD1', 'QF2', 'QF3', 'QF4', 'QF5', 'QF6', 'KV1'], true);
+    row(241, ['QF7', 'QF8', 'QF9', 'QF10', 'QF11', 'QF12'], false);
+    s += cab + tie + mod;
+    s += '<rect x="156" y="300" width="38" height="12" rx="2" fill="#2f5fbf"/><rect x="406" y="300" width="38" height="12" rx="2" fill="#7fb23a"/><rect x="420" y="300" width="10" height="12" fill="#e2c33a"/><text x="175" y="330" text-anchor="middle" font-family="Manrope,Arial,sans-serif" font-size="10" font-weight="800" fill="#8d929a">N</text><text x="425" y="330" text-anchor="middle" font-family="Manrope,Arial,sans-serif" font-size="10" font-weight="800" fill="#8d929a">PE</text>';
+    return s;
+  };
+  const w = $('#baw'), rng = $('#baR'), bb = $('#baBefore'), hd = $('#baH');
+  $('#baA').innerHTML = after(); $('#baB').innerHTML = before();
+  let touched = false, drag = false;
+  const setv = (v) => { bb.style.clipPath = `inset(0 ${100 - v}% 0 0)`; hd.style.left = v + '%'; };
+  const pv = (e) => { const r = w.getBoundingClientRect(), v = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)); rng.value = v; setv(v); };
+  rng.addEventListener('input', () => { touched = true; setv(+rng.value); });
+  w.addEventListener('pointerdown', (e) => { drag = touched = true; try { w.setPointerCapture(e.pointerId); } catch (_) {} pv(e); });
+  w.addEventListener('pointermove', (e) => { if (drag) pv(e); });
+  ['pointerup', 'pointercancel'].forEach((t) => w.addEventListener(t, () => { drag = false; }));
+  setv(50);
+  if ('IntersectionObserver' in window && !RM) {
+    const ho = new IntersectionObserver((es) => {
+      if (!es[0].isIntersecting) return; ho.disconnect();
+      const t0 = performance.now();
+      const tick = (t) => { const q = (t - t0) / 2000; if (touched) return; if (q >= 1) { setv(50); return; } setv(50 + Math.sin(q * Math.PI * 2) * 24); requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    }, { threshold: .5 });
+    ho.observe(w);
+  }
+}
+
+/* ---------- тест «Безопасна ли проводка» ---------- */
+{
+  const ans = TEST.map(() => null);
+  $('#tq').innerHTML = TEST.map(([q], i) => `<div class="tqi glass"><span class="tn">${pad(i + 1)}</span><p>${q}</p><div class="yn" data-i="${i}"><button class="btn sm" data-v="1" aria-pressed="false">Да</button><button class="btn sm" data-v="0" aria-pressed="false">Нет</button></div></div>`).join('');
+  $('#tq').addEventListener('click', (e) => {
+    const b = e.target.closest('.yn button'); if (!b) return;
+    const g = b.parentElement; ans[+g.dataset.i] = +b.dataset.v; $$('button', g).forEach((x) => x.setAttribute('aria-pressed', x === b));
+    const done = ans.filter((v) => v !== null).length, r = $('#tres');
+    $('#tpf').style.width = done / TEST.length * 100 + '%'; $('#tpt').textContent = `Ответов: ${done} из ${TEST.length}`;
+    if (done < TEST.length) { r.classList.remove('on'); return; }
+    const yes = ans.reduce((a, v) => a + v, 0), urg = TEST.some(([, u], i) => u && ans[i]);
+    const [h, t] = urg ? ['Есть опасные признаки', 'Нагрев, оплавление, треск или запах гари — повод не откладывать проверку. Не пользуйтесь подозрительной розеткой и не нагружайте эту линию.']
+      : yes >= 3 ? ['Проводку стоит проверить', 'Несколько признаков сразу — повод для осмотра в ближайшее время, пока проблема не стала аварией.']
+      : yes ? ['Есть что показать электрику', 'Это не авария, но такие вещи лучше исправить заранее — обычно это дешевле, чем ремонт после поломки.']
+      : ['Явных тревожных признаков нет', 'Проверка щита и соединений всё равно полезна перед ремонтом или покупкой мощной техники.'];
+    r.innerHTML = (urg ? `<div class="danger">${icon('warn')}<span>Если пахнет гарью или искрит — по возможности отключите вводной автомат. При огне или дыме звоните 112.</span></div>` : '') + `<span class="lbl">Результат · признаков: ${yes} из ${TEST.length}</span><h3>${h}</h3><p class="m">${t}</p><p class="m" style="font-size:14px">Тест — ориентир и не заменяет осмотр.</p><div class="acts" style="margin-top:14px"><button class="btn cu" data-call>${icon('phone')}Позвонить мастеру</button></div>`;
+    r.classList.add('on'); r.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+}
+
+/* ---------- вкладки ---------- */
+const TABS = {};
+$$('[data-tabs]').forEach((t) => {
+  const btns = $$('.tl [role=tab]', t), pans = $$('.tpw > .tp', t), key = t.dataset.tabs;
+  btns.forEach((b, i) => { b.id = `${key}-t${i}`; b.setAttribute('aria-controls', `${key}-p${i}`); pans[i].id = `${key}-p${i}`; pans[i].setAttribute('aria-labelledby', b.id); });
+  const sel = (i, focus) => { btns.forEach((b, j) => { b.setAttribute('aria-selected', j === i); b.tabIndex = j === i ? 0 : -1; }); pans.forEach((p, j) => p.classList.toggle('on', j === i)); if (focus) btns[i].focus(); btns[i].scrollIntoView({ block: 'nearest', inline: 'nearest' }); reveal(); };
+  btns.forEach((b, i) => { b.addEventListener('click', () => sel(i)); b.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); sel((i + d + btns.length) % btns.length, true); } }); });
+  TABS[key] = sel; sel(0);
+});
+let pending = null;
+document.addEventListener('click', (e) => { const a = e.target.closest('[data-go-tab]'); if (!a) return; pending = a.dataset.goTab.split(':'); if (a.getAttribute('href') === location.hash) { e.preventDefault(); show(); } });
+
+/* ---------- подбор услуги ---------- */
+const ans = {};
+$$('.wiz .q').forEach((q) => q.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; ans[q.dataset.q] = b.dataset.v; $$('button', q).forEach((x) => x.setAttribute('aria-pressed', x === b)); result(); }));
+function result() {
+  if (!ans.what || !ans.where || !ans.when) return;
+  const idx = { broken: 5, tech: 3, panel: 2, light: 4, new: { flat: 0, house: 1, office: 6 }[ans.where] }[ans.what], s = SERVICES[idx];
+  const place = { flat: 'квартира', house: 'частный дом', office: 'коммерческое помещение' }[ans.where];
+  const say = [`Объект: ${place}, примерная площадь.`, { broken: 'Что не работает, когда началось, что выбивает.', tech: 'Какую технику подключаем и её мощность (на шильдике).', panel: 'Сколько автоматов сейчас и есть ли УЗО — удобно прислать фото щита.', light: 'Какие светильники и где хотите управлять светом.', new: 'Стадия ремонта и материал стен.' }[ans.what], ans.when === 'plan' ? 'Когда планируете начать.' : 'Когда удобно встретиться на объекте.'];
+  const r = $('#res');
+  r.innerHTML = (ans.when === 'danger' ? `<div class="danger">${icon('warn')}<span>Сначала безопасность: если пахнет гарью или искрит — по возможности отключите вводной автомат. При огне или дыме звоните 112.</span></div>` : '') + `<span class="lbl">Подходящая услуга</span><h3>${s.t}</h3><p class="m" style="margin:0">${s.s}.</p><div style="margin-top:14px;font-weight:700">Что сказать по телефону:</div><ul>${say.map((x) => `<li>${x}</li>`).join('')}</ul><div class="acts"><button class="btn cu" data-call>${icon('phone')}Позвонить</button><a class="btn" href="#uslugi" data-go-tab="svc:${idx}">Подробнее об услуге</a></div>`;
+  r.classList.add('on'); r.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+/* ---------- навигация ---------- */
+$('#nav').insertAdjacentHTML('beforeend', PAGES.map(([id, n]) => `<a href="#${id}" data-p="${id}">${n}</a>`).join(''));
+$('#fnav').innerHTML = PAGES.map(([id, n]) => `<a href="#${id}">${n}</a>`).join('');
+$('#more').innerHTML = PAGES.filter(([id]) => !['glavnaya', 'uslugi', 'keysy'].includes(id)).map(([id, n]) => `<a href="#${id}" data-p="${id}">${n}${icon('arrow')}</a>`).join('');
+const more = $('#more'), mb = $('#moreBtn'), ind = $('#ind');
+const setMore = (o) => { more.classList.toggle('open', o); mb.setAttribute('aria-expanded', o); };
+mb.addEventListener('click', (e) => { e.stopPropagation(); setMore(!more.classList.contains('open')); });
+document.addEventListener('click', (e) => { if (!e.target.closest('#more,#moreBtn')) setMore(false); });
+const moveInd = () => { const a = $('#nav a[aria-current=page]'); if (!a || !a.offsetWidth) { ind.style.opacity = 0; return; } ind.style.opacity = 1; ind.style.width = a.offsetWidth + 'px'; ind.style.transform = `translateX(${a.offsetLeft}px)`; };
+addEventListener('resize', moveInd); if (document.fonts) document.fonts.ready.then(moveInd);
+let first = true;
+function show() {
+  const h = location.hash.slice(1), known = PAGES.some(([p]) => p === h);
+  const id = !h || (!known && first) ? 'glavnaya' : known || h === 'nf' ? h : 'nf';
+  first = false;
+  $$('.page').forEach((p) => p.classList.toggle('on', p.id === id));
+  $$('[data-p]').forEach((a) => { if (a.dataset.p === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  mb.style.color = ['o-mastere', 'ceny', 'pomoshch', 'kontakty'].includes(id) ? 'var(--w)' : '';
+  document.title = $('#' + id).dataset.title; setMore(false); moveInd();
+  if (pending && TABS[pending[0]]) TABS[pending[0]](+pending[1]); pending = null;
+  window.scrollTo(0, 0); reveal();
+}
+addEventListener('hashchange', show);
+
+/* ---------- окно звонка ---------- */
+const ovl = $('#ovl'), yes = $('#dlgYes'), no = $('#dlgNo'); let last = null;
+function openCall() { last = document.activeElement; setMore(false); $('#dlgName').textContent = C.name; $('#dlgTel').textContent = C.phoneDisplay || C.phone; yes.href = 'tel:' + C.phone.replace(/[^\d+]/g, ''); ovl.classList.add('open'); ovl.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; setTimeout(() => yes.focus(), 40); }
+function closeCall() { ovl.classList.remove('open'); ovl.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; if (last) last.focus(); }
+document.addEventListener('click', (e) => { if (e.target.closest('[data-call]')) { e.preventDefault(); openCall(); } });
+no.addEventListener('click', closeCall); yes.addEventListener('click', () => setTimeout(closeCall, 400));
+ovl.addEventListener('click', (e) => { if (e.target === ovl) closeCall(); });
+document.addEventListener('keydown', (e) => { if (!ovl.classList.contains('open')) { if (e.key === 'Escape') setMore(false); return; } if (e.key === 'Escape') closeCall(); if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === yes ? no : yes).focus(); } });
+
+/* ---------- жидкое стекло: блик за пальцем/курсором и «желе» при нажатии ---------- */
+document.addEventListener('pointermove', (e) => { const el = e.target.closest('.btn,.glass'); if (!el) return; const r = el.getBoundingClientRect(); el.style.setProperty('--mx', (e.clientX - r.left).toFixed(0) + 'px'); el.style.setProperty('--my', (e.clientY - r.top).toFixed(0) + 'px'); }, { passive: true });
+if (!RM) {
+  document.addEventListener('pointerup', (e) => { const b = e.target.closest('.btn'); if (!b) return; b.classList.remove('jl'); void b.offsetWidth; b.classList.add('jl'); });
+  document.addEventListener('animationend', (e) => { if (e.animationName === 'jelly') e.target.classList.remove('jl'); });
+}
+
+/* ---------- фон: медные блики и ток по чертёжной сетке ---------- */
+$$('.glow').forEach((h) => { const a = document.createElement('div'); a.className = 'amb'; a.setAttribute('aria-hidden', 'true'); a.innerHTML = '<i></i><i></i><i></i>'; h.prepend(a); });
+if (!RM && 'ResizeObserver' in window && 'IntersectionObserver' in window) {
+  const S = 32, O = -0.5, DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const sprite = (rgb, r, a) => { const c = document.createElement('canvas'); c.width = c.height = r * 2; const g = c.getContext('2d'), gr = g.createRadialGradient(r, r, 0, r, r, r); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(.3, `rgba(${rgb},${a * .35})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.fillRect(0, 0, r * 2, r * 2); return c; };
+  const TH = { dk: { rgb: '233,160,103', core: '255,228,196', max: .72, lw: 1.5, glow: sprite('236,150,82', 26, .6), r: 26 }, lt: { rgb: '169,86,31', core: '150,70,20', max: .48, lw: 1.3, glow: sprite('208,122,58', 16, .32), r: 16 } };
+  const rnd = (a, b) => a + Math.random() * (b - a), FX = new Map();
+  const out = (f, x, y) => x < S * .5 || y < S * .5 || x > f.w - S * .5 || y > f.h - S * .5;
+  const spawn = (f, p = {}) => {
+    const cols = Math.max(2, Math.floor(f.w / S)), rows = Math.max(2, Math.floor(f.h / S)), d = [[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(Math.random() * 4)];
+    const x = (1 + Math.floor(Math.random() * (cols - 1))) * S + O, y = (1 + Math.floor(Math.random() * (rows - 1))) * S + O;
+    return Object.assign(p, { x, y, dx: d[0], dy: d[1], D: 0, edge: 0, end: Infinity, L: rnd(90, 220), v: rnd(55, 110), life: 5 + Math.floor(Math.random() * 12), wait: rnd(.2, 3.5), pts: [{ x, y, d: 0 }] });
+  };
+  const step = (f, p, dt) => {
+    if (p.wait > 0) { p.wait -= dt; return; }
+    const adv = p.v * dt; p.D += adv;
+    if (p.end === Infinity) {
+      p.edge += adv;
+      while (p.edge >= S && p.end === Infinity) {
+        p.edge -= S; p.x += p.dx * S; p.y += p.dy * S;
+        const nd = p.D - p.edge, turn = Math.random() < .3 || out(f, p.x + p.dx * S, p.y + p.dy * S);
+        if (--p.life <= 0) p.end = nd;
+        else if (turn) {
+          const s = Math.random() < .5 ? 1 : -1; let ndx = -p.dy * s, ndy = p.dx * s;
+          if (out(f, p.x + ndx * S, p.y + ndy * S)) { ndx = -ndx; ndy = -ndy; }
+          if (out(f, p.x + ndx * S, p.y + ndy * S)) p.end = nd; else { p.dx = ndx; p.dy = ndy; }
+        } else continue;
+        p.pts.push({ x: p.x, y: p.y, d: nd }); f.nodes.push({ x: p.x, y: p.y, t: 0 });
+      }
+    } else if (p.D - p.L >= p.end) { spawn(f, p); return; }
+    const tail = p.D - p.L;
+    while (p.pts.length > 1 && p.pts[1].d <= tail) p.pts.shift();
+  };
+  const at = (p, s) => { let k = p.pts.length - 1; while (k > 0 && p.pts[k].d > s) k--; const a = p.pts[k], b = p.pts[k + 1]; if (b) { const t = (s - a.d) / (b.d - a.d || 1); return [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t]; } return [a.x + p.dx * (s - a.d), a.y + p.dy * (s - a.d)]; };
+  const draw = (f, p) => {
+    if (p.wait > 0) return;
+    const g = f.g, th = f.th, base = p.D - p.L, hd = Math.min(p.D, p.end), tl = Math.max(p.pts[0].d, base);
+    if (hd - tl < 1) return;
+    const A = (s) => th.max * Math.pow(Math.max(0, (s - base) / p.L), 1.7), ss = [tl];
+    for (const q of p.pts) if (q.d > tl && q.d < hd) ss.push(q.d);
+    ss.push(hd);
+    let prev = at(p, ss[0]);
+    for (let i = 1; i < ss.length; i++) {
+      const cur = at(p, ss[i]), gr = g.createLinearGradient(prev[0], prev[1], cur[0], cur[1]);
+      gr.addColorStop(0, `rgba(${th.rgb},${A(ss[i - 1]).toFixed(3)})`); gr.addColorStop(1, `rgba(${th.rgb},${A(ss[i]).toFixed(3)})`);
+      g.strokeStyle = gr; g.beginPath(); g.moveTo(prev[0], prev[1]); g.lineTo(cur[0], cur[1]); g.stroke(); prev = cur;
+    }
+    const a = A(hd) / th.max;
+    if (a > .02) { g.globalAlpha = a; g.drawImage(th.glow, prev[0] - th.r, prev[1] - th.r, th.r * 2, th.r * 2); g.globalAlpha = 1; g.fillStyle = `rgba(${th.core},${(a * .9).toFixed(3)})`; g.beginPath(); g.arc(prev[0], prev[1], 1.7, 0, 6.283); g.fill(); }
+  };
+  const size = (f) => {
+    const w = f.host.clientWidth, h = f.host.clientHeight;
+    if (w === f.w && h === f.h) return;
+    f.w = w; f.h = h; f.cv.width = Math.round(w * DPR); f.cv.height = Math.round(h * DPR); f.nodes.length = 0;
+    const n = w && h ? Math.max(2, Math.min(9, Math.round(w * h / 140000))) : 0;
+    while (f.ps.length < n) f.ps.push(spawn(f));
+    f.ps.length = n;
+  };
+  const ro = new ResizeObserver((es) => es.forEach((e) => size(FX.get(e.target))));
+  const vo = new IntersectionObserver((es) => es.forEach((e) => { FX.get(e.target).vis = e.isIntersecting; }), { rootMargin: '80px 0px' });
+  $$('.grid-bg').forEach((host) => {
+    const cv = document.createElement('canvas'); cv.className = 'fx'; cv.setAttribute('aria-hidden', 'true'); host.prepend(cv);
+    FX.set(host, { host, cv, g: cv.getContext('2d'), w: 0, h: 0, vis: false, th: host.classList.contains('dk') ? TH.dk : TH.lt, ps: [], nodes: [] });
+    ro.observe(host); vo.observe(host);
+  });
+  let lastT = performance.now();
+  const loop = (t) => {
+    const dt = Math.min(.05, Math.max(0, (t - lastT) / 1000)); lastT = t;
+    FX.forEach((f) => {
+      if (!f.vis || !f.w) return;
+      const g = f.g; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, f.w, f.h); g.lineWidth = f.th.lw; g.lineCap = 'round';
+      f.ps.forEach((p) => { step(f, p, dt); draw(f, p); });
+      for (let i = f.nodes.length - 1; i >= 0; i--) { const n = f.nodes[i]; n.t += dt; if (n.t > 1.2) { f.nodes.splice(i, 1); continue; } g.fillStyle = `rgba(${f.th.rgb},${(f.th.max * .8 * (1 - n.t / 1.2)).toFixed(3)})`; g.fillRect(n.x - 2, n.y - 2, 4, 4); }
+    });
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+show();
+}
+</script>
+</body>
+</html>
