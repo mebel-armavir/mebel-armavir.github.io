@@ -14367,6 +14367,13 @@ const Game = (() => {
 })();
 
 }
+
+// ---- офлайн: сохраняем игру в памяти устройства (работает на сайте, не внутри Claude)
+try {
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname)) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => { /* без офлайна */ }); });
+  }
+} catch (e) { /* */ }
 </script>
 </body>
 </html>
