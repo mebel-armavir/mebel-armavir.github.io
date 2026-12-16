@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Вольтлайн — уличный мотостант</title>
-<meta name="claude:search" content="Вольтлайн — играбельная 2D-игра про мотостант с видом сбоку, на русском языке. Игрок держит баланс в вилли и стоппи, стоит одной ногой на сиденье, прыгает с трамплинов и собирает трюки в комбо. Есть город, трамплин-парк, горный перевал и каньон, обучение, испытания с медалями, режим рекорда, гараж с мастерской (ремонт крыла, прокачка мотора, батареи, тормозов, подвески), одежда райдера: футболки, шорты, каски, балаклавы и маски. По городу ездят патрули ДПС с мигалками и сиреной: за превышение останавливают, выписывают штраф, от них можно уехать.">
+<meta name="claude:search" content="Вольтлайн — играбельная 2D-игра про мотостант с видом сбоку, на русском языке. Игрок держит баланс в вилли и стоппи, стоит одной ногой на сиденье, прыгает с трамплинов и собирает трюки в комбо. Есть город, трамплин-парк, горный перевал и каньон, обучение, испытания с медалями, режим рекорда, гараж с мастерской (ремонт крыла, прокачка мотора, батареи, тормозов, подвески), одежда райдера: футболки, шорты, каски, балаклавы и маски. Патрули ДПС с мигалками: за превышение останавливают, штрафуют, от них можно уехать. Онлайн: 5 серверов, другие игроки видны полупрозрачными, чат, магазин рублей.">
 <meta name="theme-color" content="#0b0c0e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -588,6 +588,43 @@ body.wplay .toast{font-size:13px;padding:6px 12px;background:rgba(12,13,16,.62)}
 #dps .dps-opts .btn{justify-content:flex-start;text-transform:none;letter-spacing:.02em;font-size:16px;min-height:46px;text-align:left}
 #dps .dps-cash{margin:10px 0 0;font:500 12px var(--body);color:var(--dim);text-align:right}
 @media (max-height:520px){#dps .dps-alert{top:calc(max(10px,env(safe-area-inset-top)) + 96px);padding:6px 14px 8px}#dps .dps-alert b{font-size:20px}#dps .dps-chip{top:calc(max(12px,env(safe-area-inset-top)) + 84px)}#dps .dps-chip.wh{top:calc(max(12px,env(safe-area-inset-top)) + 100px)}#dps .dps-dlg{top:8px;max-height:calc(100vh - 16px)}#dps .dps-sub{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 70px)}#dps .dps-prompt{top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 6px);padding:8px 16px}#dps .dps-hd{padding-bottom:6px}#dps .dps-hd b{font-size:15px}#dps .dps-badge{transform:scale(.8)}#dps .dps-body{min-height:72px}#dps .dps-log{margin:6px 0}#dps .dps-log p{font-size:13px;padding:6px 9px}#dps .dps-foot{padding-top:6px}#dps .dps-opts{grid-template-columns:1fr 1fr;gap:6px}#dps .dps-opts .btn{min-height:36px;font-size:13px;padding:6px 10px}#dps .dps-cash{margin:4px 0 0;font-size:11px}#dps .dps-proto{padding:6px 10px}#dps .dps-proto .row{padding:3px 0}}
+/* онлайн, чат, оплата */
+.payinfo{padding:10px 12px;margin:0 0 12px;border:1px solid var(--line);border-radius:6px;background:rgba(255,255,255,.04);line-height:2;font-size:14px}
+.payinfo code,.pm-row code{font:700 16px/1 var(--disp);letter-spacing:.06em;color:#fff;background:rgba(0,0,0,.35);padding:4px 8px;border-radius:4px}
+.payinfo code.code{font:600 12px/1.3 ui-monospace,monospace;letter-spacing:0;word-break:break-all;display:inline-block;max-width:100%}
+.btn.sm{min-height:30px;padding:0 10px;font-size:13px}
+.pm-steps{margin:6px 0 10px 18px;color:var(--dim);line-height:1.45;font-size:14px}.pm-steps li{margin-bottom:8px}.pm-steps b,.pm-get b{color:#fff}
+.pm-row{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+.pm-in,.chat-in input,input.txt{width:100%;min-height:42px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:#fff;font:500 15px var(--body)}
+.pm-note{font-size:13px!important;margin:10px 0 12px!important}
+.chat-in{display:flex;gap:8px;margin:6px 0 10px}.chat-in input{flex:1;min-width:0}
+.reqs{display:grid;gap:8px;margin-bottom:10px}.req{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:rgba(255,255,255,.03);font-size:14px}
+.req em{font-style:normal;color:#ffd166;font-size:12px;margin-left:auto}.req.cr{justify-content:space-between}.req small{color:var(--dim);line-height:1.5}
+.row.wrap{flex-wrap:wrap;justify-content:flex-start}
+.srv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:10px 0}
+.srv{display:grid;gap:2px;padding:12px;border:1px solid var(--line);border-radius:6px;background:rgba(255,255,255,.03);text-align:left;color:#fff}
+.srv b{font:700 18px var(--disp)}.srv span{font-size:13px;color:var(--dim)}.srv.on{border-color:var(--acc);background:rgba(255,90,40,.12)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:#888;vertical-align:middle}.dot.on{background:#3ddc68}.dot.connecting{background:#ffd166}
+.chatbox{height:240px;overflow-y:auto;padding:8px;border:1px solid var(--line);border-radius:6px;background:rgba(0,0,0,.28);display:flex;flex-direction:column;gap:6px}
+.cm{display:flex;align-items:flex-end;gap:8px;font-size:14px;line-height:1.35}
+.cm-who{display:flex;flex-direction:column;align-items:flex-start;flex:none;max-width:40%}
+.cm-who b{color:#ffb38a;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.cm.mine .cm-who b{color:#8ac8ff}
+.cm-cr{font:800 10px/1.1 var(--disp);letter-spacing:.1em;color:#3ddc68;font-style:normal}
+.cm-t{color:#eee;word-break:break-word;flex:1}.cm small{color:rgba(255,255,255,.4);font-size:11px;flex:none}
+.cm.sys .cm-t{color:var(--dim);font-style:italic}
+.cm-mute{flex:none;font-size:11px;color:#ff8a7a;background:none;border:1px solid rgba(255,138,122,.4);border-radius:4px;padding:2px 6px}
+.ckey{margin-top:14px;color:var(--dim);font-size:14px}.ckey summary{cursor:pointer}
+#netchat{position:fixed;left:max(12px,env(safe-area-inset-left));top:150px;z-index:40;width:min(340px,60vw);display:none;pointer-events:none}
+#netchat.show{display:block}#netchat.empty .nc-head{opacity:.55}
+#netchat .nc-head{font:600 11px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75);margin-bottom:4px}
+#netchat .nc-log{display:flex;flex-direction:column;gap:3px}
+#netchat .cm{background:rgba(8,10,14,.55);padding:4px 8px;border-radius:5px;font-size:13px}
+#netchat .nc-in{display:none;gap:6px;margin-top:6px;pointer-events:auto}#netchat.open .nc-in{display:flex}
+#netchat.open .nc-log{max-height:40vh;overflow-y:auto;pointer-events:auto}
+#netchat .nc-in input{flex:1;min-height:40px;padding:0 10px;border-radius:6px;border:1px solid rgba(255,255,255,.25);background:rgba(8,10,14,.8);color:#fff;font:500 15px var(--body)}
+#netchat-btn{position:fixed;top:max(16px,env(safe-area-inset-top));right:74px;z-index:41;width:44px;height:44px;border-radius:50%;border:0;background:rgba(10,12,16,.55);display:none;place-items:center}
+#netchat-btn.show{display:grid}#netchat-btn svg{width:22px;height:22px}
+body.touching #netchat-btn{top:calc(max(16px,env(safe-area-inset-top)) + 54px);right:max(16px,env(safe-area-inset-right))}body.touching #netchat{width:min(300px,42vw);top:120px}body.touching #netchat .cm{font-size:12px;padding:3px 7px}
 #fps{position:fixed;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(-50%);z-index:60;pointer-events:none;display:none;padding:3px 10px;border-radius:999px;background:rgba(8,10,14,.62);font:700 12px/1.25 var(--disp);letter-spacing:.04em;color:#7ee08a;font-variant-numeric:tabular-nums;white-space:nowrap}#fps.show{display:block}#fps.mid{color:#ffd166}#fps.low{color:#ff6b5b}#fps small{font:500 11px/1.25 var(--body);color:rgba(255,255,255,.62);margin-left:7px;letter-spacing:0}
 </style>
 </head>
@@ -728,7 +765,9 @@ const Input = (() => {
   };
   function push(ev) { events.push(ev); listeners.forEach(l => l(ev)); }
 
+  const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '');
   window.addEventListener('keydown', e => {
+    if (typing(e)) return;
     const a = keyMap[e.code];
     if (a || e.code === 'Space') e.preventDefault();
     if (e.repeat) return;
@@ -748,6 +787,7 @@ const Input = (() => {
     push({ type: 'anykey', code: e.code });
   });
   window.addEventListener('keyup', e => {
+    if (typing(e)) return;
     const a = keyMap[e.code];
     if (!a) return;
     keys[a] = false;
@@ -8902,7 +8942,10 @@ const Progression = (() => {
 
   let S = null;
   const bind = data => { S = data; };
-  const sandbox = () => !!(S && S.settings.sandbox);
+  // «Песочница» (всё открыто и бесплатно) — только у создателя игры
+  let creatorOn = false;
+  const setCreator = v => { creatorOn = !!v; };
+  const sandbox = () => !!(creatorOn && S && S.settings.sandbox);
   const level = () => S.level;
   const trickUnlocked = def => sandbox() || S.level >= (def.lvl || 1);
   const locUnlocked = loc => sandbox() || S.level >= loc.level;
@@ -9005,7 +9048,7 @@ const Progression = (() => {
     return p;
   }
 
-  return { xpFor, MAX_LEVEL, CATALOG, CHALLENGES, TIME_ROUTE, bind, level, trickUnlocked, locUnlocked, bikeOwned, itemOwned, bikeLook, buyBike, buyItem, award, levelProgress, medalFor, sandbox,
+  return { xpFor, MAX_LEVEL, CATALOG, CHALLENGES, TIME_ROUTE, bind, level, trickUnlocked, locUnlocked, bikeOwned, itemOwned, bikeLook, buyBike, buyItem, award, levelProgress, medalFor, sandbox, setCreator,
     UPGRADES, UPG_MAX, REPAIR_PRICE, bikeState, upgLevel, upgPrice, buyUpgrade, repairPrice, repair, physFor };
 })();
 
@@ -9224,7 +9267,7 @@ const UI = (() => {
       showMenu();
       if (!S().tutorialDone && !S().stats.runs) setTimeout(() => toast('Впервые здесь? Начните с раздела «Обучение».', 3600), 400);
     };
-    const key = e => { if (e.code === 'Enter' || e.code === 'Space') go(); };
+    const key = e => { if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return; if (e.code === 'Enter' || e.code === 'Space') go(); };
     $('#ride-in').onclick = go;
     window.addEventListener('keydown', key);
   }
@@ -9233,8 +9276,8 @@ const UI = (() => {
   function navItems() {
     const items = [];
     if (S().last) items.push(['continue', 'Продолжить']);
-    items.push(['play', 'Играть'], ['tutorial', 'Обучение'], ['challenges', 'Испытания'], ['garage', 'Гараж'], ['bikes', 'Мотоциклы'], ...(SHOP_ON ? [['shop', 'Магазин ₽']] : []),
-      ['stats', 'Статистика'], ['records', 'Рекорды'], ['settings', 'Настройки']);
+    items.push(['play', 'Играть'], ['online', 'Онлайн'], ['tutorial', 'Обучение'], ['challenges', 'Испытания'], ['garage', 'Гараж'], ['bikes', 'Мотоциклы'], ...(SHOP_ON ? [['shop', 'Магазин ₽']] : []),
+      ['stats', 'Статистика'], ['records', 'Рекорды'], ['settings', 'Настройки'], ...(Net.creator ? [['creator', 'Создатель']] : []));
     return items;
   }
   function profileHTML() {
@@ -9256,6 +9299,7 @@ const UI = (() => {
       <div class="profile">${profileHTML()}</div>
       <section class="panel" id="panel"></section>`;
     panel = $('#panel');
+    hookNet();
     menu.querySelectorAll('.nav-item').forEach(b => b.onclick = () => {
       sfxClick();
       if (b.dataset.p === 'continue') return continueLast();
@@ -9283,7 +9327,7 @@ const UI = (() => {
     menu.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('on', b.dataset.p === id));
     panel.className = 'panel show p-' + id;
     panel.innerHTML = '';
-    ({ play: panelPlay, tutorial: panelTutorial, garage: panelGarage, challenges: panelChallenges, bikes: panelBikes, shop: SHOP_ON ? panelShop : panelPlay, stats: panelStats, records: panelRecords, settings: panelSettings })[id]();
+    ({ play: panelPlay, tutorial: panelTutorial, garage: panelGarage, challenges: panelChallenges, bikes: panelBikes, shop: SHOP_ON ? panelShop : panelPlay, online: panelOnline, creator: Net.creator ? panelCreator : panelPlay, stats: panelStats, records: panelRecords, settings: panelSettings })[id]();
     const close = el('button', 'close', '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none"/></svg>');
     close.setAttribute('aria-label', 'Закрыть');
     close.onclick = () => { AudioSystem.back(); panel.className = 'panel'; current = null; menu.querySelectorAll('.nav-item').forEach(b => b.classList.remove('on')); };
@@ -9526,7 +9570,7 @@ const UI = (() => {
     });
     const wb = $('#wear'); if (wb) wb.onclick = () => { sfxClick(); wear(shown.id); keep(); };
     const gb = $('#gbuy'); if (gb) gb.onclick = () => {
-      if (!Progression.buyItem(garCat, shown)) { AudioSystem.locked(); toast(`Не хватает ${money(shown.price - S().cash)} — заработайте в заездах и испытаниях`); return; }
+      if (!Progression.buyItem(garCat, shown)) { AudioSystem.locked(); toast(`Не хватает ${money(shown.price - S().cash)} — заработайте в заездах или пополните в «Магазине»`); return; }
       AudioSystem.coin(); toast(`«${shown.name}» куплено`); wear(shown.id); keep();
     };
     const cv = $('#pv');
@@ -9538,67 +9582,155 @@ const UI = (() => {
   }
 
   // ---------------------------------------------------------- МАГАЗИН ВАЛЮТЫ
-  // Тестовый режим: реальная оплата не подключена, рубли начисляются бесплатно.
-  // При публикации (Яндекс Игры / Google Play) кнопка «Купить» вызывает их платёжный SDK.
-  const PAY_TEST = true;
-  const SHOP_ON = false;                            // магазин валюты пока скрыт (бесплатное начисление отключено)
-  const RATE = 10000 / 799;                         // игровых ₽ за 1 реальный ₽ (как в пакете 10 000)
-  const PACKS = [
-    { cash: 1000, price: 69 }, { cash: 5000, price: 399, tag: 'Популярный' }, { cash: 10000, price: 799 },
-    { cash: 25000, price: 1990 }, { cash: 50000, price: 3990, tag: 'Для гаража' }, { cash: 100000, price: 7990 },
-    { cash: 250000, price: 19990 }, { cash: 500000, price: 39990 }, { cash: 1000000, price: 79990, tag: 'Миллион' }
-  ];
-  const DON_MIN = 50, DON_MAX = Math.ceil(1e9 / RATE / 10) * 10, SLIDER = 1000;
-  let donate = 500;
-  const toSlider = v => Math.round(Math.log(v / DON_MIN) / Math.log(DON_MAX / DON_MIN) * SLIDER);
-  const fromSlider = x => clamp(Math.round(DON_MIN * Math.pow(DON_MAX / DON_MIN, x / SLIDER) / 10) * 10, DON_MIN, DON_MAX);
+  // Оплата переводом на карту создателя: игрок отправляет заявку, создатель
+  // проверяет поступление в банке и подтверждает — рубли приходят по подписанному коду.
+  const SHOP_ON = true;
   const rub = v => fmt(v) + ' ₽';
-  function credit(cash, price) {
-    if (!PAY_TEST || !SHOP_ON) return;
-    const m = el('div', 'paymodal', `<div class="pm-box"><span class="eyebrow">Тестовый режим</span><h3>+${fmt(cash)} ₽</h3>
-      <p>Реальная оплата ещё не подключена — деньги не списываются. В релизе этот пакет будет стоить <b>${rub(price)}</b>.</p>
-      <div class="row"><button class="btn ghost" data-a="no">Отмена</button><button class="btn primary" data-a="yes">Начислить бесплатно</button></div></div>`);
+  const copyBtn = (txt, label = 'Копировать') => `<button class="btn ghost sm copy" data-copy="${esc(txt)}">${label}</button>`;
+  function wireCopy(root) {
+    root.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+      const t = b.dataset.copy;
+      try { await navigator.clipboard.writeText(t); toast('Скопировано: ' + t, 1600); }
+      catch (e) { const ta = el('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Скопировано: ' + t, 1600); } catch (e2) { toast(t, 4000); } ta.remove(); }
+    });
+  }
+  function payModal(pk) {
+    const m = el('div', 'paymodal', `<div class="pm-box"><span class="eyebrow">Перевод на карту</span><h3>${rub(pk.price)}</h3>
+      <p class="pm-get">В игре вы получите <b>${fmt(pk.cash)} ₽</b></p>
+      <ol class="pm-steps">
+        <li>Переведите ровно <b>${rub(pk.price)}</b> на карту ${Net.BANK}:<div class="pm-row"><code>${Net.CARD}</code>${copyBtn(Net.CARD.replace(/ /g, ''))}</div></li>
+        <li>В комментарии к переводу напишите ваш ID:<div class="pm-row"><code>${Net.pid}</code>${copyBtn(Net.pid)}</div></li>
+        <li>Укажите имя отправителя, как его покажет банк, и нажмите «Я перевёл».</li>
+      </ol>
+      <input class="pm-in" id="pm-sender" maxlength="40" placeholder="Имя отправителя, например «Иван И.»">
+      <p class="pm-note">Создатель проверит поступление и подтвердит заявку. Рубли придут автоматически, когда игра открыта, или он пришлёт код — его вводят в «Магазине».</p>
+      <div class="row"><button class="btn ghost" data-a="no">Отмена</button><button class="btn primary" data-a="yes">Я перевёл</button></div></div>`);
     document.body.appendChild(m);
+    wireCopy(m);
     m.onclick = e => {
       const a = e.target.closest('[data-a]'); if (!a && e.target !== m) return;
+      if (a && a.dataset.a === 'yes') {
+        const who = $('#pm-sender', m).value.trim();
+        if (who.length < 2) { toast('Укажите имя отправителя — по нему создатель найдёт перевод', 2400); $('#pm-sender', m).focus(); return; }
+        Net.requestPay(pk, who);
+        toast('Заявка отправлена. Ждите подтверждения от создателя', 3200);
+        if (current === 'shop') open('shop');
+      }
       m.remove();
-      if (a && a.dataset.a === 'yes') applyCredit(cash);
     };
-  }
-  function applyCredit(cash) {
-    S().cash += cash; S().stats.bought = (S().stats.bought || 0) + cash; SaveSystem.save();
-    AudioSystem.coin(); refreshProfile(); toast(`+${fmt(cash)} ₽ на счёт`);
-    const top = panel.scrollTop; open('shop'); panel.scrollTop = top;
   }
   function panelShop() {
-    const got = Math.min(1e9, Math.round(donate * RATE));
+    const reqs = Net.myReqs();
     panel.innerHTML = `<h2>Магазин ₽</h2>
-      ${PAY_TEST ? '<div class="paytest"><b>Тестовый режим</b> — оплата не подключена, деньги не списываются, рубли начисляются бесплатно. Настоящая оплата заработает после публикации игры в магазине приложений.</div>' : ''}
       <div class="balance">На счету <b>${money(S().cash)}</b></div>
-      <div class="packs">${PACKS.map((p, i) => `<button class="pack" data-k="${i}">${p.tag ? `<em>${p.tag}</em>` : ''}<i class="coins c${Math.min(5, Math.floor(i / 2) + 1)}"></i><b>${fmt(p.cash)} ₽</b><span>${rub(p.price)}</span></button>`).join('')}</div>
-      <h3>Своя сумма</h3>
-      <div class="donate">
-        <div class="don-top"><button class="btn ghost" id="dm" aria-label="Минус 10 ₽">−10</button>
-          <label><input id="dv" type="number" inputmode="numeric" min="${DON_MIN}" max="${DON_MAX}" step="10" value="${donate}"><span>₽</span></label>
-          <button class="btn ghost" id="dp" aria-label="Плюс 10 ₽">+10</button></div>
-        <input id="ds" type="range" min="0" max="${SLIDER}" step="1" value="${toSlider(donate)}" aria-label="Сумма пополнения">
-        <div class="don-scale"><span>50 ₽</span><span>1 000 ₽</span><span>100 000 ₽</span><span>${rub(DON_MAX)}</span></div>
-        <div class="don-get">Вы получите <b id="dg">${fmt(got)} ₽</b> в игре</div>
-        <button class="btn primary" id="db">Пополнить · <span id="dbp">${rub(donate)}</span></button>
-      </div>`;
-    panel.querySelectorAll('.pack').forEach(b => b.onclick = () => { sfxClick(); const p = PACKS[+b.dataset.k]; credit(p.cash, p.price); });
-    const ds = $('#ds'), dv = $('#dv');
-    const upd = (v, fromRange) => {
-      donate = clamp(Math.round((+v || DON_MIN) / 10) * 10, DON_MIN, DON_MAX);
-      if (!fromRange) ds.value = toSlider(donate);
-      if (document.activeElement !== dv) dv.value = donate;
-      $('#dg').textContent = fmt(Math.min(1e9, Math.round(donate * RATE))) + ' ₽'; $('#dbp').textContent = rub(donate);
+      ${Net.conn === 'on' ? '' : `<p class="paytest">Нет связи с сервером заявок. Покупать лучше в игре на сайте <a href="${Net.siteUrl}" target="_blank" rel="noopener">${Net.siteUrl.replace('https://', '')}</a>: там заявка уйдёт создателю, а рубли придут сами.</p>`}
+      <div class="payinfo">Оплата переводом на карту <b>${Net.BANK}</b> <code>${Net.CARD}</code> ${copyBtn(Net.CARD.replace(/ /g, ''))}<br>Ваш ID игрока <code>${Net.pid}</code> ${copyBtn(Net.pid)}</div>
+      <div class="packs">${Net.PACKS.map((p, i) => `<button class="pack" data-k="${i}">${p.tag ? `<em>${p.tag}</em>` : ''}<i class="coins c${Math.min(5, Math.floor(i / 2) + 1)}"></i><b>${fmt(p.cash)} ₽</b><span>${rub(p.price)}</span></button>`).join('')}</div>
+      ${reqs.length ? `<h3>Мои заявки</h3><div class="reqs">${reqs.map(r => `<div class="req"><b>${rub(r.price)}</b><span>→ ${fmt(r.cash)} ₽ в игре · ${new Date(r.ts).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><em>ждёт проверки</em></div>`).join('')}</div>` : ''}
+      <h3>Ввести код</h3>
+      <div class="chat-in"><input id="code-in" autocomplete="off" placeholder="Код от создателя игры"><button class="btn primary" id="code-go">Активировать</button></div>
+      <p class="muted">Как это работает: выберите пакет, переведите деньги на карту и отправьте заявку. Создатель видит заявку, проверяет перевод в банке и подтверждает — рубли зачисляются сами. Код подходит только к вашему ID и срабатывает один раз.</p>`;
+    wireCopy(panel);
+    panel.querySelectorAll('.pack').forEach(b => b.onclick = () => { sfxClick(); payModal(Net.PACKS[+b.dataset.k]); });
+    $('#code-go').onclick = async () => {
+      const r = await Net.redeem($('#code-in').value);
+      if (!r.ok) { AudioSystem.locked(); toast(r.msg, 3000); return; }
+      refreshProfile(); open('shop');
     };
-    ds.oninput = () => upd(fromSlider(+ds.value), true);
-    dv.onchange = () => { upd(dv.value); dv.value = donate; };
-    $('#dm').onclick = () => { sfxClick(); upd(donate - 10); };
-    $('#dp').onclick = () => { sfxClick(); upd(donate + 10); };
-    $('#db').onclick = () => { sfxClick(); credit(Math.min(1e9, Math.round(donate * RATE)), donate); };
+  }
+
+  // ---------------------------------------------------------- ОНЛАЙН
+  let netHooked = false;
+  function hookNet() {
+    if (netHooked) return; netHooked = true;
+    Net.on(w => {
+      if (w === 'cash') refreshProfile();
+      if (w === 'creator' && menu.className === 'show') { const cur = current; showMenu(); if (cur) open(cur === 'creator' && !Net.creator ? 'settings' : cur); }
+      if (current === 'online' && panel) {
+        if (w === 'chat') renderNetChat();
+        if (w === 'counts' || w === 'conn' || w === 'server') renderSrv();
+      }
+      if (current === 'creator' && panel && w === 'requests') renderReqs();
+      if (current === 'shop' && panel && w === 'cash') open('shop');
+    });
+  }
+  function renderNetChat() {
+    const box = $('#on-chat'); if (!box) return;
+    const stick = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
+    box.innerHTML = Net.chat.length ? Net.chat.map(m => Net.chatHTML(m, Net.creator)).join('') : `<p class="muted">${Net.server ? 'Сообщений пока нет — напишите первым.' : 'Выберите сервер, чтобы читать и писать в чат.'}</p>`;
+    if (stick) box.scrollTop = box.scrollHeight;
+    box.querySelectorAll('[data-mute]').forEach(b => b.onclick = () => { Net.mute(b.dataset.mute); toast('Игрок заглушён для всех', 1800); });
+  }
+  function renderSrv() {
+    const g = $('#on-srv'); if (!g) return;
+    const cn = Net.conn === 'on' ? 'Подключено' : Net.conn === 'connecting' ? 'Подключаемся…' : 'Нет связи — пробуем снова';
+    $('#on-stat').innerHTML = `<i class="dot ${Net.conn}"></i>${cn}` + (Net.conn === 'on' ? '' : `<br><small>Онлайн, чат и оплата работают в игре на сайте <a href="${Net.siteUrl}" target="_blank" rel="noopener">${Net.siteUrl.replace('https://', '')}</a>. Внутри Claude подключение к серверу запрещено.</small>`);
+    g.innerHTML = Array.from({ length: Net.SERVERS }, (_, i) => {
+      const n = i + 1, c = Net.counts[n] + (Net.server === n ? 1 : 0);
+      return `<button class="srv ${Net.server === n ? 'on' : ''}" data-srv="${n}"><b>Сервер ${n}</b><span>${c} ${Net.plural(c)}</span></button>`;
+    }).join('');
+    g.querySelectorAll('[data-srv]').forEach(b => b.onclick = () => { sfxClick(); Net.setServer(+b.dataset.srv); renderSrv(); renderNetChat(); });
+    const off = $('#on-off'); if (off) off.style.display = Net.server ? '' : 'none';
+  }
+  function panelOnline() {
+    panel.innerHTML = `<h2>Онлайн</h2>
+      <p class="muted" id="on-stat"></p>
+      <label class="set"><span>Ваш ник</span><input id="on-nick" class="txt" maxlength="16" placeholder="Райдер" value="${esc((S().online && S().online.nick) || '')}"></label>
+      <div class="srv-grid" id="on-srv"></div>
+      <button class="btn ghost" id="on-off">Играть без онлайна</button>
+      <h3>Чат сервера</h3>
+      <div class="chatbox" id="on-chat"></div>
+      <form class="chat-in" id="on-form"><input id="on-msg" autocomplete="off" maxlength="200" placeholder="Сообщение"><button class="btn primary">Отправить</button></form>
+      <p class="muted">Ваш ID: ${Net.pid}. Игроков на том же сервере и на той же карте вы видите в заезде полупрозрачными, с ником над байком. В заезде чат открывается кнопкой с облачком или клавишей Y.</p>`;
+    renderSrv(); renderNetChat();
+    $('#on-nick').onchange = () => { Net.setNick($('#on-nick').value); toast('Ник сохранён: ' + Net.nick, 1600); };
+    $('#on-off').onclick = () => { Net.setServer(0); renderSrv(); renderNetChat(); };
+    $('#on-form').onsubmit = async e => {
+      e.preventDefault();
+      const r = await Net.sendChat($('#on-msg').value);
+      if (r === 'ok') $('#on-msg').value = '';
+      else toast(r === 'noserver' ? 'Сначала выберите сервер' : r === 'fast' ? 'Не так быстро' : r === 'offline' ? 'Нет связи с сервером' : 'Пустое сообщение', 1800);
+    };
+  }
+
+  // ---------------------------------------------------------- ПАНЕЛЬ СОЗДАТЕЛЯ
+  function renderReqs() {
+    const box = $('#cr-reqs'); if (!box) return;
+    const list = Net.requests;
+    box.innerHTML = list.length ? list.map((r, i) => `<div class="req cr"><div><b>${rub(r.price)}</b> → ${fmt(r.cash)} ₽<br><small>${esc(r.n || '')} · <code>${esc(r.pid)}</code> · отправитель: <b>${esc(r.sender || '—')}</b> · ${new Date(r.ts).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></div>
+      <div class="row"><button class="btn ghost sm" data-rej="${i}">Отклонить</button><button class="btn primary sm" data-ok="${i}">Деньги пришли</button></div></div>`).join('')
+      : `<p class="muted">${Net.conn === 'on' ? 'Новых заявок нет.' : 'Нет связи с сервером заявок — пробуем подключиться…'}</p>`;
+    box.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { const r = list[+b.dataset.ok]; if (await Net.grant(r)) toast(`Подтверждено: ${fmt(r.cash)} ₽ для ${r.pid}`, 2400); });
+    box.querySelectorAll('[data-rej]').forEach(b => b.onclick = () => { Net.reject(list[+b.dataset.rej]); toast('Заявка отклонена', 1600); });
+  }
+  function panelCreator() {
+    const st = S().settings;
+    panel.innerHTML = `<h2>Панель создателя</h2>
+      <p class="muted">Это видно только в браузере, где введён ключ создателя. В чате и над байком у вас зелёная метка «СОЗДАТЕЛЬ».</p>
+      <label class="set tog"><span>Всё открыто и бесплатно<small>Любые мотоциклы, детали, одежда, прокачка, карты и трюки без уровней и без списания денег</small></span><input type="checkbox" id="cr-sb" ${st.sandbox ? 'checked' : ''}><i></i></label>
+      <h3>Начислить себе</h3>
+      <div class="row wrap">${[100000, 1000000, 10000000].map(v => `<button class="btn ghost" data-add="${v}">+${fmt(v)} ₽</button>`).join('')}<button class="btn ghost" id="cr-lvl">Уровень ${Progression.MAX_LEVEL}</button></div>
+      <h3>Заявки на оплату</h3>
+      <p class="muted">Проверьте в приложении ${Net.BANK}, что перевод от этого отправителя пришёл, и нажмите «Деньги пришли» — игрок получит рубли сам.</p>
+      <div class="reqs" id="cr-reqs"></div>
+      <h3>Выдать код вручную</h3>
+      <div class="chat-in"><input id="cr-pid" autocomplete="off" placeholder="ID игрока, VL-…" maxlength="9"><input id="cr-sum" type="number" min="1" placeholder="Сколько ₽ в игре"><button class="btn primary" id="cr-gen">Создать код</button></div>
+      <div id="cr-code"></div>
+      <h3>Ключ</h3>
+      <button class="btn ghost" id="cr-out">Выйти из режима создателя в этом браузере</button>`;
+    renderReqs();
+    $('#cr-sb').onchange = () => { st.sandbox = $('#cr-sb').checked; SaveSystem.save(); refreshProfile(); toast(st.sandbox ? 'Всё открыто' : 'Обычный режим', 1400); };
+    panel.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { S().cash += +b.dataset.add; SaveSystem.save(); AudioSystem.coin(); refreshProfile(); toast('+' + money(+b.dataset.add), 1400); });
+    $('#cr-lvl').onclick = () => { S().level = Progression.MAX_LEVEL; SaveSystem.save(); refreshProfile(); toast('Уровень ' + Progression.MAX_LEVEL, 1400); };
+    $('#cr-gen').onclick = async () => {
+      const id = $('#cr-pid').value.trim().toUpperCase(), sum = Math.round(+$('#cr-sum').value);
+      if (!/^VL-[A-Z0-9]{6}$/.test(id)) { toast('ID игрока выглядит так: VL-ABC234', 2000); return; }
+      if (!(sum > 0 && sum <= 1e9)) { toast('Укажите сумму', 1600); return; }
+      const code = await Net.makeCode(id, sum);
+      $('#cr-code').innerHTML = `<div class="payinfo"><code class="code">${esc(code)}</code> ${copyBtn(code)}<br><small>Отправьте этот код игроку ${esc(id)} — он введёт его в «Магазине». Код срабатывает один раз.</small></div>`;
+      wireCopy($('#cr-code'));
+    };
+    $('#cr-out').onclick = () => confirmBox('Выйти из режима создателя?', 'В этом браузере пропадут панель создателя и зелёная метка. Вернуться можно по вашей секретной ссылке.', () => { Net.dropCreator(); });
   }
 
   // ---------------------------------------------------------- СТАТИСТИКА
@@ -9667,8 +9799,9 @@ const UI = (() => {
           ${select('touchLayout', 'Расположение', [['std', 'Газ справа, наклоны слева'], ['mirror', 'Зеркально: газ слева']])}
           ${slider('touchSize', 'Размер кнопок', 0.8, 1.3, 0.05, v => Math.round(v * 100) + '%')}
           ${slider('touchOpacity', 'Непрозрачность кнопок', 0.3, 1, 0.05)}
-          ${toggle('sandbox', 'Песочница: всё открыто', 'Все мотоциклы, трюки, районы и экипировка для проверки. Прогресс сохраняется.')}
+          ${Net.creator ? toggle('sandbox', 'Песочница: всё открыто', 'Режим создателя: все мотоциклы, трюки, районы и экипировка бесплатно.') : ''}
           <button class="btn ghost" id="reset">Сбросить прогресс</button>
+          ${Net.creator ? '' : `<details class="ckey"><summary>Я создатель игры</summary><div class="chat-in"><input id="ck-in" type="password" autocomplete="off" placeholder="Ключ создателя"><button class="btn primary" id="ck-go">Войти</button></div></details>`}
           ${SaveSystem.available ? '' : '<p class="muted">Сохранение недоступно в этом окне браузера: прогресс живёт до закрытия страницы.</p>'}
         </div>
         <div>
@@ -9715,6 +9848,7 @@ const UI = (() => {
       if (b) { b.style.display = p.debt > 0 ? '' : 'none'; b.disabled = S().cash <= 0; }
     };
     dpsStat();
+    if ($('#ck-go')) $('#ck-go').onclick = async () => { const ok = await Net.setCreatorKey($('#ck-in').value); toast(ok ? 'Режим создателя включён' : 'Ключ не подошёл', 2200); };
     $('#dps-pay').onclick = () => { const v = Police.payDebt(); if (v) { toast(`Оплачено штрафов: ${money(v)}`); AudioSystem.coin(); refreshProfile(); } dpsStat(); };
     $('#reset').onclick = () => confirmBox('Сбросить весь прогресс?', 'Деньги, уровень, мотоциклы, экипировка, медали, рекорды и статистика вернутся к началу.', () => {
       SaveSystem.reset(); Progression.bind(SaveSystem.data); Game.quitToMenu(false); toast('Прогресс сброшен');
@@ -10266,6 +10400,11 @@ const Police = (() => {
         // отрыв засчитывается, только если экипаж не сокращает дистанцию
         const closing = (Math.abs(u.x - px) - (u.prevDist == null ? dist : u.prevDist)) / Math.max(dt, 1e-3); u.prevDist = dist;
         if (dist > 130 && closing > -1.5) u.escT += dt; else u.escT = Math.max(0, u.escT - dt * (dist > 130 ? 0.25 : 0.6));
+        // после кнопки «Уехать» экипаж теряет время: если райдер держит скорость, он уходит
+        const ga = P.getaway && s.t < P.getaway.until && u === P.pursuer;
+        if (ga && dist > 55 && Math.abs(pv) > 6) P.getaway.lost += dt;
+        if (ga && (P.getaway.lost > 2.5 || dist > 140)) { P.getaway = null; giveUp(P, s, u, true); break; }
+        if (P.getaway && s.t >= P.getaway.until && u === P.pursuer) { const far = dist > 35; P.getaway = null; if (far) { giveUp(P, s, u, true); break; } }
         if (u.escT > 6 || dist > 320) { giveUp(P, s, u); break; }
         if (s.crashed) { u.cph = 'close'; u.fT = L.NEAR; vDes = pursuitV(u, px - pd * (CAR_HALF + 5.5), 0); if (Math.abs(u.v) < 0.4 && dist < 14) beginStop(P, s, u, 'behind'); break; }
         const rearGap = (u.x - px) * pd - CAR_HALF;
@@ -10324,6 +10463,11 @@ const Police = (() => {
         vDes = u.face * u.cruise * 0.8; u.fT = u.face > 0 ? L.SAME : L.ONC;
         if (u.t > 5) { u.state = 'cruise'; u.ignore = 40; }
         break;
+    }
+    // экипаж после «Уехать» не может обогнать байк, который продолжает ехать
+    if (P.getaway && u === P.pursuer && u.state === 'chase' && Math.abs(pv) > 6) {
+      const cap = Math.max(4, Math.abs(pv) * 0.86);
+      if (Math.abs(vDes) > cap) vDes = Math.sign(vDes) * cap;
     }
     // ---- объезд: машина впереди на своей полосе — перестроиться или притормозить
     const dir = Math.sign(vDes) || u.face;
@@ -10602,10 +10746,10 @@ const Police = (() => {
     P.chased = true; P.chaseT = 0; stats().chases++;
     say(P, 'loud', 'Немедленно остановитесь! Иначе будут приняты меры!');
   }
-  function giveUp(P, s, u) {
+  function giveUp(P, s, u, clean) {
     u.state = 'giveup'; u.t = 0;
     if (P.interceptor) { P.interceptor.state = 'leave'; P.interceptor.t = 0; P.interceptor = null; }
-    P.pursuer = null; P.wanted = 120; P.chased = false;
+    P.pursuer = null; P.wanted = clean ? 0 : 45; P.chased = false; P.cooldown = Math.max(P.cooldown, clean ? 60 : 30);
     const st0 = stats(); st0.escapes++;
     const sv = P.viol && P.viol.find(v => v.id === 'speed');
     if (sv) { st0.debt += sv.fine; st0.fines += sv.fine; }
@@ -10733,6 +10877,7 @@ const Police = (() => {
     if (!sc || s.crashed || !['arrive', 'door', 'walk', 'greet', 'prompt', 'dialog'].includes(sc.phase)) return;
     if (sc.log) sc.log.push({ who: 'me', text: 'Я поехал.' });
     P.getawayUntil = s.t + 1.8;
+    P.getaway = { until: s.t + 16, lost: 0 };
     flee(P, s);
     AudioSystem.rev && AudioSystem.rev();
   }
@@ -10881,6 +11026,7 @@ const Police = (() => {
   // ------------------------------------------------------------------ input
   let curSess = null;
   window.addEventListener('keydown', e => {
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
     const s = curSess;
     if (!s || !s.police || Game.mode !== 'play') return;
     const P = s.police, sc = P.scene;
@@ -11074,7 +11220,7 @@ const Police = (() => {
     if (P.wanted > 0) P.wanted -= dt;
     if (P.pursuer) {
       P.chaseT += P.pursuer.state === 'chase' ? dt : 0;
-      if (P.pursuer.state === 'chase' && P.chaseT > 24 && !P.interceptor && P.enforce) spawnInterceptor(P, s);
+      if (P.pursuer.state === 'chase' && P.chaseT > 24 && !P.interceptor && P.enforce && !P.getaway) spawnInterceptor(P, s);
       if (!P.units.includes(P.pursuer)) P.pursuer = null;
     }
     for (const u of P.units) {
@@ -11855,6 +12001,513 @@ const Police = (() => {
   };
 })();
 
+// ---- net.js — онлайн: 5 серверов, полупрозрачные игроки, чат; ключ создателя;
+// оплата переводом на карту с заявками и подписанными кодами.
+// Своего сервера у игры нет: сообщения идут через публичный MQTT-брокер по WebSocket.
+// Всё, что нельзя подделать (метка «Создатель», коды на рубли, команды модерации),
+// подписано ключом создателя (ECDSA P-256); в игре лежит только открытая часть ключа.
+const Net = (() => {
+  const BASE = 'vltln-mbl/v1';
+  const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  const SERVERS = 5;
+  const CARD = '2202 2092 2541 7053', BANK = 'Сбербанк';
+  const PUB = { kty: 'EC', crv: 'P-256', x: 'yNHL1501hoUNJSY4rRGmn4HHAdY08IZImBlEDFtcAIg', y: 'XtvWj0VnlRIfL6R0rwqM7C52g7Q0A5UMxYkwFcx9e-U', ext: true };
+  const CK = 'voltline-creator-key';
+  const ALG = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' };
+  const S = () => SaveSystem.data;
+  const te = new TextEncoder(), td = new TextDecoder();
+  const subtle = (window.crypto && window.crypto.subtle) || null;
+  const b64u = u8 => { let s = ''; for (const c of u8) s += String.fromCharCode(c); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const unb64u = s => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+  const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const rnd = n => { const a = new Uint8Array(n); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => a[i] = Math.random() * 256); return Array.from(a, v => ALPH[v % ALPH.length]).join(''); };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = n => Math.round(n).toLocaleString('ru-RU');
+
+  const st = {
+    creator: false, conn: 'off', broker: '', err: '',
+    counts: Array(SERVERS + 1).fill(0), hb: Array.from({ length: SERVERS + 1 }, () => new Map()),
+    ghosts: new Map(), chat: [], requests: new Map(), muted: new Set(), seenMsg: new Set(), listeners: new Set()
+  };
+  const emit = what => st.listeners.forEach(f => { try { f(what); } catch (e) { /* ui gone */ } });
+
+  // ------------------------------------------------------------------ identity
+  function ensureId() {
+    const d = S();
+    if (!d.pid || !/^VL-[A-Z0-9]{6}$/.test(d.pid)) { d.pid = 'VL-' + rnd(6); SaveSystem.save(); }
+    if (!d.online) d.online = { server: 0, nick: '' };
+    if (!Array.isArray(d.usedCodes)) d.usedCodes = [];
+    if (!Array.isArray(d.payReqs)) d.payReqs = [];
+    return d.pid;
+  }
+  const pid = () => ensureId();
+  const cleanNick = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+  const nick = () => cleanNick(S().online && S().online.nick) || 'Райдер ' + pid().slice(3, 7);
+
+  // ------------------------------------------------------------------ crypto
+  let pubKey = null, privKey = null;
+  async function pubK() { if (!pubKey && subtle) pubKey = await subtle.importKey('jwk', PUB, ALG, false, ['verify']); return pubKey; }
+  async function verify(str, sig) {
+    try { const k = await pubK(); return !!(k && sig) && await subtle.verify(SIG, k, unb64u(sig), te.encode(str)); } catch (e) { return false; }
+  }
+  async function sign(str) { if (!privKey) return null; return b64u(new Uint8Array(await subtle.sign(SIG, privKey, te.encode(str)))); }
+  async function setCreatorKey(d) {
+    d = String(d || '').trim().replace(/^.*creator=/, '');
+    if (!subtle || !/^[A-Za-z0-9_-]{40,50}$/.test(d)) return false;
+    try {
+      const k = await subtle.importKey('jwk', { ...PUB, d }, ALG, false, ['sign']);
+      privKey = k;
+      const ok = await verify('creator-check', await sign('creator-check'));
+      if (!ok) { privKey = null; return false; }
+      try { localStorage.setItem(CK, d); } catch (e) { /* без сохранения — до перезагрузки */ }
+      st.creator = true; creatorD = d; creatorSig = await sign('nick|' + pid() + '|' + nick());
+      Progression.setCreator(true);
+      if (cli && cli.ok) cli.sub(`${BASE}/pay/req/#`);
+      emit('creator');
+      return true;
+    } catch (e) { privKey = null; return false; }
+  }
+  function dropCreator() {
+    try { localStorage.removeItem(CK); } catch (e) { /* */ }
+    privKey = null; st.creator = false; Progression.setCreator(false); emit('creator');
+  }
+  let creatorSig = null, creatorD = null;
+  // имя отправителя в заявке шифруется открытым ключом создателя (ECDH + AES-GCM):
+  // заявки лежат на публичном брокере, прочитать имя может только создатель
+  const ECDH = { name: 'ECDH', namedCurve: 'P-256' };
+  async function seal(text) {
+    const eph = await subtle.generateKey(ECDH, true, ['deriveKey']);
+    const cpub = await subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: PUB.x, y: PUB.y, ext: true }, ECDH, false, []);
+    const key = await subtle.deriveKey({ name: 'ECDH', public: cpub }, eph.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(text)));
+    const ej = await subtle.exportKey('jwk', eph.publicKey);
+    return { x: ej.x, y: ej.y, iv: b64u(iv), ct: b64u(ct) };
+  }
+  async function unseal(o) {
+    try {
+      const priv = await subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: PUB.x, y: PUB.y, d: creatorD, ext: true }, ECDH, false, ['deriveKey']);
+      const epub = await subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: o.x, y: o.y, ext: true }, ECDH, false, []);
+      const key = await subtle.deriveKey({ name: 'ECDH', public: epub }, priv, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      return td.decode(await subtle.decrypt({ name: 'AES-GCM', iv: unb64u(o.iv) }, key, unb64u(o.ct)));
+    } catch (e) { return '(не расшифровано)'; }
+  }
+  async function refreshCreatorSig() { if (st.creator) creatorSig = await sign('nick|' + pid() + '|' + nick()); }
+
+  // ------------------------------------------------------------------ MQTT 3.1.1 over WebSocket (QoS 0)
+  const str8 = s => { const u = te.encode(s); return [u.length >> 8, u.length & 255, ...u]; };
+  const remLen = n => { const o = []; do { let b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 128; o.push(b); } while (n > 0); return o; };
+  const pkt = (h, body) => { const a = new Uint8Array(1 + remLen(body.length).length + body.length); const rl = remLen(body.length); a[0] = h; a.set(rl, 1); a.set(body, 1 + rl.length); return a; };
+  class Client {
+    constructor(url, onMsg, onState) { this.url = url; this.onMsg = onMsg; this.onState = onState; this.ok = false; this.buf = new Uint8Array(0); this.pid = 1; this.subs = new Set(); }
+    open() {
+      let ws;
+      try { ws = new WebSocket(this.url, 'mqtt'); } catch (e) { this.onState('fail'); return; }
+      this.ws = ws; ws.binaryType = 'arraybuffer';
+      this.timer = setTimeout(() => { if (!this.ok) { try { ws.close(); } catch (e) { /* */ } } }, 7000);
+      ws.onopen = () => {
+        const body = [...str8('MQTT'), 4, 0x02, 0, 60, ...str8('vl' + pid().slice(3) + rnd(5))];
+        this.raw(pkt(0x10, body));
+      };
+      ws.onmessage = e => this.feed(new Uint8Array(e.data));
+      ws.onerror = () => { /* onclose follows */ };
+      ws.onclose = () => { clearTimeout(this.timer); clearInterval(this.ping); const was = this.ok; this.ok = false; this.onState(was ? 'lost' : 'fail'); };
+    }
+    raw(u8) { if (this.ws && this.ws.readyState === 1) this.ws.send(u8); }
+    feed(u8) {
+      const b = new Uint8Array(this.buf.length + u8.length); b.set(this.buf); b.set(u8, this.buf.length); this.buf = b;
+      for (;;) {
+        if (this.buf.length < 2) return;
+        let mul = 1, len = 0, i = 1, byte;
+        do { if (i >= this.buf.length) return; byte = this.buf[i++]; len += (byte & 127) * mul; mul *= 128; } while (byte & 128);
+        if (this.buf.length < i + len) return;
+        const h = this.buf[0], body = this.buf.subarray(i, i + len);
+        this.buf = this.buf.slice(i + len);
+        this.handle(h, body);
+      }
+    }
+    handle(h, body) {
+      const t = h >> 4;
+      if (t === 2) { // CONNACK
+        if (body[1] !== 0) { try { this.ws.close(); } catch (e) { /* */ } return; }
+        clearTimeout(this.timer); this.ok = true;
+        this.ping = setInterval(() => this.raw(new Uint8Array([0xc0, 0])), 40000);
+        for (const s of this.subs) this.subRaw(s);
+        this.onState('on');
+      } else if (t === 3) { // PUBLISH
+        const qos = (h >> 1) & 3, tl = (body[0] << 8) | body[1];
+        const topic = td.decode(body.subarray(2, 2 + tl));
+        const off = 2 + tl + (qos ? 2 : 0);
+        this.onMsg(topic, td.decode(body.subarray(off)), !!(h & 1));
+      }
+    }
+    subRaw(topic) { const id = this.pid = (this.pid % 60000) + 1; this.raw(pkt(0x82, [id >> 8, id & 255, ...str8(topic), 0])); }
+    sub(topic) { this.subs.add(topic); if (this.ok) this.subRaw(topic); }
+    unsub(topic) { this.subs.delete(topic); if (this.ok) { const id = this.pid = (this.pid % 60000) + 1; this.raw(pkt(0xa2, [id >> 8, id & 255, ...str8(topic)])); } }
+    pub(topic, msg, retain = false) { if (!this.ok) return; this.raw(pkt(0x30 | (retain ? 1 : 0), [...str8(topic), ...te.encode(msg)])); }
+    close() { this.closing = true; try { this.raw(new Uint8Array([0xe0, 0])); this.ws.close(); } catch (e) { /* */ } }
+  }
+
+  let cli = null, bi = 0, retryT = null;
+  function brokerList() {
+    const q = /[?&]broker=([^&#]+)/.exec(location.search || '');
+    return q ? [decodeURIComponent(q[1])] : BROKERS;
+  }
+  function connect() {
+    if (cli || typeof WebSocket === 'undefined') return;
+    const list = brokerList();
+    const url = list[bi % list.length];
+    st.conn = 'connecting'; st.broker = url; emit('conn');
+    const c = cli = new Client(url, onMsg, s => {
+      if (c !== cli) return;
+      if (s === 'on') { st.conn = 'on'; st.err = ''; emit('conn'); onConnected(); return; }
+      cli = null; st.conn = 'off'; emit('conn');
+      if (s === 'fail') bi++;
+      clearTimeout(retryT); retryT = setTimeout(connect, s === 'fail' && bi % list.length !== 0 ? 300 : 8000);
+    });
+    c.sub(`${BASE}/hb/+`);
+    c.sub(`${BASE}/mute/+`);
+    c.sub(`${BASE}/pay/ok/${pid()}/+`);
+    if (st.creator) c.sub(`${BASE}/pay/req/#`);
+    const sv = server(); if (sv) { c.sub(`${BASE}/s${sv}/st`); c.sub(`${BASE}/s${sv}/chat`); }
+    c.open();
+  }
+  function onConnected() {
+    heartbeat();
+    // заявки на оплату, которые ещё не обработаны, — переотправить (на случай потери брокером)
+    for (const r of S().payReqs || []) if (!r.done) publishReq(r);
+  }
+
+  // ------------------------------------------------------------------ servers
+  const server = () => { const v = S().online ? S().online.server | 0 : 0; return v >= 1 && v <= SERVERS ? v : 0; };
+  function setServer(n) {
+    n = n | 0; const old = server();
+    if (n === old) return;
+    ensureId(); S().online.server = n; SaveSystem.save();
+    if (cli) {
+      if (old) { cli.unsub(`${BASE}/s${old}/st`); cli.unsub(`${BASE}/s${old}/chat`); }
+      if (n) { cli.sub(`${BASE}/s${n}/st`); cli.sub(`${BASE}/s${n}/chat`); }
+    }
+    st.ghosts.clear(); st.chat = [];
+    if (n) sysMsg(`Вы на сервере ${n}. Другие игроки на той же карте видны полупрозрачными.`);
+    heartbeat(); emit('server');
+  }
+  function setNick(v) { ensureId(); S().online.nick = cleanNick(v); SaveSystem.save(); refreshCreatorSig().then(heartbeat); emit('nick'); }
+
+  // ------------------------------------------------------------------ messages
+  const now = () => Date.now();
+  async function onMsg(topic, txt, retained) {
+    const parts = topic.slice(BASE.length + 1).split('/');
+    let m = null;
+    if (txt) { try { m = JSON.parse(txt); } catch (e) { return; } }
+    switch (parts[0]) {
+      case 'hb': {
+        const sv = +String(parts[1]).replace('s', '') || 0;
+        if (!m || !m.i || m.i === pid()) return;
+        for (let k = 0; k <= SERVERS; k++) st.hb[k].delete(m.i);
+        st.hb[Math.max(0, Math.min(SERVERS, sv))].set(m.i, { t: now(), n: cleanNick(m.n), l: m.l, look: m.look, rl: m.rl, b: m.b, c: m.c });
+        const g = st.ghosts.get(m.i);
+        if (g) { g.look = m.look || g.look; g.rl = m.rl || g.rl; g.cn = m.c; verifyGhost(g, m); }
+        countServers();
+        return;
+      }
+      case 's1': case 's2': case 's3': case 's4': case 's5': {
+        if (+parts[0].slice(1) !== server() || !m) return;
+        if (parts[1] === 'st') onState(m);
+        else if (parts[1] === 'chat') onChat(m);
+        return;
+      }
+      case 'mute': {
+        const who = parts[1];
+        if (!m) { st.muted.delete(who); return; }
+        if (await verify(`mute|${who}|${m.ts}`, m.sig)) { st.muted.add(who); st.chat = st.chat.filter(x => x.i !== who); emit('chat'); }
+        return;
+      }
+      case 'pay': {
+        if (parts[1] === 'ok' && parts[2] === pid() && m && m.code) {
+          const r = await redeem(m.code, true);
+          if (r.ok || r.used) { const q = (S().payReqs || []).find(x => x.nonce === parts[3]); if (q) { q.done = true; SaveSystem.save(); } if (cli) cli.pub(topic, '', true); emit('cash'); }
+          return;
+        }
+        if (parts[1] === 'req' && st.creator) {
+          const key = parts[2] + '/' + parts[3];
+          if (!m) { st.requests.delete(key); emit('requests'); return; }
+          const sender = m.sx ? await unseal(m.sx) : '';
+          st.requests.set(key, { ...m, sender, key, pid: parts[2], nonce: parts[3] }); emit('requests');
+        }
+        return;
+      }
+    }
+  }
+  function countServers() {
+    const t = now();
+    for (let k = 0; k <= SERVERS; k++) { for (const [id, v] of st.hb[k]) if (t - v.t > 13000) st.hb[k].delete(id); st.counts[k] = st.hb[k].size; }
+    emit('counts');
+  }
+  async function verifyGhost(g, m) {
+    const key = (m.n || '') + '|' + (m.c || '');
+    if (g.cKey === key) return;
+    g.cKey = key; g.creator = !!m.c && await verify('nick|' + m.i + '|' + cleanNick(m.n), m.c);
+  }
+  function onState(m) {
+    if (!m.i || m.i === pid() || st.muted.has(m.i)) return;
+    let g = st.ghosts.get(m.i);
+    if (!g) {
+      const hb = st.hb[server()].get(m.i) || {};
+      g = { id: m.i, rider: new Player.Rider(), wa: [0, 0], x: m.x, y: m.y, p: m.p || 0, look: hb.look || null, rl: hb.rl || null, creator: false };
+      st.ghosts.set(m.i, g);
+      if (hb.c) verifyGhost(g, { i: m.i, n: hb.n, c: hb.c });
+    }
+    Object.assign(g, { tx: +m.x || 0, ty: +m.y || 0, tp: +m.p || 0, vx: +m.vx || 0, d: m.d < 0 ? -1 : 1, l: m.l, b: m.b, n: cleanNick(m.n), stt: m.s || 'ground', pose: m.tp || null, pw: +m.tw || 0, up: !!m.u, sp: +m.sp || 0, cr: !!m.cr, rt: now() });
+  }
+  async function onChat(m) {
+    if (!m.i || !m.t || st.muted.has(m.i)) return;
+    const id = m.i + '|' + m.ts;
+    if (st.seenMsg.has(id)) return; st.seenMsg.add(id);
+    const text = String(m.t).slice(0, 200), n = cleanNick(m.n) || 'Райдер';
+    const msg = { i: m.i, n, t: text, ts: +m.ts || now(), creator: false, mine: m.i === pid() };
+    if (m.sig && Math.abs(now() - msg.ts) < 10 * 60e3) msg.creator = await verify(`chat|${server()}|${m.ts}|${n}|${text}`, m.sig);
+    pushChat(msg);
+  }
+  function pushChat(msg) { st.chat.push(msg); if (st.chat.length > 60) st.chat.shift(); emit('chat'); }
+  function sysMsg(t) { pushChat({ sys: true, t, ts: now() }); }
+  let lastSend = 0;
+  async function sendChat(text) {
+    text = String(text || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 200);
+    if (!text) return 'empty';
+    if (!server()) return 'noserver';
+    if (!cli || !cli.ok) return 'offline';
+    if (now() - lastSend < 1200) return 'fast';
+    lastSend = now();
+    const ts = now(), n = nick();
+    const m = { i: pid(), n, t: text, ts };
+    if (st.creator) m.sig = await sign(`chat|${server()}|${ts}|${n}|${text}`);
+    cli.pub(`${BASE}/s${server()}/chat`, JSON.stringify(m));
+    return 'ok';
+  }
+  async function mute(who, on = true) {
+    if (!st.creator || !cli) return;
+    if (!on) { cli.pub(`${BASE}/mute/${who}`, '', true); st.muted.delete(who); emit('chat'); return; }
+    const ts = now();
+    cli.pub(`${BASE}/mute/${who}`, JSON.stringify({ ts, sig: await sign(`mute|${who}|${ts}`) }), true);
+    st.muted.add(who); st.chat = st.chat.filter(x => x.i !== who); emit('chat');
+  }
+
+  // ------------------------------------------------------------------ heartbeat / state
+  let hbT = 0, stT = 0;
+  function heartbeat() {
+    if (!cli || !cli.ok) return;
+    const s = typeof Game !== 'undefined' && Game.session;
+    const d = S();
+    cli.pub(`${BASE}/hb/s${server()}`, JSON.stringify({ i: pid(), n: nick(), l: s && !s.demo ? s.locId : null, b: d.bike, look: Progression.bikeLook(d.bike), rl: d.rider, c: st.creator ? creatorSig : undefined }));
+  }
+  function tick(dt, s, mode) {
+    hbT += dt; stT += dt;
+    if (hbT > 4) { hbT = 0; heartbeat(); countServers(); }
+    const t = now();
+    for (const [id, g] of st.ghosts) if (t - g.rt > 10000) st.ghosts.delete(id);
+    if (!cli || !cli.ok || !server() || !s || s.demo || mode !== 'play' || s.crashed) return;
+    if (stT < 1 / 7) return;
+    stT = 0;
+    const b = s.body, pi = s.tricks.poseInfo ? s.tricks.poseInfo() : { name: null, w: 0 };
+    const r2 = v => Math.round(v * 100) / 100;
+    cli.pub(`${BASE}/s${server()}/st`, JSON.stringify({
+      i: pid(), n: nick(), l: s.locId, b: s.def.id, x: r2(b.x), y: r2(b.y), p: r2(b.pitch), vx: r2(b.vx), d: Math.cos(b.yaw + (s.tricks.visYaw || 0)) < 0 ? -1 : 1,
+      s: s.tricks.state, tp: pi.name, tw: r2(pi.w || 0), u: s.wh ? 1 : 0, sp: r2(b.fwdSpeed)
+    }));
+  }
+
+  // ------------------------------------------------------------------ drawing other riders
+  function visibleGhosts(s) {
+    const out = [];
+    if (!server() || !s || s.demo) return out;
+    for (const g of st.ghosts.values()) if (g.l === s.locId && now() - g.rt < 3000) out.push(g);
+    return out;
+  }
+  function drawGhosts(ctx, s, dt = 1 / 60) {
+    for (const g of visibleGhosts(s)) {
+      const def = Motorcycle.byId(g.b);
+      const age = Math.min(0.5, (now() - g.rt) / 1000);
+      const px = g.tx + g.vx * age;
+      const k = 1 - Math.exp(-12 * dt);
+      g.x += (px - g.x) * k; g.y += (g.ty - g.y) * k; g.p += (g.tp - g.p) * k;
+      if (Math.abs(px - g.x) > 25) { g.x = px; g.y = g.ty; }
+      const wr = def.r || 0.33;
+      g.wa[0] -= g.sp * dt / wr; g.wa[1] -= g.sp * dt / wr;
+      const fb = { pitch: g.p, a: g.p * g.d, ax: 0, ay: 0, dir: g.d, fwdSpeed: g.sp };
+      try {
+        g.rider.update(dt, { def, bike: fb, state: g.stt, lean: 0, gas: g.sp > 1, speed: g.sp, trickPose: g.pose, trickW: g.pw, upright: g.up });
+      } catch (e) { continue; }
+      const look = g.look || Progression.bikeLook(def.id), rl = g.rl || S().rider;
+      const vis = { rear: { x: def.rear[0], y: def.rear[1], ang: g.wa[0], spin: g.sp }, front: { x: def.front[0], y: def.front[1], ang: g.wa[1], spin: g.sp }, brake: false, light: 0.35, t: s.t, tailBend: 0, tailBroken: false };
+      ctx.save();
+      ctx.globalAlpha = 0.42;
+      ctx.translate(g.x, g.y); ctx.scale(g.d, 1); ctx.rotate(g.p);
+      try {
+        g.rider.draw(ctx, rl, 'far', 0.5);
+        Motorcycle.draw(ctx, def, look, vis);
+        g.rider.draw(ctx, rl, 'near', 0.5);
+      } catch (e) { /* чужой образ с неизвестными деталями */ }
+      ctx.restore();
+    }
+  }
+  function drawTags(ctx, s) {
+    for (const g of visibleGhosts(s)) {
+      const X = s.world.sx(g.x, s.cam), Y = s.world.sy(g.y + 2.3, s.cam);
+      if (X < -100 || X > s.world.W + 100) continue;
+      ctx.save();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.font = '600 13px system-ui, sans-serif';
+      const n = g.n || 'Райдер', w = ctx.measureText(n).width + 14;
+      ctx.fillStyle = 'rgba(10,12,16,0.55)'; ctx.fillRect(X - w / 2, Y - 20, w, 20);
+      ctx.fillStyle = '#ffffff'; ctx.fillText(n, X, Y - 3);
+      if (g.creator) { ctx.font = '800 11px system-ui, sans-serif'; ctx.fillStyle = '#3ddc68'; ctx.fillText('СОЗДАТЕЛЬ', X, Y - 22); }
+      ctx.restore();
+    }
+  }
+
+  // ------------------------------------------------------------------ payments
+  const PACKS = [
+    { cash: 1000, price: 69 }, { cash: 5000, price: 399, tag: 'Популярный' }, { cash: 10000, price: 799 },
+    { cash: 25000, price: 1990 }, { cash: 50000, price: 3990, tag: 'Для гаража' }, { cash: 100000, price: 7990 },
+    { cash: 250000, price: 19990 }, { cash: 500000, price: 39990 }, { cash: 1000000, price: 79990, tag: 'Миллион' }
+  ];
+  async function publishReq(r) {
+    if (!cli || !cli.ok || !subtle) return;
+    const { sender, done, ...pub } = r;
+    pub.sx = await seal(sender || '');
+    cli.pub(`${BASE}/pay/req/${pid()}/${r.nonce}`, JSON.stringify(pub), true);
+  }
+  function requestPay(pack, sender) {
+    ensureId();
+    const r = { nonce: rnd(6), cash: pack.cash, price: pack.price, sender: String(sender || '').slice(0, 40), n: nick(), ts: now(), done: false };
+    S().payReqs.push(r); if (S().payReqs.length > 20) S().payReqs.shift();
+    SaveSystem.save();
+    if (cli && cli.ok) publishReq(r);
+    else connect();
+    return r;
+  }
+  async function makeCode(forPid, cash) {
+    if (!st.creator) return null;
+    const payload = `${String(forPid).trim().toUpperCase()}|${Math.round(cash)}|${rnd(6)}`;
+    return b64u(te.encode(payload)) + '.' + await sign(payload);
+  }
+  async function redeem(code, auto = false) {
+    code = String(code || '').trim().replace(/\s+/g, '');
+    const [p, sg] = code.split('.');
+    if (!p || !sg) return { ok: false, msg: 'Это не код оплаты' };
+    if (!subtle) return { ok: false, msg: 'Браузер не умеет проверять коды. Откройте игру в Chrome, Safari или Firefox по ссылке https://' };
+    let payload;
+    try { payload = td.decode(unb64u(p)); } catch (e) { return { ok: false, msg: 'Код повреждён — скопируйте его целиком' }; }
+    const [who, cs, nonce] = payload.split('|'), cash = +cs;
+    if (!(await verify(payload, sg))) return { ok: false, msg: 'Код недействителен' };
+    if (who !== pid()) return { ok: false, msg: `Этот код выдан другому игроку (${who})` };
+    if (S().usedCodes.includes(nonce)) return { ok: false, msg: 'Этот код уже активирован', used: true };
+    if (!(cash > 0 && cash <= 1e9)) return { ok: false, msg: 'Код недействителен' };
+    S().usedCodes.push(nonce);
+    S().cash += cash; S().stats.bought = (S().stats.bought || 0) + cash;
+    SaveSystem.save();
+    AudioSystem.coin && AudioSystem.coin();
+    UI.toast(`${auto ? 'Оплата подтверждена! ' : ''}+${fmt(cash)} ₽ на счёт`, 4200);
+    emit('cash');
+    return { ok: true, cash };
+  }
+  async function grant(req) {
+    if (!st.creator || !cli || !cli.ok) return false;
+    const code = await makeCode(req.pid, req.cash);
+    cli.pub(`${BASE}/pay/ok/${req.pid}/${req.nonce}`, JSON.stringify({ code, ts: now() }), true);
+    cli.pub(`${BASE}/pay/req/${req.pid}/${req.nonce}`, '', true);
+    st.requests.delete(req.key); emit('requests');
+    return code;
+  }
+  function reject(req) {
+    if (!cli || !cli.ok) return;
+    cli.pub(`${BASE}/pay/req/${req.pid}/${req.nonce}`, '', true);
+    st.requests.delete(req.key); emit('requests');
+  }
+
+
+  // ------------------------------------------------------------------ чат: строки и окно в заезде
+  const tm = ts => { const d = new Date(ts); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  function chatHTML(m, modView = false) {
+    if (m.sys) return `<div class="cm sys"><span class="cm-t">${esc(m.t)}</span></div>`;
+    return `<div class="cm${m.mine ? ' mine' : ''}${m.creator ? ' cr' : ''}"><span class="cm-who">${m.creator ? '<em class="cm-cr">СОЗДАТЕЛЬ</em>' : ''}<b>${esc(m.n)}</b></span><span class="cm-t">${esc(m.t)}</span><small>${tm(m.ts)}</small>${modView && !m.mine && !m.creator ? `<button class="cm-mute" data-mute="${esc(m.i)}" title="Заглушить игрока">заглушить</button>` : ''}</div>`;
+  }
+  let ov = null, ovShown = false, ovT = 0;
+  function buildOverlay() {
+    ov = document.createElement('div'); ov.id = 'netchat';
+    ov.innerHTML = `<div class="nc-head"><span id="nc-srv"></span></div><div class="nc-log"></div>
+      <form class="nc-in"><input maxlength="200" autocomplete="off" placeholder="Сообщение… Esc — закрыть" aria-label="Сообщение в чат"><button class="btn primary" aria-label="Отправить">↑</button></form>`;
+    const btn = document.createElement('button'); btn.id = 'netchat-btn'; btn.setAttribute('aria-label', 'Чат (Y)');
+    btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+    document.body.append(ov, btn);
+    const f = ov.querySelector('form'), inp = f.querySelector('input');
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const r = await sendChat(inp.value);
+      if (r === 'ok') inp.value = '';
+      else if (r === 'fast') UI.toast('Не так быстро', 1200);
+      else if (r === 'offline') UI.toast('Нет связи с сервером, пробуем подключиться…', 2000);
+      openChat(false);
+    };
+    inp.addEventListener('keydown', e => { if (e.code === 'Escape') { e.preventDefault(); openChat(false); } e.stopPropagation(); });
+    btn.onclick = () => openChat(!ov.classList.contains('open'));
+    window.addEventListener('keydown', e => {
+      if (!ovShown || e.repeat || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
+      if (e.code === 'KeyY') { e.preventDefault(); openChat(true); }
+    });
+    on(w => { if (w === 'chat' && ovShown) renderOverlay(); });
+  }
+  function openChat(v) {
+    if (!ov) return;
+    ov.classList.toggle('open', v);
+    const inp = ov.querySelector('input');
+    if (v) { if (typeof Input !== 'undefined' && Input.clear) Input.clear(); setTimeout(() => inp.focus(), 0); } else inp.blur();
+    renderOverlay();
+  }
+  function renderOverlay() {
+    if (!ov) return;
+    const open = ov.classList.contains('open'), t = now();
+    const list = st.chat.filter(m => open || t - m.ts < 14000).slice(open ? -12 : -5);
+    ov.querySelector('.nc-log').innerHTML = list.map(m => chatHTML(m)).join('');
+    const n = st.counts[server()] + 1;
+    ov.querySelector('#nc-srv').textContent = `Сервер ${server()} · ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'игрок' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'игрока' : 'игроков'}`;
+    ov.classList.toggle('empty', !open && !list.length);
+  }
+  function hud(mode, s, dt) {
+    if (!ov) buildOverlay();
+    const show = mode === 'play' && !!s && !s.demo && server() > 0;
+    if (show !== ovShown) { ovShown = show; ov.classList.toggle('show', show); document.getElementById('netchat-btn').classList.toggle('show', show); if (!show) openChat(false); else renderOverlay(); }
+    if (show && (ovT += dt) > 1) { ovT = 0; renderOverlay(); }
+  }
+  const on = f => { st.listeners.add(f); return () => st.listeners.delete(f); };
+
+  // ------------------------------------------------------------------ boot
+  async function init() {
+    ensureId();
+    let d = null;
+    try {
+      const m = /[#&]creator=([A-Za-z0-9_-]{40,50})/.exec(location.hash || '');
+      if (m) { d = m[1]; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* */ } }
+      if (!d) d = localStorage.getItem(CK);
+    } catch (e) { /* */ }
+    if (d) await setCreatorKey(d);
+    // внутри Claude сторонние серверы запрещены — не стучимся зря
+    if (!/claude|anthropic/i.test(location.hostname || '')) connect();
+  }
+
+  return {
+    init, tick, drawGhosts, drawTags, connect, setServer, setNick, sendChat, mute, redeem, requestPay, makeCode, grant, reject,
+    setCreatorKey, dropCreator, PACKS, CARD, BANK, SERVERS,
+    get creator() { return st.creator; }, get conn() { return st.conn; }, get server() { return server(); },
+    get counts() { return st.counts; }, get chat() { return st.chat; }, get requests() { return [...st.requests.values()].sort((a, b) => a.ts - b.ts); },
+    get siteUrl() { return 'https://mebel-armavir.github.io/voltline/'; },
+    get pid() { return pid(); }, get nick() { return nick(); }, ghostsOn: s => visibleGhosts(s).length, _g: st.ghosts,
+    on, hud, chatHTML, openChat, myReqs: () => (S().payReqs || []).filter(r => !r.done),
+    plural: n => n % 10 === 1 && n % 100 !== 11 ? 'игрок' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'игрока' : 'игроков'
+  };
+})();
+
 // ---- game.js
 // ============================================================================
 // game.js — main loop, sessions (Free Ride / Stunt Challenge / Time Challenge /
@@ -11864,6 +12517,7 @@ const Game = (() => {
   let canvas, ctx, W = 1, H = 1, dpr = 1, P = 60;
   let sess = null;           // active riding session (also used for menu attract)
   let mode = 'boot';         // boot | menu | play | pause | results
+  let frameDt = 1 / 60;
   let last = 0, acc = 0, timeScale = 1, slowT = 0, testInput = null, prevT = false, prevS = false;
   const save = () => SaveSystem.data;
   // режимы на новой системе «Вилли-заезд»
@@ -12027,11 +12681,13 @@ const Game = (() => {
     if (!(dt > 0)) dt = 0.016;
     dt = Math.min(dt, 0.05);
     try {
+      frameDt = dt;
       if (mode === 'play' || mode === 'menu') update(dt);
       render();
     } catch (e) {
       console.error(e);
     }
+    try { Net.tick(dt, sess, mode); Net.hud(mode, sess, dt); } catch (e) { console.error(e); }
     fpsTick(ts);
   }
   // счётчик FPS: среднее за полсекунды и самый долгий кадр за это время
@@ -12524,6 +13180,7 @@ const Game = (() => {
     else { s.world.drawShadow(ctx, s.cam, b.x, b.y, 1.4); if (s.ragdoll) s.world.drawShadow(ctx, s.cam, s.ragdoll.p[2].x, s.ragdoll.p[2].y, 0.9); }
     worldTransform(s.cam);
     drawFinish(s);
+    Net.drawGhosts(ctx, s, frameDt);
     drawBike(s);
     if (s.ragdoll) Player.drawRagdoll(ctx, s.ragdoll, s.riderLook);
     drawHeadlight(s);
@@ -12531,6 +13188,7 @@ const Game = (() => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     Police.draw(ctx, s, 'front');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    Net.drawTags(ctx, s);
     // speed streaks
     const sp = Math.abs(b.vx);
     if (sp > 22 && !s.demo) {
@@ -12718,7 +13376,8 @@ const Game = (() => {
   AudioSystem.setVolumes({ master: data.settings.master, music: data.settings.music, sfx: data.settings.sfx, musicOn: data.settings.musicOn });
   UI.init();
   Game.init();
-  window.__voltline = { Game, Input, SaveSystem, Progression, TrickSystem, Physics, Motorcycle, UI, Player, View3D, Police, Environment, AnimationSystem, AudioSystem, Garage, Art };
+  Net.init();
+  window.__voltline = { Net, Game, Input, SaveSystem, Progression, TrickSystem, Physics, Motorcycle, UI, Player, View3D, Police, Environment, AnimationSystem, AudioSystem, Garage, Art };
 })();
 
 }
