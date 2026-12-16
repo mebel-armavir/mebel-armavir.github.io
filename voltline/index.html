@@ -106,9 +106,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .mode.on{border-color:var(--acc);background:rgba(255,90,54,.08)}
 .locs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .loc{text-align:left;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:rgba(255,255,255,.03);display:grid;padding-bottom:10px}
-.loc i{display:block;height:64px;position:relative}
-.loc i u{position:absolute;bottom:0;width:22%;height:46%;left:8%}
-.loc i u+u{left:auto;right:16%;width:30%;height:64%;opacity:.8}
+.loc i{display:block;aspect-ratio:2/1;position:relative;overflow:hidden}
+.loc i img,.loc i canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.loc.locked i img{filter:grayscale(.7)}
 .loc b{font:700 18px/1.1 var(--disp);text-transform:uppercase;padding:10px 12px 2px}
 .loc span{color:var(--dim);font-size:12px;padding:0 12px}
 .loc.on{border-color:var(--acc)}
@@ -452,6 +452,12 @@ body.touching .h-live{max-width:38vw;white-space:normal;text-align:center;font-s
 .s4{right:calc(7*var(--u) + env(safe-area-inset-right));top:54%}
 .w-page{background:rgba(255,90,54,.55)}
 #wtouch.p2 .pg1,#wtouch:not(.p2) .pg2{display:none}
+#wtouch.cl .pg1,#wtouch.cl .pg2,#wtouch.cl .w-page,#wtouch.cl .w-tc,#wtouch.cl .s2,#wtouch.cl .s3,#wtouch.cl .w-pop,#wtouch:not(.cl) .w-cl{display:none}
+.c-stunt{left:calc(31*var(--u) + env(safe-area-inset-left));top:87%}
+.wb.c-spec,.wb.c-rb{left:auto;transform:translate(50%,-50%)}
+.wb.c-spec.on,.wb.c-rb.on{transform:translate(50%,-50%) scale(.93)}
+.c-spec{right:calc(31*var(--u) + env(safe-area-inset-right));top:87%}
+.c-rb{right:calc(31*var(--u) + env(safe-area-inset-right));top:72%}
 .w-tc.act{background:#f2f2f2}
 .w-slider{pointer-events:auto;position:absolute;left:calc(3.2*var(--u) + env(safe-area-inset-left));top:30%;height:36%;width:calc(6.5*var(--u));border-radius:calc(5*var(--u));background:#0d0d0f;touch-action:none;opacity:var(--tc-alpha,.9)}
 .w-slider::after{content:"";position:absolute;left:50%;top:12%;bottom:12%;width:2px;transform:translateX(-50%);background:rgba(255,255,255,.08)}
@@ -788,7 +794,7 @@ const Input = (() => {
   let usingTouch = false;
 
   const dirNow = () => {
-    const b = keys.back || touch.back, f = keys.fwd || touch.fwd;
+    const b = keys.back || touch.back || leanA > 0.3, f = keys.fwd || touch.fwd || leanA < -0.3;
     return b && !f ? 'back' : f && !b ? 'fwd' : 'none';
   };
   function push(ev) { events.push(ev); listeners.forEach(l => l(ev)); }
@@ -973,7 +979,10 @@ const Input = (() => {
       ${trick('cancan', 'pg2 g5')}${trick('pegStand', 'pg2 g6')}${trick('oneFoot', 'pg2 g7')}${trick('cliffhanger', 'pg2 g8')}
       <button class="wb sm s4 w-page" ${tap({ type: 'wpage' })}><span>Ещё трюки</span></button>
       <button class="wb sm s1 w-tc" data-t="tc" ${tap({ type: 'tc' })}><span>ТК</span></button>
-      ${trick('brakeHand', 'sm s2')}${trick('noHands', 'sm s3')}`;
+      ${trick('brakeHand', 'sm s2')}${trick('noHands', 'sm s3')}
+      <button class="wb mid hold w-cl c-stunt" data-a="trick"><span>Стант</span></button>
+      <button class="wb mid hold w-cl c-spec" data-a="special"><span>Спец</span></button>
+      <button class="wb sm hold w-cl c-rb" data-a="rbrake"><span>Задний тормоз</span></button>`;
     parent.appendChild(wRoot);
     attach(wRoot, '.wb, .w-slider');
   }
@@ -997,8 +1006,9 @@ const Input = (() => {
   // which: 'classic' | 'wheelie' | false
   function showTouch(which) {
     releaseAll();
-    if (touchRoot) touchRoot.classList.toggle('show', which === true || which === 'classic');
-    if (wRoot) wRoot.classList.toggle('show', which === 'wheelie');
+    // одна раскладка для всех режимов: круглые кнопки; в «Классике» — свои кнопки трюков
+    if (touchRoot) touchRoot.classList.remove('show');
+    if (wRoot) { wRoot.classList.toggle('show', !!which); wRoot.classList.toggle('cl', which === true || which === 'classic'); }
   }
   // layout: 'std' | 'mirror'; size 0.8..1.3; opacity 0.3..1
   function setTouchLayout(o) {
@@ -7367,7 +7377,7 @@ const TrickSystem = (() => {
 
     // inp: {gas, brake (front), rbrake (rear), back, fwd}
     controls(inp, b) {
-      const c = { gas: inp.gas, brakeF: inp.brake, brakeR: inp.rbrake || 0, lean: inp.back - inp.fwd, burnout: false, burnoutRoll: false, drift: false, footDrag: false };
+      const c = { gas: inp.gas, brakeF: inp.brake, brakeR: inp.rbrake || 0, lean: clamp(inp.back - inp.fwd + (inp.leanA || 0), -1, 1), burnout: false, burnoutRoll: false, drift: false, footDrag: false };
       const sp = Math.abs(b.fwdSpeed);
       const grounded2 = b.wheels[0].contact && b.wheels[1].contact;
       const holdSpecial = this.special && this.special.holding;
@@ -9909,6 +9919,21 @@ const UI = (() => {
   }
 
   // ---------------------------------------------------------- ИГРАТЬ
+  // обложки карт рисуются по одной за кадр и запоминаются
+  const locSnaps = new Map();
+  function fillLocSnaps() {
+    const list = [...panel.querySelectorAll('canvas[data-ls]')];
+    const step = () => {
+      const c = list.shift(); if (!c || !c.isConnected) return;
+      const id = c.dataset.ls;
+      try {
+        if (!locSnaps.has(id)) { const w = Math.max(240, c.clientWidth || 280), h = Math.round(w * 0.5); locSnaps.set(id, Game.locSnap(id, w, h).toDataURL('image/jpeg', 0.82)); }
+        const img = new Image(); img.alt = ''; img.src = locSnaps.get(id); c.replaceWith(img);
+      } catch (e) { /* остаётся простой градиент */ }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
   function panelPlay() {
     if (!pick.loc) pick.loc = Progression.locUnlocked(Environment.locById(S().location)) ? S().location : 'winter';
     const best = ScoreSystem.best(S(), pick.mode);
@@ -9919,7 +9944,7 @@ const UI = (() => {
       <div class="locs">${Environment.LOCATIONS.map(l => {
         const ok = Progression.locUnlocked(l);
         return `<button class="loc ${pick.loc === l.id ? 'on' : ''} ${ok ? '' : 'locked'}" data-l="${l.id}" ${ok ? '' : 'aria-disabled="true"'}>
-          <i style="background:linear-gradient(180deg,${l.sky[0]},${l.sky[1]} 55%,${l.sky[2]})"><u style="background:${l.near[0]}"></u><u style="background:${l.mid[1] || l.mid[0]}"></u></i>
+          <i style="background:linear-gradient(180deg,${l.sky[0]},${l.sky[1]} 55%,${l.sky[2]})">${locSnaps.has(l.id) ? `<img src="${locSnaps.get(l.id)}" alt="">` : `<canvas data-ls="${l.id}"></canvas>`}</i>
           <b>${l.name}</b><span>${ok ? l.time : 'Откроется на уровне ' + l.level}</span></button>`;
       }).join('')}</div>
       <div class="row end">
@@ -9928,6 +9953,7 @@ const UI = (() => {
         <button class="btn primary" id="go">${pick.mode === 'challenge' ? 'К испытаниям' : 'Поехали'}</button>
       </div>`;
     panel.querySelectorAll('.mode').forEach(b => b.onclick = () => { sfxClick(); pick.mode = b.dataset.m; open('play'); });
+    fillLocSnaps();
     panel.querySelectorAll('.loc').forEach(b => b.onclick = () => {
       const l = Environment.locById(b.dataset.l);
       if (!Progression.locUnlocked(l)) { toast(`«${l.name}» откроется на уровне ${l.level}`); AudioSystem.locked(); return; }
@@ -13510,6 +13536,23 @@ const Game = (() => {
       police: Police.create(gameMode, !!opts.demo), bstate: opts.demo ? null : Progression.bikeState(def.id), tailIdle: 0
     };
   }
+  // обложка карты: настоящий кадр этой карты, отрисованный движком игры
+  function locSnap(locId, w, h) {
+    const loc = Environment.locById(locId), tmode = loc.terrain, k = Math.min(window.devicePixelRatio || 1, 2);
+    const seed = (Environment.LOCATIONS.findIndex(l => l.id === locId) + 1) * 1013;
+    const world = new Environment.World(locId, { seed, density: 1, flatOnly: !tmode, terrainMode: tmode || 'normal' });
+    const cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+    const c = cv.getContext('2d', { alpha: false });
+    world.setView(w, h, h / (tmode ? 10 : 9), k, 'medium');
+    const x = tmode ? 46 : 38;
+    world.terrain.ensure(x + 300);
+    const cam = new Camera.Cam(); cam.reset(x, world.terrain.heightAt(x) + (tmode ? 3.2 : 3.1));
+    world.update(0.6, cam);
+    c.setTransform(k, 0, 0, k, 0, 0);
+    world.drawBack(c, cam);
+    world.drawFront(c, cam);
+    return cv;
+  }
   function startAttract() {
     const locs = Environment.LOCATIONS.filter(l => Progression.locUnlocked(l));
     const loc = (save().location && Progression.locUnlocked(Environment.locById(save().location))) ? save().location : locs[0].id;
@@ -14264,7 +14307,7 @@ const Game = (() => {
   return {
     init, start, restart, quitToMenu, pause, resume, respawn, resize,
     get session() { return sess; }, get mode() { return mode; }, set mode(m) { mode = m; },
-    get view() { return { W, H, P, dpr }; }, crash, finishRun, cycleView, toggleRec,
+    get view() { return { W, H, P, dpr }; }, crash, finishRun, cycleView, toggleRec, locSnap,
     // deterministic test driver: ctl(session, t) -> {gas,brake,back,fwd, trick?, special?}
     simulate(seconds, ctl, fps = 60) {
       const n = Math.round(seconds * fps), log = [];
