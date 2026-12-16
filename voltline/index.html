@@ -613,7 +613,7 @@ body.wplay .toast{font-size:13px;padding:6px 12px;background:rgba(12,13,16,.62)}
 .cm-t{color:#eee;word-break:break-word;flex:1}.cm small{color:rgba(255,255,255,.4);font-size:11px;flex:none}
 .cm.sys .cm-t{color:var(--dim);font-style:italic}
 .cm-mute{flex:none;font-size:11px;color:#ff8a7a;background:none;border:1px solid rgba(255,138,122,.4);border-radius:4px;padding:2px 6px}
-.ckey{margin-top:14px;color:var(--dim);font-size:14px}.ckey summary{cursor:pointer}
+.row-btns{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.ckey{margin-top:14px;color:var(--dim);font-size:14px}.ckey summary{cursor:pointer}
 #netchat{position:fixed;left:max(12px,env(safe-area-inset-left));top:150px;z-index:40;width:min(340px,60vw);display:none;pointer-events:none}
 #netchat.show{display:block}#netchat.empty .nc-head{opacity:.55}
 #netchat .nc-head{font:600 11px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75);margin-bottom:4px}
@@ -9663,21 +9663,31 @@ const UI = (() => {
   }
   function renderSrv() {
     const g = $('#on-srv'); if (!g) return;
-    const cn = Net.conn === 'on' ? 'Подключено' : Net.conn === 'connecting' ? 'Подключаемся…' : 'Нет связи — пробуем снова';
+    const cn = Net.conn === 'on' ? `Подключено (каналов связи: ${Net.links} из ${Net.linksTotal})` : Net.conn === 'connecting' ? 'Подключаемся…' : 'Нет связи — пробуем снова';
     $('#on-stat').innerHTML = `<i class="dot ${Net.conn}"></i>${cn}` + (Net.conn === 'on' ? '' : `<br><small>Онлайн, чат и оплата работают в игре на сайте <a href="${Net.siteUrl}" target="_blank" rel="noopener">${Net.siteUrl.replace('https://', '')}</a>. Внутри Claude подключение к серверу запрещено.</small>`);
     g.innerHTML = Array.from({ length: Net.SERVERS }, (_, i) => {
       const n = i + 1, c = Net.counts[n] + (Net.server === n ? 1 : 0);
       return `<button class="srv ${Net.server === n ? 'on' : ''}" data-srv="${n}"><b>Сервер ${n}</b><span>${c} ${Net.plural(c)}</span></button>`;
     }).join('');
-    g.querySelectorAll('[data-srv]').forEach(b => b.onclick = () => { sfxClick(); Net.setServer(+b.dataset.srv); renderSrv(); renderNetChat(); });
+    g.querySelectorAll('[data-srv]').forEach(b => b.onclick = () => { sfxClick(); Net.setServer(+b.dataset.srv); renderSrv(); renderNetChat(); toast(`Вы зашли на сервер ${Net.server}`, 1600); });
     const off = $('#on-off'); if (off) off.style.display = Net.server ? '' : 'none';
+    const go = $('#on-go');
+    if (go) {
+      go.style.display = Net.server ? '' : 'none';
+      go.textContent = `Поехать на сервере ${Net.server} →`;
+    }
+    const hint = $('#on-hint');
+    if (hint) hint.innerHTML = Net.server
+      ? `Вы на <b>сервере ${Net.server}</b>. Жмите «Поехать», выберите карту — игроки на той же карте увидят вас, а вы их.`
+      : 'Нажмите на сервер, чтобы зайти на него.';
   }
   function panelOnline() {
     panel.innerHTML = `<h2>Онлайн</h2>
       <p class="muted" id="on-stat"></p>
       <label class="set"><span>Ваш ник</span><input id="on-nick" class="txt" maxlength="16" placeholder="Райдер" value="${esc((S().online && S().online.nick) || '')}"></label>
+      <p class="muted" id="on-hint"></p>
       <div class="srv-grid" id="on-srv"></div>
-      <button class="btn ghost" id="on-off">Играть без онлайна</button>
+      <div class="row-btns"><button class="btn primary" id="on-go"></button> <button class="btn ghost" id="on-off">Выйти с сервера</button></div>
       <h3>Чат сервера</h3>
       <div class="chatbox" id="on-chat"></div>
       <form class="chat-in" id="on-form"><input id="on-msg" autocomplete="off" maxlength="200" placeholder="Сообщение"><button class="btn primary">Отправить</button></form>
@@ -9685,6 +9695,7 @@ const UI = (() => {
     renderSrv(); renderNetChat();
     $('#on-nick').onchange = () => { Net.setNick($('#on-nick').value); toast('Ник сохранён: ' + Net.nick, 1600); };
     $('#on-off').onclick = () => { Net.setServer(0); renderSrv(); renderNetChat(); };
+    $('#on-go').onclick = () => { sfxClick(); open('play'); };
     $('#on-form').onsubmit = async e => {
       e.preventDefault();
       const r = await Net.sendChat($('#on-msg').value);
@@ -9801,7 +9812,7 @@ const UI = (() => {
           ${slider('touchOpacity', 'Непрозрачность кнопок', 0.3, 1, 0.05)}
           ${Net.creator ? toggle('sandbox', 'Песочница: всё открыто', 'Режим создателя: все мотоциклы, трюки, районы и экипировка бесплатно.') : ''}
           <button class="btn ghost" id="reset">Сбросить прогресс</button>
-          ${Net.creator ? '' : `<details class="ckey"><summary>Я создатель игры</summary><div class="chat-in"><input id="ck-in" type="password" autocomplete="off" placeholder="Ключ создателя"><button class="btn primary" id="ck-go">Войти</button></div></details>`}
+
           ${SaveSystem.available ? '' : '<p class="muted">Сохранение недоступно в этом окне браузера: прогресс живёт до закрытия страницы.</p>'}
         </div>
         <div>
@@ -12008,7 +12019,14 @@ const Police = (() => {
 // подписано ключом создателя (ECDSA P-256); в игре лежит только открытая часть ключа.
 const Net = (() => {
   const BASE = 'vltln-mbl/v1';
-  const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  // Игра подключается сразу ко всем брокерам и шлёт в каждый: если у игрока закрыт один
+  // (мобильные сети часто режут нестандартные порты), остаётся связь через другой.
+  // shiftr.io работает на обычном порту 443 — его пропускают почти все сети.
+  const BROKERS = [
+    { url: 'wss://public.cloud.shiftr.io', user: 'public', pass: 'public' },
+    { url: 'wss://broker.emqx.io:8084/mqtt' },
+    { url: 'wss://broker.hivemq.com:8884/mqtt' }
+  ];
   const SERVERS = 5;
   const CARD = '2202 2092 2541 7053', BANK = 'Сбербанк';
   const PUB = { kty: 'EC', crv: 'P-256', x: 'yNHL1501hoUNJSY4rRGmn4HHAdY08IZImBlEDFtcAIg', y: 'XtvWj0VnlRIfL6R0rwqM7C52g7Q0A5UMxYkwFcx9e-U', ext: true };
@@ -12035,7 +12053,8 @@ const Net = (() => {
   function ensureId() {
     const d = S();
     if (!d.pid || !/^VL-[A-Z0-9]{6}$/.test(d.pid)) { d.pid = 'VL-' + rnd(6); SaveSystem.save(); }
-    if (!d.online) d.online = { server: 0, nick: '' };
+    if (!d.online) d.online = { server: 1, nick: '' };
+    if (!d.online.picked && !d.online.server) d.online.server = 1; // по умолчанию все сразу на сервере 1
     if (!Array.isArray(d.usedCodes)) d.usedCodes = [];
     if (!Array.isArray(d.payReqs)) d.payReqs = [];
     return d.pid;
@@ -12062,7 +12081,7 @@ const Net = (() => {
       try { localStorage.setItem(CK, d); } catch (e) { /* без сохранения — до перезагрузки */ }
       st.creator = true; creatorD = d; creatorSig = await sign('nick|' + pid() + '|' + nick());
       Progression.setCreator(true);
-      if (cli && cli.ok) cli.sub(`${BASE}/pay/req/#`);
+      if (cli) cli.sub(`${BASE}/pay/req/#`);
       emit('creator');
       return true;
     } catch (e) { privKey = null; return false; }
@@ -12099,14 +12118,15 @@ const Net = (() => {
   const remLen = n => { const o = []; do { let b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 128; o.push(b); } while (n > 0); return o; };
   const pkt = (h, body) => { const a = new Uint8Array(1 + remLen(body.length).length + body.length); const rl = remLen(body.length); a[0] = h; a.set(rl, 1); a.set(body, 1 + rl.length); return a; };
   class Client {
-    constructor(url, onMsg, onState) { this.url = url; this.onMsg = onMsg; this.onState = onState; this.ok = false; this.buf = new Uint8Array(0); this.pid = 1; this.subs = new Set(); }
+    constructor(b, onMsg, onState) { this.url = b.url; this.user = b.user; this.pass = b.pass; this.onMsg = onMsg; this.onState = onState; this.ok = false; this.buf = new Uint8Array(0); this.pid = 1; this.subs = new Set(); }
     open() {
       let ws;
       try { ws = new WebSocket(this.url, 'mqtt'); } catch (e) { this.onState('fail'); return; }
       this.ws = ws; ws.binaryType = 'arraybuffer';
       this.timer = setTimeout(() => { if (!this.ok) { try { ws.close(); } catch (e) { /* */ } } }, 7000);
       ws.onopen = () => {
-        const body = [...str8('MQTT'), 4, 0x02, 0, 60, ...str8('vl' + pid().slice(3) + rnd(5))];
+        const body = [...str8('MQTT'), 4, this.user ? 0xC2 : 0x02, 0, 60, ...str8('vl' + pid().slice(3) + rnd(5))];
+        if (this.user) body.push(...str8(this.user), ...str8(this.pass || ''));
         this.raw(pkt(0x10, body));
       };
       ws.onmessage = e => this.feed(new Uint8Array(e.data));
@@ -12148,29 +12168,48 @@ const Net = (() => {
     close() { this.closing = true; try { this.raw(new Uint8Array([0xe0, 0])); this.ws.close(); } catch (e) { /* */ } }
   }
 
-  let cli = null, bi = 0, retryT = null;
+  // Hub — несколько брокеров как один: подписки идут во все, публикации — во все подключённые.
+  class Hub {
+    constructor(list) { this.subs = new Set(); this.links = list.map(b => ({ b, c: null, t: null, fails: 0 })); }
+    get ok() { return this.links.some(l => l.c && l.c.ok); }
+    get up() { return this.links.filter(l => l.c && l.c.ok).length; }
+    get total() { return this.links.length; }
+    start() { this.links.forEach(l => this.open(l)); }
+    open(l) {
+      clearTimeout(l.t);
+      const c = l.c = new Client(l.b, onMsg, s => {
+        if (l.c !== c) return;
+        if (s === 'on') { l.fails = 0; hubState(); onConnected(); return; }
+        l.c = null; l.fails++; hubState();
+        l.t = setTimeout(() => this.open(l), Math.min(30000, (s === 'lost' ? 1500 : 4000) * Math.min(l.fails, 6)));
+      });
+      for (const t of this.subs) c.sub(t);
+      c.open();
+    }
+    sub(t) { this.subs.add(t); for (const l of this.links) if (l.c) l.c.sub(t); }
+    unsub(t) { this.subs.delete(t); for (const l of this.links) if (l.c) l.c.unsub(t); }
+    pub(t, m, r = false) { for (const l of this.links) if (l.c && l.c.ok) l.c.pub(t, m, r); }
+  }
+  let cli = null;
   function brokerList() {
     const q = /[?&]broker=([^&#]+)/.exec(location.search || '');
-    return q ? [decodeURIComponent(q[1])] : BROKERS;
+    return q ? decodeURIComponent(q[1]).split(',').map(url => ({ url })) : BROKERS;
+  }
+  function hubState() {
+    st.conn = !cli ? 'off' : cli.ok ? 'on' : cli.links.some(l => l.c) ? 'connecting' : 'off';
+    st.links = cli ? cli.up : 0;
+    emit('conn');
   }
   function connect() {
     if (cli || typeof WebSocket === 'undefined') return;
-    const list = brokerList();
-    const url = list[bi % list.length];
-    st.conn = 'connecting'; st.broker = url; emit('conn');
-    const c = cli = new Client(url, onMsg, s => {
-      if (c !== cli) return;
-      if (s === 'on') { st.conn = 'on'; st.err = ''; emit('conn'); onConnected(); return; }
-      cli = null; st.conn = 'off'; emit('conn');
-      if (s === 'fail') bi++;
-      clearTimeout(retryT); retryT = setTimeout(connect, s === 'fail' && bi % list.length !== 0 ? 300 : 8000);
-    });
-    c.sub(`${BASE}/hb/+`);
-    c.sub(`${BASE}/mute/+`);
-    c.sub(`${BASE}/pay/ok/${pid()}/+`);
-    if (st.creator) c.sub(`${BASE}/pay/req/#`);
-    const sv = server(); if (sv) { c.sub(`${BASE}/s${sv}/st`); c.sub(`${BASE}/s${sv}/chat`); }
-    c.open();
+    cli = new Hub(brokerList());
+    cli.sub(`${BASE}/hb/+`);
+    cli.sub(`${BASE}/mute/+`);
+    cli.sub(`${BASE}/pay/ok/${pid()}/+`);
+    if (st.creator) cli.sub(`${BASE}/pay/req/#`);
+    const sv = server(); if (sv) { cli.sub(`${BASE}/s${sv}/st`); cli.sub(`${BASE}/s${sv}/chat`); }
+    st.conn = 'connecting'; emit('conn');
+    cli.start();
   }
   function onConnected() {
     heartbeat();
@@ -12183,7 +12222,7 @@ const Net = (() => {
   function setServer(n) {
     n = n | 0; const old = server();
     if (n === old) return;
-    ensureId(); S().online.server = n; SaveSystem.save();
+    ensureId(); S().online.server = n; S().online.picked = true; SaveSystem.save();
     if (cli) {
       if (old) { cli.unsub(`${BASE}/s${old}/st`); cli.unsub(`${BASE}/s${old}/chat`); }
       if (n) { cli.sub(`${BASE}/s${n}/st`); cli.sub(`${BASE}/s${n}/chat`); }
@@ -12252,13 +12291,14 @@ const Net = (() => {
   function onState(m) {
     if (!m.i || m.i === pid() || st.muted.has(m.i)) return;
     let g = st.ghosts.get(m.i);
+    if (g && m.q && g.q && m.q <= g.q && g.q - m.q < 5000) return; // дубль или устаревшее (пришло через второй брокер)
     if (!g) {
       const hb = st.hb[server()].get(m.i) || {};
       g = { id: m.i, rider: new Player.Rider(), wa: [0, 0], x: m.x, y: m.y, p: m.p || 0, look: hb.look || null, rl: hb.rl || null, creator: false };
       st.ghosts.set(m.i, g);
       if (hb.c) verifyGhost(g, { i: m.i, n: hb.n, c: hb.c });
     }
-    Object.assign(g, { tx: +m.x || 0, ty: +m.y || 0, tp: +m.p || 0, vx: +m.vx || 0, d: m.d < 0 ? -1 : 1, l: m.l, b: m.b, n: cleanNick(m.n), stt: m.s || 'ground', pose: m.tp || null, pw: +m.tw || 0, up: !!m.u, sp: +m.sp || 0, cr: !!m.cr, rt: now() });
+    Object.assign(g, { tx: +m.x || 0, ty: +m.y || 0, tp: +m.p || 0, vx: +m.vx || 0, d: m.d < 0 ? -1 : 1, l: m.l, b: m.b, n: cleanNick(m.n), stt: m.s || 'ground', pose: m.tp || null, pw: +m.tw || 0, up: !!m.u, sp: +m.sp || 0, cr: !!m.cr, q: +m.q || 0, rt: now() });
   }
   async function onChat(m) {
     if (!m.i || !m.t || st.muted.has(m.i)) return;
@@ -12313,11 +12353,12 @@ const Net = (() => {
     const r2 = v => Math.round(v * 100) / 100;
     cli.pub(`${BASE}/s${server()}/st`, JSON.stringify({
       i: pid(), n: nick(), l: s.locId, b: s.def.id, x: r2(b.x), y: r2(b.y), p: r2(b.pitch), vx: r2(b.vx), d: Math.cos(b.yaw + (s.tricks.visYaw || 0)) < 0 ? -1 : 1,
-      s: s.tricks.state, tp: pi.name, tw: r2(pi.w || 0), u: s.wh ? 1 : 0, sp: r2(b.fwdSpeed)
+      s: s.tricks.state, tp: pi.name, tw: r2(pi.w || 0), u: s.wh ? 1 : 0, sp: r2(b.fwdSpeed), q: ++stSeq
     }));
   }
 
   // ------------------------------------------------------------------ drawing other riders
+  let stSeq = 0;
   function visibleGhosts(s) {
     const out = [];
     if (!server() || !s || s.demo) return out;
@@ -12400,6 +12441,12 @@ const Net = (() => {
     let payload;
     try { payload = td.decode(unb64u(p)); } catch (e) { return { ok: false, msg: 'Код повреждён — скопируйте его целиком' }; }
     const [who, cs, nonce] = payload.split('|'), cash = +cs;
+    if (redeeming.has(nonce)) return { ok: false, msg: 'Этот код уже активирован', used: true };
+    redeeming.add(nonce);
+    try { return await redeem2(payload, sg, who, cash, nonce, auto); } finally { redeeming.delete(nonce); }
+  }
+  const redeeming = new Set();
+  async function redeem2(payload, sg, who, cash, nonce, auto) {
     if (!(await verify(payload, sg))) return { ok: false, msg: 'Код недействителен' };
     if (who !== pid()) return { ok: false, msg: `Этот код выдан другому игроку (${who})` };
     if (S().usedCodes.includes(nonce)) return { ok: false, msg: 'Этот код уже активирован', used: true };
@@ -12499,7 +12546,7 @@ const Net = (() => {
   return {
     init, tick, drawGhosts, drawTags, connect, setServer, setNick, sendChat, mute, redeem, requestPay, makeCode, grant, reject,
     setCreatorKey, dropCreator, PACKS, CARD, BANK, SERVERS,
-    get creator() { return st.creator; }, get conn() { return st.conn; }, get server() { return server(); },
+    get creator() { return st.creator; }, get conn() { return st.conn; }, get links() { return cli ? cli.up : 0; }, get linksTotal() { return cli ? cli.total : brokerList().length; }, get server() { return server(); },
     get counts() { return st.counts; }, get chat() { return st.chat; }, get requests() { return [...st.requests.values()].sort((a, b) => a.ts - b.ts); },
     get siteUrl() { return 'https://mebel-armavir.github.io/voltline/'; },
     get pid() { return pid(); }, get nick() { return nick(); }, ghostsOn: s => visibleGhosts(s).length, _g: st.ghosts,
