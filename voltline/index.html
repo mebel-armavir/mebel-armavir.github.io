@@ -136,6 +136,20 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .bcard{display:grid;gap:2px;padding:6px 6px 8px;border:1px solid var(--line);border-radius:6px;text-align:left;background:rgba(255,255,255,.03)}
 .bcard canvas{width:100%;height:72px;border-radius:4px;display:block}
 .bcard b{font:700 15px/1.1 var(--disp);text-transform:uppercase;margin-top:4px}
+.warnbox{padding:10px 12px;border:1px solid rgba(255,170,60,.45);background:rgba(255,170,60,.08);border-radius:6px;color:#ffd7a0}
+.auc-sell{display:grid;grid-template-columns:minmax(200px,320px) 1fr;gap:16px;align-items:start}
+.auc-sell canvas{width:100%;height:200px;border-radius:6px;display:block}
+@media (max-width:700px){.auc-sell{grid-template-columns:1fr}}
+.auc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.lot{display:grid;gap:3px;padding:8px;border:1px solid var(--line);border-radius:6px;background:rgba(255,255,255,.03)}
+.lot canvas{width:100%;height:110px;border-radius:4px;display:block}
+.lot>b{font:700 17px/1.1 var(--disp);text-transform:uppercase;margin-top:4px}
+.lot span{font-size:13px}.lot-u{color:var(--gold)}.lot-s{color:var(--dim)}
+.lot-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}.lot-p{font:700 18px var(--disp);color:var(--acc)}
+.gift-row{display:flex;flex-wrap:wrap;gap:8px}
+select.txt{background:#1b1c1f;color:#f2f2f2;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 10px;font:inherit}
+.gift-row input.txt{min-height:44px}
+.auc-f{display:grid;gap:4px;margin-bottom:10px}.auc-f>span{font-size:13px;color:var(--dim)}.auc-f .txt{width:100%}.gift-row>*{flex:1 1 160px}
 .bcard span{font-size:12px;color:var(--dim)}
 .bcard.on{border-color:var(--acc)}
 .bcard.locked canvas{opacity:.55}
@@ -329,10 +343,12 @@ body.touching .h-mode{right:max(150px,calc(env(safe-area-inset-right) + 140px))}
 }
 /* ---- v2 additions ---- */
 .nav-item.cont{color:var(--acc)}
+.nav-item.prof{color:var(--gold);display:flex;align-items:center;gap:.35em}.nav-item.prof.on{color:var(--gold)}.nav-ava{font-style:normal;width:1.05em;height:1.05em;border-radius:50%;background:var(--gold);color:#16140c;display:inline-grid;place-items:center;font-size:.62em;flex:none}
 .btn.sm{min-height:36px;padding:0 14px;font-size:14px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px}
 .seg button{min-height:42px;padding:0 20px;font:600 16px var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .seg button.on{background:var(--acc);color:#140804}
+.seg.kinds{display:flex;flex-wrap:wrap}.seg.kinds button{padding:0 14px;font-size:14px}.seg.kinds small{opacity:.6;margin-left:.3em}
 .steps{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .steps li{padding:10px 12px;border:1px solid var(--line);border-radius:6px;display:grid;gap:3px}
 .steps b{font:600 16px var(--disp);text-transform:uppercase;letter-spacing:.03em}
@@ -740,6 +756,12 @@ function poly(ctx, pts) {
   for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
   ctx.closePath();
 }
+// Кэши картинок в памяти (здания, машины, свечение). Когда вкладка уходит в фон,
+// телефонный браузер может стереть их содержимое — при возврате они рисовались чёрными.
+// purgeGfx() сбрасывает все кэши, и они перерисовываются заново.
+const gfxPurgers = [];
+const onGfxPurge = fn => gfxPurgers.push(fn);
+function purgeGfx() { for (const f of gfxPurgers) { try { f(); } catch (e) { /* */ } } }
 function makeCanvas(w, h) {
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.ceil(w));
@@ -1107,7 +1129,7 @@ const Physics = (() => {
               let f = Math.min(s.accel, s.power / Math.max(sp, 1)) * c.gas;
               // антивилли: прибавка тяги от прокачки мотора не задирает байк сама —
               // если райдер не отклоняется назад, тяга на старте не выше, чем у мотора 3-го уровня
-              if (s.accel0 && !(c.lean > 0.05)) f = Math.min(f, s.accel0 * 1.17 * c.gas);
+              if (!(c.lean > 0.05)) { if (s.accel0) f = Math.min(f, s.accel0 * 1.17 * c.gas); if (s.tipA) f = Math.min(f, s.tipA * c.gas); }
               f *= clamp(1 - Math.pow(sp / s.top, 4), 0, 1);
               if (f > cap) { wh.slip = (f - cap) / Math.max(cap, 0.5); f = cap; }
               Ft += f * d;
@@ -1165,11 +1187,13 @@ const Physics = (() => {
         if (n === 1) {
           tq -= this.w * I * 1.1;                      // balance assist on one wheel
           // throttle keeps lifting the nose even near top speed (gear torque at the rear wheel)
-          if (this.wheels[0].contact && c.gas > 0) tq += c.gas * 3.4 * d * I / 0.32 * (this.a * d < 1.3 ? 1 : 0.35);
+          if (this.wheels[0].contact && c.gas > 0) tq += c.gas * (s.gasLift != null ? s.gasLift : 3.4) * d * I / 0.32 * (this.a * d < 1.3 ? 1 : 0.35);
           const p = this.a * d, k = I / 0.32;
           // rider instinctively saves a stoppie unless leaning into it
           if (this.wheels[1].contact && lean >= 0) tq += (lean > 0 ? 14 : 8) * clamp((-p - 0.3) / 0.5, 0, 1.3) * d * k;
           // and a looping wheelie unless leaning back
+          // лёгкий велосипед: не даём уйти в петлю через спину (точка баланса ~70°)
+          if (s.loopGuard && this.wheels[0].contact && p > 1.1) tq -= 16 * clamp((p - 1.1) / 0.35, 0, 1.5) * d * k + this.w * d * I * 2.5 * (this.w * d > 0 ? 1 : 0);
           if (this.wheels[0].contact && lean <= 0 && !(c.gas > 0) && p > 1.3) tq -= (lean < 0 ? 10 : 5) * clamp((p - 1.3) / 0.4, 0, 1.3) * d * k;
         }
         if (n === 0) {
@@ -1517,7 +1541,7 @@ const Motorcycle = (() => {
   {
     const byLvl = {};
     for (const b of BIKES) if (b.id !== 'mira') (byLvl[b.level] = byLvl[b.level] || []).push(b);
-    for (const L in byLvl) byLvl[L].sort((a, b) => a.price - b.price).forEach((b, i) => { b.price = Math.round((10000 + (L - 1) * 9000) * (1 + i * 0.12) / 500) * 500; });
+    for (const L in byLvl) byLvl[L].sort((a, b) => a.price - b.price).forEach((b, i) => { b.price = Math.round((10000 + (L - 1) * 9000) * 1.35 * (1 + i * 0.12) / 500) * 500; });
   }
   BIKES.sort((a, b) => a.price - b.price);
   const byId = id => BIKES.find(b => b.id === id) || BIKES[0];
@@ -1601,6 +1625,448 @@ const Motorcycle = (() => {
   ];
   const WHEELS = RIMS;
   const findIn = (arr, id) => arr.find(x => x.id === id) || arr[0];
+  // ======================================================================
+  // РАСШИРЕННЫЙ КАТАЛОГ: ещё 160 мотоциклов (16 классов × 10 моделей,
+  // от 60 тыс. до 480 млн ₽), спортивные электросамокаты (до 25 млн ₽)
+  // и велосипеды — BMX и MTB с отдельной кастомизацией.
+  // ======================================================================
+  const EXTRA_PAINTS = [
+    ['sakura', 'Сакура', '#f2b7c9', '#2a1720', 0.8, 1400], ['ocean', 'Океан', '#0f5c7a', '#e9f6fb', 0.9, 1300], ['mono', 'Монохром', '#f1f1ee', '#121212', 0.6, 900],
+    ['lava', 'Лава', '#c2361a', '#ffd04a', 0.9, 1600], ['frost', 'Иней', '#d7e8f2', '#2a4b66', 1.0, 1500], ['olive', 'Олива', '#5d6338', '#eee3c0', 0.4, 800],
+    ['ruby', 'Рубин', '#8e1230', '#f7e1e7', 1.0, 2200], ['emerald', 'Изумруд', '#0d6b4f', '#e6fff4', 1.0, 2200], ['sapphire', 'Сапфир', '#173f9e', '#e4ecff', 1.0, 2200],
+    ['amethyst', 'Аметист', '#6a2c91', '#f1e4ff', 1.0, 2200], ['titanium', 'Титан', '#7d8288', '#121416', 0.9, 1800], ['sunset', 'Закат', '#e8743b', '#2b1530', 0.9, 1500],
+    ['midnight', 'Полночь', '#141c33', '#7fb0ff', 0.8, 1300], ['neonpink', 'Неоновый розовый', '#ff3d9a', '#101010', 0.9, 1400], ['aqua', 'Аква', '#38c9c0', '#0e2422', 0.8, 1200],
+    ['bordeaux', 'Бордо', '#5b1424', '#e7c9a0', 0.8, 1300], ['khakimil', 'Хаки', '#6f6a4c', '#121212', 0.3, 900], ['bronzep', 'Бронза', '#8c5e2a', '#1d140a', 1.0, 2400],
+    ['obsidian', 'Обсидиан', '#0c0d10', '#c9a23f', 1.1, 3500], ['platinum', 'Платина', '#dfe2e6', '#1b1d22', 1.2, 5000], ['acidgreen', 'Кислота', '#a8ff1a', '#0c1100', 0.9, 1400],
+    ['dkgreen', 'Тёмно-зелёный', '#123225', '#d7c27a', 0.7, 1100], ['gumwhite', 'Белый с бежевым', '#ecebe6', '#b8865a', 0.6, 1000], ['blackgold', 'Чёрный с золотом', '#121214', '#d4ad4e', 0.9, 2600]
+  ];
+  for (const [id, name, c, accent, gloss, price] of EXTRA_PAINTS) PAINTS.push({ id, name, c, accent, gloss, price });
+  const PAINT_IDS = PAINTS.filter(p => p.id !== 'g4').map(p => p.id);
+  const RIM_IDS = RIMS.map(r => r.id);
+
+  // цена → уровень: дешёвое доступно сразу, самое дорогое — на 12-м уровне
+  const LOG_LO = Math.log10(60000), LOG_HI = Math.log10(480e6);
+  const lvlForPrice = (p, lo = LOG_LO, hi = LOG_HI) => clamp(1 + Math.floor((Math.log10(p) - lo) / (hi - lo) * 11.99), 1, 12);
+  const nicePrice = p => { const m = Math.pow(10, Math.max(3, Math.floor(Math.log10(p)) - 1)); return Math.round(p / m) * m; };
+  const stat10 = (v, a, b) => clamp(Math.round(1 + (v - a) / (b - a) * 9), 1, 10);
+
+  // 16 классов: база, обвес, геометрия, полоса цен (log10) и характер
+  const MOTO_CLASSES = [
+    { cat: 'Питбайк', base: 'mira', o: { k: 0.88 }, band: [4.78, 5.9], phys: { I: 0.22, top: 17, leanG: 4.2 }, tr: 8, names: ['ШМЕЛЬ', 'ОСА', 'ЮЛА', 'БЛОХА', 'КУЗНЕЧИК', 'ЁЖИК', 'ВОРОБЕЙ', 'ГНОМ', 'ПРУЖИНА', 'ЖУК'], about: 'маленький и вертлявый, легко встаёт на колесо во дворе' },
+    { cat: 'Курьерский электробайк', base: 'arc', o: { kit: 'courier', sx: 0.96, sy: 0.96 }, band: [4.8, 5.95], phys: { top: 21 }, tr: 5, names: ['ПОЧТАРЬ', 'ЭКСПРЕСС', 'ГОНЕЦ', 'ПОСЫЛКА', 'МАРШРУТ', 'ТРАНЗИТ', 'РЕЙС', 'ЯМЩИК', 'КОРОБ', 'ЛОГИСТ'], about: 'с термокоробом на багажнике — работяга для городских улиц' },
+    { cat: 'Супермото', base: 'mira', o: { k: 1.0 }, band: [5.0, 6.4], phys: {}, tr: 7, names: ['ТАЙФУН', 'СМЕРЧ', 'ШКВАЛ', 'БУРАН', 'ПУРГА', 'ВЬЮГА', 'МЕТЕЛЬ', 'САМУМ', 'СИРОККО', 'МУССОН'], about: 'спицованные колёса, длинное сиденье и злой характер' },
+    { cat: 'Кафе-рейсер', base: 'arc', o: { kit: 'cafe', sx: 1.03, sy: 0.92, tailUp: 0.05 }, band: [5.2, 6.7], phys: {}, tr: 4, names: ['ЭСПРЕССО', 'РИСТРЕТТО', 'КАПУЧИНО', 'ЛАТТЕ', 'МОККА', 'ДОППИО', 'МАКИАТО', 'РАФ', 'АМЕРИКАНО', 'ФРАППЕ'], about: 'низкий руль, кожаное сиденье и ретро-силуэт' },
+    { cat: 'Скрэмблер', base: 'arc', o: { kit: 'scrambler', sy: 1.08, barUp: 0.06, r: 0.33 }, band: [5.3, 6.8], phys: { leanG: 3.5 }, tr: 6, names: ['ДЮНА', 'БАРХАН', 'СТЕПЬ', 'ПРЕРИЯ', 'САВАННА', 'ТУНДРА', 'ПАМИР', 'АЛТАЙ', 'УРАЛ', 'КАРАКУМ'], about: 'высокий широкий руль и большие колёса для разбитых дорог' },
+    { cat: 'Эндуро', base: 'mira', o: { kit: 'scrambler', k: 1.04 }, band: [5.3, 6.9], phys: { leanG: 4.0 }, tr: 7, names: ['ЛОСЬ', 'ЗУБР', 'МЕДВЕДЬ', 'КАБАН', 'РОСОМАХА', 'БАРСУК', 'ЛИС', 'ВОЛК', 'СОБОЛЬ', 'МАРАЛ'], about: 'высокое крыло, защита мотора и решётка на фаре' },
+    { cat: 'Мотард', base: 'mira', o: { kit: 'enduro', k: 1.08 }, band: [5.6, 7.1], phys: { I: 0.31, top: 23 }, tr: 6, names: ['КАСКАД', 'СЕРПАНТИН', 'ВИРАЖ', 'ШИКАНА', 'АПЕКС', 'ДРИФТ', 'ЗАНОС', 'СЛАЙД', 'КАНТ', 'ЛИНИЯ'], about: 'длинный ход подвески и стабильность на скорости' },
+    { cat: 'Стритфайтер', base: 'arc', o: { kit: 'hooligan', sx: 0.97, tailUp: 0.18, nose: 0.15 }, band: [5.8, 7.4], phys: { accel: 10.4 }, tr: 6, names: ['КОБРА', 'ГЮРЗА', 'МАМБА', 'ТАЙПАН', 'ВАРАН', 'ГАДЮКА', 'ПИТОН', 'АНАКОНДА', 'ЭФА', 'АСПИД'], about: 'хвост вверх, хищная фара и голый агрессивный кузов' },
+    { cat: 'Стант-байк', base: 'rook', o: {}, band: [5.8, 7.6], phys: { trick: 1.4 }, tr: 10, names: ['ЖОНГЛЁР', 'АКРОБАТ', 'ФОКУСНИК', 'КАСКАДЁР', 'ТРЮКАЧ', 'ЭКВИЛИБРИСТ', 'АРТИСТ', 'ПАРКУР', 'ФРИСТАЙЛ', 'КУРБЕТ'], about: 'дуги, высокий руль и короткая база — создан для трюков' },
+    { cat: 'Электрочоппер', base: 'arc', o: { kit: 'chopper', sx: 1.14, sy: 0.86, nose: 0.32, barUp: 0.24 }, band: [6.0, 7.7], phys: { I: 0.42, leanG: 2.9 }, tr: 3, names: ['ШЕРИФ', 'РЕЙНДЖЕР', 'КОВБОЙ', 'МУСТАНГ', 'БИЗОН', 'ДИЛИЖАНС', 'РОДЕО', 'РАНЧО', 'ТЕХАС', 'НЕВАДА'], about: 'длинная вилка и руль выше головы — самый стильный на бульваре' },
+    { cat: 'Мускул-байк', base: 'arc', o: { kit: 'drag', sx: 1.06, sy: 1.04, nose: 0.1 }, band: [6.2, 7.9], phys: { I: 0.36, accel: 11.2 }, tr: 5, names: ['ТИТАН', 'АТЛАНТ', 'ГЕРКУЛЕС', 'САМСОН', 'ГОЛИАФ', 'КОЛОСС', 'ГИГАНТ', 'МАМОНТ', 'БРОНТО', 'ГРОМИЛА'], about: 'тяжёлый, широкий и очень тяговитый' },
+    { cat: 'Спорт-турер', base: 'vanta', o: { kit: 'tourer', sx: 1.04, sy: 1.06, nose: -0.05 }, band: [6.3, 8.0], phys: { I: 0.4 }, tr: 4, names: ['КРУИЗ', 'ВОЯЖ', 'ОДИССЕЯ', 'ЭКСПЕДИЦИЯ', 'МАГИСТРАЛЬ', 'ТРАНССИБ', 'МЕРИДИАН', 'ПАРАЛЛЕЛЬ', 'ГОРИЗОНТ', 'АЗИМУТ'], about: 'высокое стекло и спокойный характер на длинной прямой' },
+    { cat: 'Спортбайк', base: 'vanta', o: { kit: 'race' }, band: [6.4, 8.2], phys: { accel: 11.6 }, tr: 5, names: ['СОКОЛ', 'ЯСТРЕБ', 'БЕРКУТ', 'КОНДОР', 'СТРИЖ', 'САПСАН', 'КРЕЧЕТ', 'ОРЛАН', 'ФИЛИН', 'ГРИФ'], about: 'полный обтекатель, гоночная посадка и бешеная скорость' },
+    { cat: 'Дрэг-байк', base: 'vanta', o: { kit: 'drag', sx: 1.12, sy: 0.9 }, band: [6.6, 8.3], phys: { accel: 12, I: 0.44 }, tr: 4, names: ['РАКЕТА', 'СНАРЯД', 'ТОРПЕДА', 'БОЛИД', 'ИМПУЛЬС', 'РЫВОК', 'СТАРТ', 'ФОРСАЖ', 'НИТРО', 'ЗАЛП'], about: 'длинная база, вилли-бар с роликами и бешеный старт' },
+    { cat: 'Гран-турер', base: 'helion', o: { kit: 'tourer', sx: 1.05, sy: 1.07, nose: -0.05 }, band: [6.8, 8.5], phys: { I: 0.44 }, tr: 5, names: ['ИМПЕРАТОР', 'КОРОЛЬ', 'ГЕРЦОГ', 'МАРКИЗ', 'ГРАФ', 'ВИКОНТ', 'ПРИНЦ', 'ЦАРЬ', 'СУЛТАН', 'МАГНАТ'], about: 'роскошь, кожа и бесконечный запас хода' },
+    { cat: 'Гиперспорт', base: 'helion', o: { wing: true, nose: 0.12, sx: 1.02 }, band: [7.0, LOG_HI], phys: { trick: 1.25 }, tr: 7, names: ['КВАЗАР', 'ПУЛЬСАР', 'НЕЙТРОН', 'ТАХИОН', 'ПЛАЗМА', 'ГАЛАКТИКА', 'СВЕРХНОВАЯ', 'ЧЁРНАЯ ДЫРА', 'АБСОЛЮТ', 'ВСЕЛЕННАЯ'], about: 'антикрылья, карбон и мощность на грани физики' }
+  ];
+  const WHEELS_BY = { mira: 'wire', arc: 'split5', vanta: 'y3', rook: 'six', helion: 'disc' };
+  for (let ci = 0; ci < MOTO_CLASSES.length; ci++) {
+    const C = MOTO_CLASSES[ci], B = BIKES.find(b => b.id === C.base);
+    for (let j = 0; j < 10; j++) {
+      const r = makeRNG(9001 + ci * 131 + j * 17);
+      const u = j / 9;                                            // положение внутри класса: 0 — младшая, 1 — топовая
+      const price = Math.min(480e6, nicePrice(Math.pow(10, lerp(C.band[0], C.band[1], u) + (j === 9 ? 0 : r.range(-0.04, 0.04)))));
+      const o = { ...C.o };
+      if (o.sx || !o.k) o.sx = (o.sx || 1) * r.range(0.97, 1.03);
+      o.tailUp = (o.tailUp || 0) + r.range(-0.03, 0.06);
+      if (j >= 6 && !o.kit && C.base !== 'mira') o.wing = o.wing || r.chance(0.5);
+      const pw = 1 + 0.55 * u, base = B.phys;
+      const phys = {
+        ...C.phys,
+        power: Math.round(base.power * (C.phys.power ? 1 : 0.92) * pw),
+        accel: Math.min(12.2, (C.phys.accel || base.accel) * (0.97 + 0.06 * u)),
+        top: Math.min(36, (C.phys.top || base.top) * (1 + 0.22 * u))
+      };
+      const paint = r.pick(PAINT_IDS), rim = r.pick(RIM_IDS);
+      const look = { paint, frame: r.pick(['black', 'black', 'alu', 'red', 'gold', 'white', 'blue']), rim, wheelType: r.chance(0.6) ? 'stock' : r.pick(['wire', 'split5', 'y3', 'six', 'disc']), decal: r.pick(['none', 'pin', 'twin', 'num', 'geo', 'split']), led: r.pick(['white', 'warm', 'ice', 'amber']), seat: r.pick(['black', 'black', 'brown', 'grey', 'red', 'blue']) };
+      const name = C.names[j];
+      const stats = { accel: stat10(phys.accel, 9, 12.4), top: stat10(phys.top, 17, 36), handling: clamp(Math.round(10 - (phys.I || base.I) * 12 + (C.tr > 6 ? 2 : 0)), 3, 10), weight: clamp(Math.round((phys.I || base.I) * 20), 2, 10), tricks: C.tr };
+      const tier = u < 0.3 ? 'Базовая версия' : u < 0.6 ? 'Версия с доработками' : u < 0.9 ? 'Топовая комплектация' : 'Флагман класса';
+      BIKES.push(variant(C.base, {
+        id: 'x' + ci + '_' + j, name, cat: C.cat, price, level: lvlForPrice(price), ...o, look, stats, phys,
+        wheelStyle: WHEELS_BY[C.base],
+        blurb: `${tier}: ${C.about}. Мощность ${Math.round(phys.power / 10)} кВт, до ${Math.round(phys.top * 3.6)} км/ч.`
+      }));
+    }
+  }
+
+  // ---- спортивные электросамокаты: копии G4 в масштабе, со своими ливреями и характером
+  function scooterVariant(o) {
+    const B = BIKES.find(b => b.id === 'g4'), k = o.k || 1;
+    const d = JSON.parse(JSON.stringify(B));
+    const sc = v => typeof v === 'number' ? v * k : Array.isArray(v) ? v.map(sc) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([a, x]) => [a, sc(x)])) : v;
+    for (const key of ['rear', 'front', 'head', 'pivot', 'peg', 'seat', 'bar', 'tank', 'tail', 'led']) d[key] = sc(B[key]);
+    d.sc = sc(B.sc); d.r = (o.r || B.r) * k;
+    d.body = B.body.map(p => ({ ...p, x: p.x * k, y: p.y * k, r: p.r * k }));
+    if (o.barUp) { d.bar[1] += o.barUp; d.sc.stem[3] += o.barUp; d.led = d.led.map((v, i) => i % 2 ? v + o.barUp : v); d.body[3].y += o.barUp; }
+    Object.assign(d, { id: o.id, name: o.name, cat: o.cat, price: o.price, level: o.level, blurb: o.blurb, stats: o.stats, badge: o.badge,
+      phys: { ...B.phys, ...o.phys }, defaultLook: { ...B.defaultLook, ...o.look } });
+    return d;
+  }
+  const SC_NAMES = ['ЛАСТОЧКА', 'КОЛИБРИ', 'БРИЗ', 'ЗЕФИР', 'ПАССАТ', 'МИСТРАЛЬ', 'ГОЛЬФСТРИМ', 'АВРОРА', 'СИЯНИЕ', 'ЛУНА', 'ОРБИТА', 'СПУТНИК',
+    'ЗАРЯ', 'ПОЛЯРИС', 'СИРИУС', 'ВЕГА', 'АНТАРЕС', 'РИГЕЛЬ', 'ОРИОН', 'АЛЬТАИР', 'КАССИОПЕЯ', 'АНДРОМЕДА', 'ЛИРА', 'НОВА'];
+  const SC_LOOKS = ['sakura', 'mono', 'ocean', 'frost', 'aqua', 'neonpink', 'midnight', 'sunset', 'lime', 'cyan', 'violet', 'pearl', 'gumwhite', 'titanium', 'ruby', 'emerald',
+    'sapphire', 'amethyst', 'lava', 'obsidian', 'blackgold', 'bronzep', 'platinum', 'goldpaint'];
+  SC_NAMES.forEach((name, j) => {
+    const r = makeRNG(4242 + j * 29), u = j / (SC_NAMES.length - 1);
+    const price = nicePrice(Math.pow(10, lerp(Math.log10(15000), Math.log10(25e6), u)));
+    const k = r.range(0.92, 1.12), phys = { tipA: 8.1, accel: 7 + 1.0 * u, power: Math.round(160 + 150 * u), top: 20 + 9 * u, I: Math.max(0.215, 0.2 * k), leanG: 4.0 + r.range(-0.2, 0.3), trick: 1.15 + 0.15 * r() };
+    BIKES.push(scooterVariant({
+      id: 'sc' + j, name, badge: name.slice(0, 1) + (j + 1), cat: u < 0.35 ? 'Городской электросамокат' : u < 0.75 ? 'Спортивный электросамокат' : 'Гоночный электросамокат',
+      price, level: lvlForPrice(price, Math.log10(15000), Math.log10(25e6)), k, barUp: r.range(-0.02, 0.06),
+      look: { paint: SC_LOOKS[j], frame: r.pick(['black', 'white', 'alu']), rim: r.pick(RIM_IDS), led: r.pick(['white', 'ice', 'warm']) },
+      stats: { accel: stat10(phys.accel, 6.5, 9.4), top: stat10(phys.top, 18, 29), handling: 9, weight: 2, tricks: 8 }, phys,
+      blurb: `${u < 0.35 ? 'Лёгкий и эстетичный самокат для города' : u < 0.75 ? 'Спортивная подвеска, мощный мотор и яркая ливрея' : 'Гоночный самокат: двойная подвеска, огромная мощность'}. До ${Math.round(phys.top * 3.6)} км/ч, едешь стоя.`
+    }));
+  });
+
+  // ---- велосипеды: BMX и горные (MTB). Своя геометрия, свой рендер, свои детали
+  const CYC = {
+    bmx: { r: 0.255, wb: 0.99, bbH: 0.29, seat: [-0.22, 0.25], bar: [0.30, 0.52], ht: [0.40, 0.06, 0.355, 0.2], st: [-0.165, 0.13], tw: 0.06, crank: 0.175,
+      phys: { I: 0.19, tipA: 8.4, gasLift: 2.4, loopGuard: true, accel: 7.4, power: 115, top: 12.5, brakeF: 5, brakeR: 8, leanG: 3.4, leanA: 4.0, trick: 1.55, mu: 1.2 } },
+    mtb: { r: 0.37, wb: 1.27, bbH: 0.35, seat: [-0.25, 0.42], bar: [0.36, 0.57], ht: [0.48, 0.25, 0.42, 0.42], st: [-0.17, 0.29], tw: 0.065, crank: 0.17,
+      phys: { I: 0.25, tipA: 8.2, gasLift: 2.4, loopGuard: true, accel: 7.2, power: 150, top: 16.5, brakeF: 12, brakeR: 8, leanG: 3.1, leanA: 3.3, trick: 1.3, mu: 1.3, travel: 0.21, c: 11 } }
+  };
+  function cycleDef(o) {
+    const G = CYC[o.type], k = o.k || 1, r = (o.r || G.r);
+    const half = G.wb * k / 2, gy = -0.47;                      // ось колёс над землёй: уровень gy + r
+    const ay = gy + r, bby = gy + G.bbH * (o.bbK || 1);
+    const sh = (p, dx = 0, dy = 0) => [p[0] * k + dx, p[1] * k + dy];
+    const d = {
+      id: o.id, name: o.name, cat: o.cat, price: o.price, level: o.level, blurb: o.blurb, stats: o.stats,
+      style: 'cycle', cycle: o.type, sub: o.sub, wheelStyle: 'spoke', r,
+      rear: [-half, ay], front: [half, ay], peg: [-0.04 * k, bby],
+      seat: sh(G.seat, 0, o.seatUp || 0), bar: sh(G.bar, 0, o.barUp || 0), head: [G.ht[2] * k, G.ht[3] * k], pivot: [-0.05, bby + 0.05],
+      tank: [0.1, 0.25], tail: [-half - 0.02, ay + 0.05], led: [0.4, 0.3, 0.42, 0.28],
+      cy: { ht: [G.ht[0] * k, G.ht[1] * k, G.ht[2] * k, G.ht[3] * k], st: sh(G.st, 0, (o.seatUp || 0) * 0.3), tw: (o.tw || G.tw), crank: G.crank, ring: o.type === 'bmx' ? 0.05 : 0.045, cog: o.type === 'bmx' ? 0.02 : 0.04,
+        pegs: !!o.pegs, plate: !!o.plate, brakes: o.brakes || (o.type === 'bmx' ? 'u' : 'disc'), susp: o.susp || 'none', dual: !!o.dual, tube: o.tube || (o.type === 'bmx' ? 0.028 : 0.04) },
+      phys: { ...G.phys, ...(o.phys || {}) },
+      defaultLook: { paint: 'matte', frame: 'black', seat: 'black', bar: 'black', fender: 'paint', led: 'white', rim: 'black', wheelType: 'stock', decal: 'none', cfork: 'black', cbar: o.type === 'bmx' ? 'bmx2' : 'riser', grip: 'black', pedal: 'black', tread: 'none', bcam: 'none', ...o.look },
+      shapes: { tail: [], seat: [], tank: [], side: [], nose: [] }
+    };
+    const [hx, hy] = d.head;
+    d.body = [{ x: -half - 0.03, y: ay - 0.02, r: 0.035, mu: 0.4, scrape: true }, { x: d.peg[0], y: bby - 0.04, r: 0.04, mu: 0.35, scrape: true },
+      { x: d.bar[0] + 0.02, y: d.bar[1] + 0.03, r: 0.05, crash: true }, { x: hx, y: hy + 0.03, r: 0.05, crash: true }];
+    return d;
+  }
+  const CYCLES = [
+    // BMX: стрит, парк, рейс, дёрт 24", флэт
+    ['bmx', 'street', 'ДВОРНЯГА', 'BMX стрит', { pegs: true, brakes: 'none' }, { paint: 'matte', rim: 'white', cfork: 'black', grip: 'black', pedal: 'black' }],
+    ['bmx', 'street', 'РЕЛЬС', 'BMX стрит', { pegs: true, brakes: 'none' }, { paint: 'mono', rim: 'black', cfork: 'white', grip: 'white', pedal: 'white' }],
+    ['bmx', 'park', 'РАМПА', 'BMX парк', {}, { paint: 'signal', rim: 'black', grip: 'black', pedal: 'red' }],
+    ['bmx', 'park', 'БОУЛ', 'BMX парк', {}, { paint: 'cobalt', rim: 'silver', cfork: 'chrome', grip: 'blue', pedal: 'blue' }],
+    ['bmx', 'race', 'СТАРТ-ГЕЙТ', 'BMX рейс', { plate: true, tw: 0.042, phys: { top: 14, accel: 7.8, trick: 1.3 } }, { paint: 'yellow', rim: 'black', grip: 'black', pedal: 'black' }],
+    ['bmx', 'race', 'ФИНИШ', 'BMX рейс', { plate: true, tw: 0.042, phys: { top: 14.5, accel: 8, trick: 1.3 } }, { paint: 'carbon', rim: 'red', cfork: 'black', grip: 'red', pedal: 'red' }],
+    ['bmx', 'dirt', 'ГРУНТ', 'BMX дёрт 24"', { r: 0.3, k: 1.06, phys: { top: 13.5 } }, { paint: 'sand', rim: 'black', grip: 'gum', pedal: 'black' }],
+    ['bmx', 'dirt', 'ТРАМПЛИН', 'BMX дёрт 24"', { r: 0.3, k: 1.06, phys: { top: 13.5 } }, { paint: 'forest', rim: 'gold', cfork: 'gold', grip: 'gum', pedal: 'gold' }],
+    ['bmx', 'flat', 'ГИРО', 'BMX флэтленд', { pegs: true, k: 0.96, phys: { trick: 1.7, top: 11.5 } }, { paint: 'pink', rim: 'white', grip: 'white', pedal: 'pink' }],
+    ['bmx', 'street', 'ПЕРИЛА', 'BMX стрит', { pegs: true, brakes: 'none' }, { paint: 'chrome', rim: 'black', cfork: 'chrome', grip: 'black', pedal: 'pins' }],
+    ['bmx', 'park', 'ВЕРТ', 'BMX парк', { barUp: 0.03 }, { paint: 'violet', rim: 'black', grip: 'purple', pedal: 'purple' }],
+    ['bmx', 'street', 'БОРДЮР', 'BMX стрит', { pegs: true, brakes: 'none' }, { paint: 'blackgold', rim: 'gold', cfork: 'gold', grip: 'black', pedal: 'gold' }],
+    ['bmx', 'flat', 'СПИН', 'BMX флэтленд', { pegs: true, k: 0.96, phys: { trick: 1.75, top: 11.5 } }, { paint: 'aqua', rim: 'white', grip: 'white', pedal: 'white' }],
+    ['bmx', 'park', 'КВОТЕР', 'BMX парк', {}, { paint: 'goldpaint', rim: 'black', cfork: 'black', grip: 'black', pedal: 'black' }],
+    // MTB: даунхилл, эндуро, трейл-хардтейл, дёртджамп, фэтбайк, кросс-кантри
+    ['mtb', 'dh', 'ЛАВИНА', 'Даунхилл (DH)', { susp: 'dh', dual: true, phys: { top: 18 } }, { paint: 'khakimil', cfork: 'gold', rim: 'black', grip: 'black', pedal: 'black' }],
+    ['mtb', 'dh', 'КАМНЕПАД', 'Даунхилл (DH)', { susp: 'dh', dual: true, phys: { top: 18 } }, { paint: 'dkgreen', cfork: 'gold', rim: 'black', grip: 'lime', pedal: 'black' }],
+    ['mtb', 'dh', 'ОПОЛЗЕНЬ', 'Даунхилл (DH)', { susp: 'dh', dual: true, phys: { top: 18.5 } }, { paint: 'signal', cfork: 'black', rim: 'black', grip: 'black', pedal: 'red' }],
+    ['mtb', 'enduro', 'ТРОПА', 'Эндуро MTB', { susp: 'enduro', phys: { top: 17 } }, { paint: 'cobalt', cfork: 'gold', rim: 'black', grip: 'black', pedal: 'black' }],
+    ['mtb', 'enduro', 'КОРНИ', 'Эндуро MTB', { susp: 'enduro', phys: { top: 17 } }, { paint: 'orange', cfork: 'black', rim: 'black', grip: 'orange', pedal: 'orange' }],
+    ['mtb', 'enduro', 'СПУСК', 'Эндуро MTB', { susp: 'enduro', phys: { top: 17.5 } }, { paint: 'titanium', cfork: 'gold', rim: 'red', grip: 'red', pedal: 'pins' }],
+    ['mtb', 'trail', 'ЧАЩА', 'Трейл-хардтейл', { susp: 'hard', phys: { top: 16.5, I: 0.19 } }, { paint: 'olive', cfork: 'black', rim: 'black', grip: 'gum', pedal: 'black' }],
+    ['mtb', 'trail', 'ПЕРЕВАЛ', 'Трейл-хардтейл', { susp: 'hard', phys: { top: 16.5, I: 0.19 } }, { paint: 'ocean', cfork: 'white', rim: 'white', grip: 'white', pedal: 'white' }],
+    ['mtb', 'dj', 'ДРОП', 'Дёртджамп', { susp: 'hard', k: 0.9, r: 0.34, seatUp: -0.12, phys: { trick: 1.5, I: 0.17, top: 15, leanG: 4.2, gasLift: 3 } }, { paint: 'neonpink', cfork: 'black', rim: 'black', grip: 'black', pedal: 'pink' }],
+    ['mtb', 'dj', 'ГЭП', 'Дёртджамп', { susp: 'hard', k: 0.9, r: 0.34, seatUp: -0.12, phys: { trick: 1.55, I: 0.17, top: 15, leanG: 4.2, gasLift: 3 } }, { paint: 'acidgreen', cfork: 'black', rim: 'black', grip: 'black', pedal: 'lime' }],
+    ['mtb', 'fat', 'СУГРОБ', 'Фэтбайк', { susp: 'rigid', tw: 0.11, r: 0.38, phys: { top: 14, mu: 1.45, trick: 1.05, leanG: 3.8 } }, { paint: 'frost', cfork: 'white', rim: 'black', grip: 'black', pedal: 'black' }],
+    ['mtb', 'fat', 'БАРХАН-ФЭТ', 'Фэтбайк', { susp: 'rigid', tw: 0.11, r: 0.38, phys: { top: 14, mu: 1.45, trick: 1.05, leanG: 3.8 } }, { paint: 'sand', cfork: 'black', rim: 'bronze', grip: 'gum', pedal: 'black' }],
+    ['mtb', 'xc', 'МАРАФОН', 'Кросс-кантри', { susp: 'hard', tw: 0.05, phys: { top: 18, accel: 7.6, trick: 1.1, leanG: 3.4 } }, { paint: 'carbon', cfork: 'black', rim: 'red', grip: 'red', pedal: 'black' }],
+    ['mtb', 'xc', 'ГОНКА', 'Кросс-кантри', { susp: 'hard', tw: 0.05, phys: { top: 18.5, accel: 7.8, trick: 1.1, leanG: 3.4 } }, { paint: 'platinum', cfork: 'gold', rim: 'black', grip: 'black', pedal: 'black' }]
+  ];
+  const CYC_ABOUT = {
+    street: 'Стритовый BMX: пеги на осях, без тормозов — перила, бордюры и ступеньки',
+    park: 'Парковый BMX: лёгкий, с U-тормозом — для рамп и боулов',
+    race: 'Гоночный BMX: узкие шины, номерная табличка, лучший разгон в классе',
+    dirt: 'Дёрт-BMX на 24-дюймовых колёсах: устойчивее в прыжках',
+    flat: 'Флэтленд-BMX: короткая база и пеги — крутится на месте',
+    dh: 'Даунхилл: двухкоронная вилка, огромный ход подвески и дисковые тормоза',
+    enduro: 'Эндуро: двухподвес на все случаи — и в горку, и с горы',
+    trail: 'Трейл-хардтейл: вилка с ходом, жёсткий задний треугольник',
+    dj: 'Дёртджамп: маленькая рама, низкое седло — для трамплинов',
+    fat: 'Фэтбайк: огромные шины, едет по снегу и песку',
+    xc: 'Кросс-кантри: лёгкий и быстрый, для гонок на выносливость'
+  };
+  {
+    const bmx = CYCLES.filter(c => c[0] === 'bmx'), mtb = CYCLES.filter(c => c[0] === 'mtb');
+    const add = (list, lo, hi) => list.forEach(([type, sub, name, cat, o, look], j) => {
+      const u = j / (list.length - 1), price = nicePrice(Math.pow(10, lerp(Math.log10(lo), Math.log10(hi), u)));
+      const ph = { ...CYC[type].phys, ...(o.phys || {}) };
+      BIKES.push(cycleDef({ ...o, type, sub, id: type + j, name, cat, price, level: lvlForPrice(price, Math.log10(lo), Math.log10(hi)), look,
+        stats: { accel: stat10(ph.accel, 6.8, 8.2), top: stat10(ph.top, 11, 19), handling: type === 'bmx' ? 10 : 8, weight: 1, tricks: clamp(Math.round(ph.trick * 6), 5, 10) },
+        blurb: `${CYC_ABOUT[sub]}. Педали, руль, грипсы, рама, узоры на шинах и камера меняются в гараже.` }));
+    });
+    add(bmx, 6000, 2.5e6); add(mtb, 15000, 12e6);
+  }
+  for (const b of BIKES) b.kind = b.cycle || (b.style === 'scooter' ? 'scooter' : 'moto');
+
+  BIKES.sort((a, b) => a.price - b.price);
+
+  // -------------------------------------------------------------- велосипеды: детали
+  const CFORKS = [
+    { id: 'black', name: 'Чёрная', c: '#1c1d20', price: 0 }, { id: 'white', name: 'Белая', c: '#e8e9e7', price: 600 },
+    { id: 'chrome', name: 'Хром', c: '#d6dce2', price: 1500 }, { id: 'gold', name: 'Золото (кашима)', c: '#c99a3c', price: 2500 },
+    { id: 'red', name: 'Красная', c: '#b3261c', price: 800 }, { id: 'blue', name: 'Синяя', c: '#2754a8', price: 800 },
+    { id: 'raw', name: 'Сырой металл', c: '#8d9298', price: 1000 }, { id: 'lime', name: 'Лаймовая', c: '#8cc63e', price: 900 }
+  ];
+  const CBARS = [
+    { id: 'bmx2', name: 'BMX 2-piece', price: 0, rise: 0.62, cross: 0.55 }, { id: 'bmx4', name: 'BMX 4-piece', price: 1200, rise: 0.62, cross: 0.45, cross2: 0.75 },
+    { id: 'moto', name: 'Мото-руль', price: 1500, rise: 0.5, cross: 0.35, sweep: 0.03 }, { id: 'cruiser', name: 'Круизёр', price: 1800, rise: 0.55, sweep: 0.08 },
+    { id: 'riser', name: 'MTB райзер', price: 0, rise: 0.3 }, { id: 'flat', name: 'Прямой', price: 500, rise: 0.08 },
+    { id: 'dhbar', name: 'DH высокий', price: 1400, rise: 0.45 }, { id: 'tall', name: 'Высокий BMX 10"', price: 2000, rise: 0.75, cross: 0.6 }
+  ];
+  const GRIPS = [
+    ['black', 'Чёрные', '#1b1c1e', 0], ['white', 'Белые', '#ececea', 300], ['gum', 'Гам (каучук)', '#b98a52', 400], ['red', 'Красные', '#c22d22', 300],
+    ['blue', 'Синие', '#2a5bc0', 300], ['lime', 'Лаймовые', '#8cd13a', 350], ['pink', 'Розовые', '#e86aa6', 350], ['purple', 'Фиолетовые', '#7a3fc0', 350],
+    ['orange', 'Оранжевые', '#ef7a1c', 350], ['gold', 'Золотые', '#d4ac48', 700], ['camo', 'Камуфляж', '#5d6b3c', 600], ['ice', 'Ледяные', '#9fdcff', 500]
+  ].map(([id, name, c, price]) => ({ id, name, c, price }));
+  const PEDALS = [
+    ['black', 'Пластик, чёрные', '#1d1e21', 0, false], ['white', 'Пластик, белые', '#ebebe8', 300, false], ['red', 'Пластик, красные', '#c42c21', 300, false],
+    ['blue', 'Пластик, синие', '#2a5bc0', 300, false], ['lime', 'Пластик, лайм', '#8cd13a', 350, false], ['pink', 'Пластик, розовые', '#e86aa6', 350, false],
+    ['purple', 'Пластик, фиолетовые', '#7a3fc0', 350, false], ['orange', 'Пластик, оранжевые', '#ef7a1c', 350, false],
+    ['pins', 'Алюминий с шипами', '#a9afb5', 1200, true], ['gold', 'Золотые с шипами', '#d4ac48', 2500, true], ['carbon', 'Карбон с шипами', '#2a2c30', 3500, true]
+  ].map(([id, name, c, price, pins]) => ({ id, name, c, price, pins }));
+  const TREAD_MOTIFS = [['ring', 'Полоса', 300], ['double', 'Двойная полоса', 500], ['dots', 'Точки', 700], ['dash', 'Пунктир', 600], ['zigzag', 'Зигзаг', 900],
+    ['wave', 'Волна', 1000], ['chevron', 'Шевроны', 1200], ['stars', 'Звёзды', 1800], ['flame', 'Пламя', 2500], ['bolt', 'Молнии', 3000]];
+  const TREAD_COLS = [['w', 'белый', '#f1f1ee'], ['r', 'красный', '#e2382b'], ['g', 'золотой', '#d9b24a'], ['l', 'лаймовый', '#9be33a'], ['c', 'голубой', '#38c5e8']];
+  const TREADS = [{ id: 'none', name: 'Без узора', price: 0 }];
+  for (const [m, mn, mp] of TREAD_MOTIFS) TREAD_COLS.forEach(([c, cn, cc], i) => TREADS.push({ id: m + '_' + c, motif: m, c: cc, name: `${mn}, ${cn}`, price: Math.round(mp * (1 + i * 0.15) / 50) * 50 }));
+  const BCAMS = [
+    { id: 'none', name: 'Без камеры', price: 0 }, { id: 'action', name: 'Экшн-камера на руль', price: 3000, desc: 'Чёрный «кубик» на крепеже у выноса руля.' },
+    { id: 'actionw', name: 'Белая экшн-камера', price: 3500 }, { id: 'cam360', name: 'Камера 360°', price: 6000, desc: 'Высокая камера с двумя объективами — снимает всё вокруг.' },
+    { id: 'mini', name: 'Мини-камера на вилку', price: 2500 }, { id: 'rear', name: 'Камера на подседел (назад)', price: 4000 },
+    { id: 'light', name: 'Камера с фонарём', price: 5000, desc: 'Камера и яркий фонарь в одном корпусе.' }
+  ];
+
+  function treadPattern(ctx, tr, r, tw) {
+    const rc = r - tw * 0.5, hb = tw * 0.3, c = tr.c;
+    ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const pt = (a, rr) => [Math.cos(a) * rr, Math.sin(a) * rr];
+    switch (tr.motif) {
+      case 'ring': ctx.lineWidth = tw * 0.2; ctx.beginPath(); ctx.arc(0, 0, rc, 0, TAU); ctx.stroke(); break;
+      case 'double': ctx.lineWidth = tw * 0.1; for (const d of [-hb * 0.7, hb * 0.7]) { ctx.beginPath(); ctx.arc(0, 0, rc + d, 0, TAU); ctx.stroke(); } break;
+      case 'dots': for (let i = 0; i < 20; i++) { const [x, y] = pt(i / 20 * TAU, rc); ctx.beginPath(); ctx.arc(x, y, tw * 0.13, 0, TAU); ctx.fill(); } break;
+      case 'dash': ctx.lineWidth = tw * 0.16; for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; ctx.beginPath(); ctx.arc(0, 0, rc, a, a + 0.18); ctx.stroke(); } break;
+      case 'zigzag': ctx.lineWidth = tw * 0.09; ctx.beginPath(); for (let i = 0; i <= 48; i++) { const [x, y] = pt(i / 48 * TAU, rc + (i % 2 ? hb : -hb)); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); break;
+      case 'wave': ctx.lineWidth = tw * 0.1; ctx.beginPath(); for (let i = 0; i <= 160; i++) { const a = i / 160 * TAU, [x, y] = pt(a, rc + Math.sin(a * 12) * hb); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); break;
+      case 'chevron': ctx.lineWidth = tw * 0.1; for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; const [x0, y0] = pt(a, rc + hb), [x1, y1] = pt(a + 0.1, rc), [x2, y2] = pt(a, rc - hb); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); } break;
+      case 'stars': for (let i = 0; i < 10; i++) { const [cx, cy] = pt(i / 10 * TAU, rc), s = tw * 0.3; ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU + i, rr = k % 2 ? s * 0.42 : s; ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); } break;
+      case 'flame': for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; ctx.beginPath(); const [x0, y0] = pt(a, rc - hb), [x1, y1] = pt(a + 0.16, rc + hb * 0.2), [x2, y2] = pt(a + 0.36, rc), [x3, y3] = pt(a + 0.12, rc + hb), [x4, y4] = pt(a - 0.02, rc + hb * 0.3);
+        ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x1, y1, x2, y2); ctx.quadraticCurveTo(x3, y3, x4, y4); ctx.closePath(); ctx.fill(); } break;
+      case 'bolt': ctx.lineWidth = tw * 0.09; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; const p = [pt(a, rc + hb), pt(a + 0.06, rc + hb * 0.1), pt(a + 0.02, rc - hb * 0.05), pt(a + 0.1, rc - hb)]; ctx.beginPath(); p.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); } break;
+    }
+  }
+
+  function drawCycle(ctx, def, look, vis) {
+    const C = def.cy, r = def.r, tw = C.tw, T = C.tube, mtb = def.cycle === 'mtb';
+    const paint = findIn(PAINTS, look.paint), col = paint.c;
+    const fork = findIn(CFORKS, look.cfork).c, gripC = findIn(GRIPS, look.grip).c, ped = findIn(PEDALS, look.pedal);
+    const barC = findIn(BARS, look.bar).c, seatC = findIn(SEATS, look.seat).c, rimC = findIn(RIMS, look.rim || 'black').c;
+    const tread = findIn(TREADS, look.tread), cam = findIn(BCAMS, look.bcam), shape = findIn(CBARS, look.cbar);
+    const R = vis.rear, F = vis.front, bb = def.peg, [hx0, hy0, hx1, hy1] = C.ht, st = C.st;
+    const crank = vis.crank || 0, CL = C.crank, gloss = 0.22 + paint.gloss * 0.25;
+    const ftube = (x0, y0, x1, y1, w = T, c = col) => tube(ctx, x0, y0, x1, y1, w, c, gloss);
+    const steel = '#a9afb5';
+    const ccal = (x, y, rr, ang) => { ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.fillStyle = '#2b2d30'; roundRect(ctx, rr - 0.022, -0.022, 0.036, 0.044, 0.008); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(rr - 0.018, 0.004, 0.028, 0.006); ctx.restore(); };
+
+    const wheel = (W, isFront) => {
+      const ang = W.ang || 0, rin = r - tw;
+      ctx.save(); ctx.translate(W.x, W.y); ctx.rotate(-ang);
+      // покрышка
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.arc(0, 0, rin, 0, TAU, true);
+      ctx.fillStyle = '#151618'; ctx.fill();
+      ctx.lineWidth = 0.004; ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.arc(0, 0, r - tw * 0.55, 0, TAU); ctx.stroke();
+      // протектор: шипы у MTB, мелкая ёлочка у BMX
+      ctx.fillStyle = '#0c0c0d';
+      const n = mtb ? 34 : 48;
+      for (let i = 0; i < n; i++) { const a = i / n * TAU; ctx.save(); ctx.rotate(a); if (mtb) ctx.fillRect(r - 0.006, -0.011, 0.014, 0.022); else ctx.fillRect(r - 0.004, -0.004, 0.007, 0.008); ctx.restore(); }
+      if (tread.motif) treadPattern(ctx, tread, r, tw);
+      // обод
+      ctx.lineWidth = 0.018; ctx.strokeStyle = rimC; ctx.beginPath(); ctx.arc(0, 0, rin - 0.006, 0, TAU); ctx.stroke();
+      ctx.lineWidth = 0.003; ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.arc(0, 0, rin - 0.015, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.arc(0, 0, rin - 0.001, 2.2, 3.3); ctx.stroke();
+      // спицы (перекрёстные)
+      const ns = mtb ? 32 : 36, re = rin - 0.014;
+      ctx.strokeStyle = 'rgba(190,196,202,0.85)'; ctx.lineWidth = 0.0022; ctx.beginPath();
+      for (let i = 0; i < ns; i++) { const a = i / ns * TAU, h = 0.02 + (i % 2) * 0.006, b = a + (i % 2 ? 0.42 : -0.42); ctx.moveTo(Math.cos(a) * h, Math.sin(a) * h); ctx.lineTo(Math.cos(b) * re, Math.sin(b) * re); }
+      ctx.stroke();
+      // ротор диска
+      if (C.brakes === 'disc') {
+        const dr = mtb ? 0.095 : 0.08;
+        ctx.lineWidth = 0.012; ctx.strokeStyle = '#b9bfc5'; ctx.beginPath(); ctx.arc(0, 0, dr, 0, TAU); ctx.stroke();
+        ctx.fillStyle = '#5b6066'; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; ctx.beginPath(); ctx.arc(Math.cos(a) * dr, Math.sin(a) * dr, 0.003, 0, TAU); ctx.fill(); }
+        ctx.strokeStyle = '#7d838a'; ctx.lineWidth = 0.004; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 0.02, Math.sin(a) * 0.02); ctx.lineTo(Math.cos(a + 0.4) * dr, Math.sin(a + 0.4) * dr); ctx.stroke(); }
+      }
+      // втулка
+      ctx.fillStyle = '#2a2c30'; ctx.beginPath(); ctx.arc(0, 0, 0.022, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#c9ced3'; ctx.beginPath(); ctx.arc(0, 0, 0.01, 0, TAU); ctx.fill();
+      ctx.restore();
+    };
+    const pedal = (px, py, far) => {
+      ctx.save(); ctx.translate(px, py); if (far) ctx.globalAlpha *= 0.75;
+      ctx.fillStyle = Color.shade(ped.c, far ? -0.35 : 0); roundRect(ctx, -0.048, -0.011, 0.096, 0.022, 0.006); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 0.003; ctx.stroke();
+      if (ped.pins) { ctx.fillStyle = '#e9edf0'; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(-0.04 + i * 0.016, 0.013, 0.0035, 0, TAU); ctx.fill(); } }
+      else { ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(-0.04, 0.002, 0.08, 0.004); }
+      ctx.restore();
+    };
+    const ca = Math.cos(crank), sa = Math.sin(crank);
+    const p1 = [bb[0] + ca * CL, bb[1] + sa * CL], p2 = [bb[0] - ca * CL, bb[1] - sa * CL];
+
+    // ---- дальняя сторона: шатун и педаль, дальнее перо вилки
+    ctx.save(); ctx.globalAlpha *= 0.8;
+    tube(ctx, bb[0], bb[1], p2[0], p2[1], 0.022, '#232427', 0.15);
+    pedal(p2[0], p2[1], true);
+    tube(ctx, hx0 - 0.012, hy0 + 0.006, F.x - 0.012, F.y + 0.006, mtb ? 0.04 : 0.026, Color.shade(fork, -0.45), 0.1);
+    ctx.restore();
+
+    wheel(R, false);
+    wheel(F, true);
+
+    // ---- задний треугольник
+    const full = C.susp === 'dh' || C.susp === 'enduro';
+    const mp = [bb[0] + 0.05, bb[1] + 0.1];                       // главная ось двухподвеса
+    const rk = [st[0] - 0.02, lerp(bb[1], st[1], 0.62)];           // точка рокера на подседельной трубе
+    if (full) {
+      ftube(mp[0], mp[1], R.x, R.y, 0.034);
+      ftube(R.x, R.y, rk[0] - 0.02, rk[1] + 0.02, 0.026);
+    } else {
+      ftube(bb[0], bb[1], R.x, R.y, T * 0.85);
+      ftube(st[0] + 0.01, st[1] - 0.015, R.x, R.y, T * 0.75);
+    }
+    // цепь, звезда и кассета
+    ctx.strokeStyle = '#3b3d41'; ctx.lineWidth = 0.007; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(bb[0], bb[1] + C.ring); ctx.lineTo(R.x, R.y + C.cog); ctx.moveTo(bb[0], bb[1] - C.ring); ctx.lineTo(R.x, R.y - C.cog); ctx.stroke();
+    ctx.fillStyle = '#4a4d52'; ctx.beginPath(); ctx.arc(R.x, R.y, C.cog, 0, TAU); ctx.fill();
+    if (mtb) { ctx.strokeStyle = '#2e3034'; ctx.lineWidth = 0.003; for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.arc(R.x, R.y, C.cog * i / 4, 0, TAU); ctx.stroke(); } }
+    if (C.brakes === 'disc') ccal(R.x, R.y, mtb ? 0.095 : 0.08, 2.1);
+    if (C.brakes === 'u') { ctx.strokeStyle = '#2b2d30'; ctx.lineWidth = 0.012; ctx.beginPath(); ctx.arc(lerp(R.x, st[0], 0.35), lerp(R.y, st[1], 0.35) + 0.01, 0.03, 0.3, Math.PI - 0.3); ctx.stroke(); }
+    if (C.pegs) for (const W of [R, F]) { ctx.fillStyle = '#8f959b'; ctx.beginPath(); ctx.arc(W.x, W.y, 0.026, 0, TAU); ctx.fill(); ctx.fillStyle = '#c9ced3'; ctx.beginPath(); ctx.arc(W.x, W.y, 0.017, 0, TAU); ctx.fill(); ctx.strokeStyle = '#5b6066'; ctx.lineWidth = 0.003; ctx.beginPath(); ctx.arc(W.x, W.y, 0.022, 0, TAU); ctx.stroke(); }
+
+    // ---- передний треугольник
+    ftube(bb[0], bb[1], hx0, hy0, T * (mtb ? 1.25 : 1.1));                  // нижняя труба
+    ftube(bb[0], bb[1], st[0], st[1], T * 0.95);                          // подседельная
+    ftube(st[0], st[1], lerp(hx0, hx1, 0.75), lerp(hy0, hy1, 0.75), T * (mtb ? 1.05 : 0.95)); // верхняя
+    if (full) {
+      // амортизатор
+      const s0 = [lerp(bb[0], hx0, 0.42), lerp(bb[1], hy0, 0.42) + 0.02];
+      tube(ctx, s0[0], s0[1], rk[0], rk[1], 0.034, '#1c1d20', 0.2);
+      tube(ctx, lerp(s0[0], rk[0], 0.15), lerp(s0[1], rk[1], 0.15), lerp(s0[0], rk[0], 0.55), lerp(s0[1], rk[1], 0.55), 0.04, C.susp === 'dh' ? '#d36a1c' : fork, 0.35);
+      ctx.fillStyle = steel; for (const p of [s0, rk, mp]) { ctx.beginPath(); ctx.arc(p[0], p[1], 0.011, 0, TAU); ctx.fill(); }
+    }
+    ftube(hx0, hy0, hx1, hy1, 0.05);                                      // рулевой стакан
+    // надпись на раме
+    {
+      const ax = lerp(bb[0], hx0, 0.55), ay = lerp(bb[1], hy0, 0.55), ang = Math.atan2(hy0 - bb[1], hx0 - bb[0]);
+      ctx.save(); ctx.translate(ax, ay); ctx.rotate(ang); ctx.scale(0.001, -0.001);
+      ctx.font = `italic 900 ${Math.round(T * 620)}px system-ui,Arial,sans-serif`; ctx.fillStyle = paint.accent; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(def.name, 0, 0); ctx.restore();
+    }
+    // звезда и ближний шатун
+    ctx.fillStyle = '#2a2c30'; ctx.beginPath(); ctx.arc(bb[0], bb[1], C.ring, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#6d7278'; ctx.lineWidth = 0.004; ctx.beginPath(); ctx.arc(bb[0], bb[1], C.ring * 0.8, 0, TAU); ctx.stroke();
+    ctx.save(); ctx.translate(bb[0], bb[1]); ctx.rotate(crank * 0.5);
+    ctx.fillStyle = '#1b1c1f'; for (let i = 0; i < 5; i++) { ctx.rotate(TAU / 5); ctx.fillRect(0.008, -0.006, C.ring * 0.7, 0.012); }
+    ctx.restore();
+    tube(ctx, bb[0], bb[1], p1[0], p1[1], 0.024, '#2b2d31', 0.35);
+    ctx.fillStyle = steel; ctx.beginPath(); ctx.arc(bb[0], bb[1], 0.012, 0, TAU); ctx.fill();
+    pedal(p1[0], p1[1], false);
+
+    // ---- вилка
+    if (mtb && C.susp !== 'rigid') {
+      const up = C.dual ? [hx1 + (hx1 - hx0) * 0.05, hy1 + 0.02] : [hx0, hy0];
+      const lowTop = [lerp(hx0, F.x, 0.45), lerp(hy0, F.y, 0.45)];
+      tube(ctx, up[0], up[1], lowTop[0], lowTop[1], 0.03, fork, 0.6);                 // ноги (стоят выше)
+      tube(ctx, lowTop[0] - 0.004, lowTop[1] + 0.02, F.x, F.y, 0.042, '#1d1e21', 0.25); // «штаны»
+      ctx.fillStyle = '#26282b'; for (const p of C.dual ? [[hx0, hy0], [hx1, hy1]] : [[hx0, hy0]]) { roundRect(ctx, p[0] - 0.04, p[1] - 0.016, 0.085, 0.032, 0.01); ctx.fill(); }
+      if (C.brakes === 'disc') ccal(F.x, F.y, 0.095, 2.6);
+    } else {
+      tube(ctx, hx0, hy0, F.x, F.y, mtb ? 0.036 : 0.028, fork, 0.55);
+      ctx.fillStyle = Color.shade(fork, -0.2); roundRect(ctx, hx0 - 0.03, hy0 - 0.014, 0.06, 0.026, 0.008); ctx.fill();
+      if (C.brakes === 'disc') ccal(F.x, F.y, 0.09, 2.6);
+    }
+
+    // ---- седло и подседел
+    const sp = def.seat;
+    tube(ctx, st[0], st[1], sp[0] + 0.01, sp[1] - 0.02, 0.022, mtb ? '#1c1d20' : '#a9afb5', 0.4);
+    if (cam.id === 'rear') camBox(sp[0] - 0.02, sp[1] - 0.08, -1, '#151618');
+    const sl = mtb ? 0.15 : 0.12;
+    ctx.beginPath();
+    ctx.moveTo(sp[0] - sl, sp[1] + 0.012); ctx.quadraticCurveTo(sp[0] - sl * 0.5, sp[1] + 0.03, sp[0] + 0.02, sp[1] + 0.022);
+    ctx.quadraticCurveTo(sp[0] + sl * 0.9, sp[1] + 0.018, sp[0] + sl * 1.05, sp[1] + 0.006);
+    ctx.lineTo(sp[0] + sl, sp[1] - 0.006); ctx.lineTo(sp[0] - sl * 0.9, sp[1] - 0.01); ctx.closePath();
+    const sg = ctx.createLinearGradient(0, sp[1] + 0.03, 0, sp[1] - 0.01); sg.addColorStop(0, Color.shade(seatC, 0.25)); sg.addColorStop(1, Color.shade(seatC, -0.35));
+    ctx.fillStyle = sg; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 0.003; ctx.stroke();
+
+    // ---- вынос и руль
+    const bx = def.bar[0], by = def.bar[1];
+    const sx = hx1 + 0.035, sy = hy1 + 0.035;                    // вынос
+    ctx.fillStyle = '#202124'; roundRect(ctx, hx1 - 0.025, hy1 - 0.005, 0.075, 0.045, 0.01); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(hx1 - 0.02, hy1 + 0.03, 0.06, 0.004);
+    const sw = shape.sweep || 0, rise = shape.rise;
+    const fx0 = bx - 0.03, fy0 = by + 0.012;                       // дальняя половина руля — чуть выше и левее
+    const curve = (x0, y0, x1, y1, w, c) => {
+      ctx.lineCap = 'round'; ctx.strokeStyle = Color.shade(c, -0.45); ctx.lineWidth = w + 0.008;
+      const mx = lerp(x0, x1, 0.25) - sw, my = lerp(y0, y1, rise);
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(mx, my, x1, y1); ctx.stroke();
+      ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = w * 0.25; ctx.beginPath(); ctx.moveTo(x0 - w * 0.2, y0); ctx.quadraticCurveTo(mx - w * 0.2, my, x1 - w * 0.2, y1); ctx.stroke();
+    };
+    curve(sx, sy, fx0, fy0, 0.02, Color.shade(barC, -0.3));
+    curve(sx, sy, bx, by, 0.022, barC);
+    for (const k of [shape.cross, shape.cross2]) if (k) {
+      const ax = lerp(sx, bx, k), ay = lerp(sy, by, k), ex = lerp(sx, fx0, k), ey = lerp(sy, fy0, k);
+      tube(ctx, ax, ay, ex, ey, 0.016, barC, 0.3);
+    }
+    // грипсы: дальняя и ближняя
+    for (const [gx, gy, far] of [[fx0, fy0, true], [bx, by, false]]) {
+      ctx.save(); ctx.translate(gx, gy);
+      ctx.fillStyle = Color.shade(gripC, far ? -0.4 : 0); roundRect(ctx, -0.028, -0.02, 0.056, 0.04, 0.014); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 0.003; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(i * 0.01, -0.018); ctx.lineTo(i * 0.01, 0.018); ctx.stroke(); }
+      ctx.restore();
+    }
+    // гоночная табличка
+    if (C.plate) {
+      const px = hx1 + 0.07, py = hy1 + 0.08;
+      ctx.fillStyle = '#f2f2ee'; roundRect(ctx, px - 0.012, py - 0.06, 0.03, 0.12, 0.008); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 0.003; ctx.stroke();
+      ctx.save(); ctx.translate(px + 0.003, py); ctx.rotate(Math.PI / 2); ctx.scale(0.001, -0.001); ctx.font = '900 34px system-ui,Arial'; ctx.fillStyle = '#121212'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('77', 0, 0); ctx.restore();
+    }
+    // камера
+    function camBox(x, y, dir, c) {
+      ctx.save(); ctx.translate(x, y);
+      const tall = cam.id === 'cam360', w = tall ? 0.03 : 0.045, h = tall ? 0.06 : 0.034;
+      ctx.fillStyle = c; roundRect(ctx, -w / 2, -h / 2, w, h, 0.006); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 0.002; ctx.stroke();
+      const lens = (lx, ly) => { ctx.fillStyle = '#0a1622'; ctx.beginPath(); ctx.arc(lx, ly, 0.009, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(120,180,255,0.6)'; ctx.beginPath(); ctx.arc(lx - 0.002, ly + 0.002, 0.003, 0, TAU); ctx.fill(); };
+      if (tall) { lens(0, h * 0.25); lens(0, -h * 0.15); } else lens(dir * (w / 2 - 0.004), 0);
+      ctx.fillStyle = '#ff3b30'; ctx.beginPath(); ctx.arc(-dir * w * 0.3, h / 2 - 0.007, 0.0025, 0, TAU); ctx.fill();
+      if (cam.id === 'light') { ctx.fillStyle = '#fffbe6'; roundRect(ctx, dir * (w / 2 - 0.006) - 0.004, -h / 2 - 0.012, 0.012, 0.01, 0.003); ctx.fill(); }
+      ctx.restore();
+    }
+    if (cam.id !== 'none' && cam.id !== 'rear') {
+      if (cam.id === 'mini') camBox(hx0 + 0.03, hy0 - 0.03, 1, '#151618');
+      else { ctx.strokeStyle = '#2a2c30'; ctx.lineWidth = 0.008; ctx.beginPath(); ctx.moveTo(sx + 0.02, sy); ctx.lineTo(sx + 0.045, sy + 0.035); ctx.stroke(); camBox(sx + 0.05, sy + 0.055, 1, cam.id === 'actionw' ? '#e9eaec' : '#151618'); }
+    }
+  }
+
 
   // -------------------------------------------------------------- drawing
   function paintFill(ctx, paint, y0, y1) {
@@ -2486,7 +2952,7 @@ const Motorcycle = (() => {
     for (const u of [0.43, 0.8]) { const [x, y] = at(u); ctx.strokeStyle = '#8b9096'; ctx.lineWidth = 0.006; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(x + snx * sw, y + sny * sw); ctx.lineTo(x - snx * sw, y - sny * sw); ctx.stroke(); }
     { const [x, y] = at(0.13); checker(x - snx * 0.017, y - sny * 0.017, sa, 3, 3, 0.011); }
     { const [x, y] = at(0.3); text('B-09-1', x + snx * 0.002, y + sny * 0.002, sa, 0.014, acc, 600); }
-    { const [x, y] = at(0.5); text('G4', x + snx * 0.0, y + sny * 0.0, sa, 0.05, acc, 900, true); }
+    { const [x, y] = at(0.5); text(def.badge || 'G4', x + snx * 0.0, y + sny * 0.0, sa, 0.05, acc, 900, true); }
     // оранжевый ремешок с верхушки стойки, качается на ходу
     { const [x, y] = at(0.93), sw2 = Math.sin(t * 4) * 0.012 * Math.min(1, Math.abs(R.spin || 0) * 0.04 + 0.2);
       const x2 = x + snx * 0.036 + sw2, y2 = y - 0.17;
@@ -2513,6 +2979,7 @@ const Motorcycle = (() => {
 
   function draw(ctx, def, look, vis) {
     if (def.style === 'scooter') return drawScooter(ctx, def, look, vis);
+    if (def.style === 'cycle') return drawCycle(ctx, def, look, vis);
     if (def.style === 'emoto') {
       const k = def.gscale || 1;
       if (k === 1) { drawEmoto(ctx, def, look, vis); drawKit(ctx, def, look, vis); return; }
@@ -2941,7 +3408,7 @@ const Motorcycle = (() => {
     ctx.restore();
   }
 
-  return { BIKES, byId, physSpec, draw, drawWheel, PAINTS, DECALS, WHEELS, LEDS, FRAMES, SEATS, BARS, FENDERS, RIMS, WHEEL_TYPES, findIn };
+  return { BIKES, byId, physSpec, draw, drawWheel, PAINTS, DECALS, WHEELS, LEDS, FRAMES, SEATS, BARS, FENDERS, RIMS, WHEEL_TYPES, findIn, CFORKS, CBARS, GRIPS, PEDALS, TREADS, BCAMS };
 })();
 
 // ---- animation.js
@@ -4171,6 +4638,18 @@ const Player = (() => {
       const k = 1 - Math.exp(-16 * dt);
       for (let i = 0; i < AnimationSystem.N; i++) this.pose[i] += (this.target[i] - this.pose[i]) * k;
       this.pose[13] = this.target[13];
+      // велосипед: крутим педали, ступни стоят на педалях
+      if (def.cycle) {
+        this.crank = this.crank || 0;
+        if (c.gas > 0 && c.state !== 'air') this.crank -= Math.max(Math.abs(c.speed), 1.5) * dt / (def.r * 2.6) * Math.min(1, c.gas + 0.3);
+        const w = (base === 'footDown' ? 0 : 1) * (1 - (c.trickW || 0) * (c.trickPose && /foot|leg|Kick|seatStand/i.test(c.trickPose) ? 1 : 0.4));
+        if (w > 0) {
+          const CL = def.cy.crank, cx = Math.cos(this.crank) * CL, cy = Math.sin(this.crank) * CL, P0 = def.peg, up = 0.045;
+          const P = this.pose;
+          P[8] += (P0[0] + cx + 0.02 - P[8]) * w; P[9] += (P0[1] + cy + up - P[9]) * w;
+          P[10] += (P0[0] - cx + 0.02 - P[10]) * w; P[11] += (P0[1] - cy + up - P[11]) * w;
+        }
+      }
 
       // inertial body sway: the torso lags the bike's acceleration
       const ca = Math.cos(b.a), sa = Math.sin(b.a);
@@ -4893,7 +5372,7 @@ const Art = (() => {
     ctx.restore();
   }
   // pre-rendered car sprite (for moving traffic)
-  const carCache = new Map();
+  const carCache = new Map(); onGfxPurge(() => carCache.clear());
   function carSprite(type, color, k, night, facing) {
     const key = type + color + k.toFixed(2) + night + facing;
     let c = carCache.get(key);
@@ -6482,7 +6961,7 @@ const Environment = (() => {
 // ============================================================================
 const Particles = (() => {
   const list = [];
-  const sprites = new Map();
+  const sprites = new Map(); onGfxPurge(() => sprites.clear());
   function softSprite(c = 255) {
     c = Math.round(c / 15) * 15;
     let s = sprites.get(c);
@@ -7931,6 +8410,66 @@ const View3D = (() => {
         });
       }
     }
+    // ================= велосипед (BMX / MTB) в 3D =================
+    function cycle3D() {
+      const C = def.cy, R = def.rear, F = def.front, rr = r, tw = C.tw, mtb = def.cycle === 'mtb', bb = def.peg;
+      const forkC = M.findIn(M.CFORKS, bl.cfork).c, gripC = M.findIn(M.GRIPS, bl.grip).c, pedC = M.findIn(M.PEDALS, bl.pedal).c;
+      const cam = M.findIn(M.BCAMS, bl.bcam);
+      const rod = (a, c, w, col, hi = 0.35, bias = 0) => add(depthW([a, c]) + bias, () => tube3(ctx, a, c, w, col, hi));
+      const N = 28;
+      const cwheel = (ax, ay, wh) => {
+        const ang = wh.ang || 0, at = (t, q, l) => P(ax + Math.cos(t) * q, ay + Math.sin(t) * q, l), hw = tw * 0.5;
+        for (let i = 0; i < N; i++) {
+          const t0 = i / N * TAU, t1 = (i + 1) / N * TAU;
+          face([at(t0, rr, -hw), at(t1, rr, -hw), at(t1, rr, hw), at(t0, rr, hw)], (i + Math.floor(-ang / TAU * N)) & 1 ? '#17181a' : '#1f2023', 0.15, 'self');
+        }
+        for (const sd of [-1, 1]) {
+          const center = P(ax, ay, sd * hw);
+          add(depthW([center]) + 0.002, () => {
+            const ring = []; for (let i = 0; i < N; i++) ring.push(at(i / N * TAU, rr, sd * hw));
+            const hole = []; for (let i = N; i >= 0; i--) hole.push(at(i / N * TAU, rr - tw, sd * hw));
+            poly3(ctx, ring.concat(hole), lit('#141517', ring, 0.1));
+            const rim = []; for (let i = 0; i < N; i++) rim.push(at(i / N * TAU, rr - tw, sd * hw * 0.6));
+            poly3(ctx, rim, 'rgba(0,0,0,0)', rimC, Math.max(1, f * 0.016 / Math.max(0.5, camDepth(center))));
+            for (let k = 0; k < 16; k++) { const t = -ang + k / 16 * TAU; line3(ctx, P(ax, ay, sd * 0.03), at(t + 0.3, rr - tw - 0.01, sd * hw * 0.5), 0.004, '#aeb4ba'); }
+            sphere3(ctx, P(ax, ay, sd * 0.035), 0.022, '#3a3d42', 0.6);
+          });
+        }
+      };
+      cwheel(R[0], R[1], b.wheels[0]);
+      cwheel(F[0], F[1], b.wheels[1]);
+      const [hx0, hy0, hx1, hy1] = C.ht, st = C.st, Tw = C.tube * 1.8;
+      // задний треугольник — по паре перьев
+      for (const sd of [-1, 1]) {
+        rod(P(bb[0], bb[1], sd * 0.04), P(R[0], R[1], sd * 0.06), Tw * 0.7, paint);
+        rod(P(st[0], st[1], sd * 0.03), P(R[0], R[1], sd * 0.06), Tw * 0.6, paint);
+        // вилка
+        rod(P(hx0, hy0, sd * 0.05), P(F[0], F[1], sd * 0.06), mtb ? 0.05 : 0.035, forkC, 0.5);
+      }
+      rod(P(bb[0], bb[1], 0), P(hx0, hy0, 0), Tw * 1.1, paint);
+      rod(P(bb[0], bb[1], 0), P(st[0], st[1], 0), Tw, paint);
+      rod(P(st[0], st[1], 0), P(lerp(hx0, hx1, 0.75), lerp(hy0, hy1, 0.75), 0), Tw, paint);
+      rod(P(hx0, hy0, 0), P(hx1, hy1, 0), 0.06, paint);
+      // седло
+      const sp = def.seat;
+      rod(P(st[0], st[1], 0), P(sp[0], sp[1] - 0.02, 0), 0.03, '#2a2c30');
+      rod(P(sp[0] - 0.12, sp[1], 0), P(sp[0] + 0.12, sp[1], 0), 0.07, M.findIn(M.SEATS, bl.seat).c, 0.25, -0.01);
+      // шатуны и педали
+      const cr = (s.rider && s.rider.crank) || 0, CL = C.crank;
+      for (const sd of [-1, 1]) {
+        const a = cr + (sd > 0 ? 0 : Math.PI), px = bb[0] + Math.cos(a) * CL, py = bb[1] + Math.sin(a) * CL;
+        rod(P(bb[0], bb[1], sd * 0.06), P(px, py, sd * 0.08), 0.03, '#2a2c30');
+        rod(P(px, py, sd * 0.07), P(px, py, sd * 0.17), 0.05, pedC, 0.3);
+      }
+      // вынос, руль, грипсы
+      const bw = mtb ? 0.38 : 0.32, bx = def.bar[0], by = def.bar[1];
+      rod(P(hx1, hy1, 0), P(hx1 + 0.04, hy1 + 0.04, 0), 0.05, '#202124');
+      for (const sd of [-1, 1]) {
+        rod(P(hx1 + 0.04, hy1 + 0.04, sd * 0.03), P(bx, by, sd * bw), 0.03, barC);
+        rod(P(bx, by, sd * bw), P(bx, by, sd * (bw + 0.1)), 0.045, gripC, 0.2);
+      }
+      if (cam.id !== 'none') { const c3 = P(hx1 + 0.08, hy1 + 0.09, 0.04); add(depthW([c3]) - 0.01, () => sphere3(ctx, c3, 0.03, cam.id === 'actionw' ? '#e9eaec' : '#151618', 0.5)); }
+    }
     // ================= электросамокат в 3D =================
     function scooter3D() {
       const acc = paintO.accent || '#f08a1c', frame = paint, plate = paintO.id === 'g4' ? '#4b4e53' : Color.shade(paint, 0.25);
@@ -8096,7 +8635,7 @@ const View3D = (() => {
       for (const sd of [-1, 1]) {
         { const [x, y] = at(0.13); decal(x - snx * 0.017, y - sny * 0.017, sd * 0.032, sa, 0.034, chk(3, 3), 0, 1, stRef); }
         { const [x, y] = at(0.3); decal(x, y, sd * 0.032, sa, 0.014, txt('B-09-1', acc, 600), 0, 3.4, stRef); }
-        { const [x, y] = at(0.5); decal(x, y, sd * 0.032, sa, 0.05, () => { ctx.scale(0.01, 0.01); ctx.font = 'italic 900 100px system-ui,Arial,sans-serif'; ctx.fillStyle = acc; ctx.textBaseline = 'middle'; ctx.fillText('G4', 0, 0); }, 0, 1.3, stRef); }
+        { const [x, y] = at(0.5); decal(x, y, sd * 0.032, sa, 0.05, () => { ctx.scale(0.01, 0.01); ctx.font = 'italic 900 100px system-ui,Arial,sans-serif'; ctx.fillStyle = acc; ctx.textBaseline = 'middle'; ctx.fillText(def.badge || 'G4', 0, 0); }, 0, 1.3, stRef); }
       }
       // защёлка-крюк за стойкой
       { const [x, y] = at(0.1); const h0 = P(x - snx * sw, y - sny * sw, 0), h1 = P(x - snx * 0.05, y - sny * 0.05 + 0.005, 0), h2 = P(x - snx * 0.054, y + 0.065, 0);
@@ -8139,7 +8678,7 @@ const View3D = (() => {
         });
       }
     }
-    if (def.style === 'scooter') scooter3D(); else {
+    if (def.style === 'scooter') scooter3D(); else if (def.style === 'cycle') cycle3D(); else {
     const rearC = def.rear, frontC = def.front;
     wheel(rearC[0], rearC[1], b.wheels[0], false);
     wheel(frontC[0], frontC[1], b.wheels[1], true);
@@ -8269,7 +8808,7 @@ const View3D = (() => {
     const R3 = (j, l) => P(j[0], j[1], l);
     const capsule = (a, c, w0, col, hi = 0.18) => add(depthW([a, c]), () => tube3(ctx, a, c, w0, col, hi));
     const hipL = R3(J.pel, -0.12), hipR = R3(J.pel, 0.12);
-    const LW = def.stand ? 0.4 : 1;
+    const LW = def.stand ? 0.4 : def.cycle ? 0.65 : 1;
     const knR = R3(J.knN, 0.19 * LW), knL = R3(J.knF, -0.19 * LW), ftR = R3(J.ftN, 0.17 * LW), ftL = R3(J.ftF, -0.17 * LW);
     const shL = R3(J.sh, -0.2), shR = R3(J.sh, 0.2);
     const elR = R3(J.elN, 0.29), elL = R3(J.elF, -0.29), hnR = R3(J.hnN, 0.32), hnL = R3(J.hnF, -0.32);
@@ -8649,11 +9188,11 @@ const AudioSystem = (() => {
   function engine(s) {
     if (!ac) return;
     const L = loop;
-    const on = s.active ? 1 : 0;
+    const on = s.active ? 1 : 0, mot = s.motor === false ? 0 : 1;
     // события по ходу езды: газовка с места, разгон, остановка
     const now = ac.currentTime, edt = Math.max(1 / 240, Math.min(0.1, now - es.t || 0.016));
     es.acc = damp(es.acc, (s.speed - es.spd) / edt, 6, edt);
-    if (on && s.throttle > 0.7 && es.thr < 0.2 && now - es.rev > 0.45) { es.rev = now; revBlip(s.speed); }
+    if (on && mot && s.throttle > 0.7 && es.thr < 0.2 && now - es.rev > 0.45) { es.rev = now; revBlip(s.speed); }
     if (s.brake) es.brakeT = now;
     if (on && s.speed > 4) es.moving = true;
     if (on && es.moving && s.speed < 0.7 && !s.air) { es.moving = false; if (now - es.brakeT < 1.5) stopSound(); }
@@ -8664,9 +9203,9 @@ const AudioSystem = (() => {
     set(L.o1.frequency, f0); set(L.o2.frequency, f0 * 2.01);
     set(L.o3.frequency, f0 * 6.5); set(L.o4.frequency, f0 * 9.3 + 400);
     set(L.mF.frequency, 500 + s.throttle * 1600 + rpm * 8);
-    set(L.mG.gain, on * (0.035 + s.throttle * 0.075 + Math.min(rpm, 100) * 0.0005 + accK * 0.05));
+    set(L.mG.gain, on * mot * (0.035 + s.throttle * 0.075 + Math.min(rpm, 100) * 0.0005 + accK * 0.05));
     set(L.wF.frequency, 1800 + rpm * 28);
-    set(L.wG.gain, on * (0.005 + s.throttle * 0.016 + accK * 0.012) * Math.min(1, rpm / 25));
+    set(L.wG.gain, on * mot * (0.005 + s.throttle * 0.016 + accK * 0.012) * Math.min(1, rpm / 25));
     const brk = s.brake && s.speed > 3 && !s.air ? Math.min(1, s.speed / 12) : 0;
     set(L.tG.gain, on * Math.min(0.34, (s.slip + (s.skid ? 0.7 : 0)) * 0.22 + brk * 0.06));
     set(L.tF.frequency, 900 + Math.random() * 300);
@@ -8933,6 +9472,7 @@ const Progression = (() => {
   const CATALOG = {
     paint: Motorcycle.PAINTS, frame: Motorcycle.FRAMES, wheelType: Motorcycle.WHEEL_TYPES, rim: Motorcycle.RIMS, seat: Motorcycle.SEATS,
     bar: Motorcycle.BARS, fender: Motorcycle.FENDERS, led: Motorcycle.LEDS, decal: Motorcycle.DECALS,
+    cfork: Motorcycle.CFORKS, cbar: Motorcycle.CBARS, grip: Motorcycle.GRIPS, pedal: Motorcycle.PEDALS, tread: Motorcycle.TREADS, bcam: Motorcycle.BCAMS,
     helmet: Player.HELMETS, mask: Player.MASKS, jacket: Player.JACKETS, pants: Player.PANTS, shoes: Player.SHOES, gloves: Player.GLOVES,
     glow: [{ id: 'none', name: 'Без подсветки', price: 0 }].concat([['ice', 'Лёд', '#7fe3ff'], ['acid', 'Кислота', '#7dff4a'], ['magenta', 'Маджента', '#ff3fd2'], ['violet', 'Фиолет', '#9b5cff'],
       ['blood', 'Красный', '#ff2a3a'], ['sun', 'Солнце', '#ffb020'], ['white', 'Белый', '#f2f6ff'], ['cyan', 'Циан', '#20e0e8'], ['blue', 'Синий', '#3a6bff'],
@@ -8973,6 +9513,7 @@ const Progression = (() => {
     if (!S.bikeLooks[id]) S.bikeLooks[id] = { paint: 'graphite', frame: 'alu', seat: 'black', bar: 'black', fender: 'paint', led: 'white', rim: 'black', wheelType: 'stock', decal: 'none', ...(Motorcycle.byId(id).defaultLook || {}) };
     const L = S.bikeLooks[id];
     for (const k of ['frame', 'seat', 'bar', 'fender', 'wheelType', 'glow']) if (!L[k]) L[k] = CATALOG[k][0].id;
+    if (Motorcycle.byId(id).cycle) for (const k of ['cfork', 'cbar', 'grip', 'pedal', 'tread', 'bcam']) if (!L[k]) L[k] = (Motorcycle.byId(id).defaultLook || {})[k] || CATALOG[k][0].id;
     if (!L.rim) L.rim = 'black';
     return S.bikeLooks[id];
   }
@@ -9080,6 +9621,8 @@ const Garage = (() => {
     ['paint', 'Пластик'], ['frame', 'Рама'], ['wheelType', 'Колёса'], ['rim', 'Диски'], ['seat', 'Сиденье'],
     ['bar', 'Руль'], ['fender', 'Крылья'], ['led', 'Фара'], ['decal', 'Декали'], ['glow', 'Неон']
   ];
+  const CYCLE_PARTS = [['paint', 'Рама'], ['cfork', 'Вилка'], ['cbar', 'Руль'], ['bar', 'Цвет руля'], ['grip', 'Грипсы'], ['pedal', 'Педали'], ['seat', 'Сиденье'], ['rim', 'Обода'], ['tread', 'Узоры шин'], ['bcam', 'Камера']];
+  const partsFor = def => def && def.cycle ? CYCLE_PARTS : BIKE_PARTS;
   const RIDER_PARTS = [['helmet', 'Каски'], ['mask', 'Маски'], ['jacket', 'Верх'], ['pants', 'Штаны'], ['gloves', 'Перчатки'], ['shoes', 'Обувь'], ['cam', 'Экшн-камера']];
 
   // CSS for the shop swatch of an item
@@ -9112,6 +9655,12 @@ const Garage = (() => {
         return `background:${cov}linear-gradient(180deg,${base} 0 30%,${it.base === 'skin' ? base : '#d2a184'} 30% 44%,${base} 44%);border-radius:50%`;
       }
       case 'shoes': return `background:linear-gradient(180deg,${it.c} 62%,${it.sole} 62%)`;
+      case 'cfork': return `background:linear-gradient(100deg,#1a1b1e 0 38%,${Color.shade(it.c, 0.3)} 38%,${it.c} 50%,${Color.shade(it.c, -0.4)} 62%,#1a1b1e 62%)`;
+      case 'grip': return `background:repeating-linear-gradient(90deg,${it.c} 0 5px,${Color.shade(it.c, -0.3)} 5px 7px);border-radius:12px`;
+      case 'pedal': return `background:${it.pins ? 'radial-gradient(circle,#eef1f3 0 2px,transparent 3px) 0 0/10px 10px,' : ''}linear-gradient(180deg,${Color.shade(it.c, 0.2)},${it.c} 50%,${Color.shade(it.c, -0.35)})`;
+      case 'tread': return it.id === 'none' ? 'background:radial-gradient(circle,#2a2b2e 44%,#111 46% 70%,#2a2b2e 72%)' : `background:radial-gradient(circle,#2a2b2e 44%,transparent 46%),repeating-conic-gradient(${it.c} 0 ${it.motif === 'ring' || it.motif === 'wave' ? 360 : it.motif === 'stars' || it.motif === 'flame' || it.motif === 'bolt' ? 12 : 7}deg,#121212 0 ${it.motif === 'dots' ? 18 : it.motif === 'stars' ? 36 : 14}deg);-webkit-mask:radial-gradient(circle,#000 70%,transparent 71%);mask:radial-gradient(circle,#000 70%,transparent 71%)`;
+      case 'cbar': return `background:#1d1e21;background-image:linear-gradient(${it.rise > 0.5 ? 0 : 90}deg,transparent 40%,#9aa0a6 40% 55%,transparent 55%)`;
+      case 'bcam': return it.id === 'none' ? 'background:repeating-linear-gradient(45deg,#222 0 6px,#2b2b2b 6px 12px)' : `background:radial-gradient(circle at 70% 50%,#0a1622 0 9px,${it.id === 'actionw' ? '#d8dadd' : '#2f3237'} 10px 15px,#121315 16px)`;
       default: return `background:${it.c || '#444'}`;
     }
   }
@@ -9127,10 +9676,11 @@ const Garage = (() => {
     const bg = g.createRadialGradient(w * 0.5, h * 0.42, 10, w * 0.5, h * 0.5, w * 0.7);
     bg.addColorStop(0, '#3a302c'); bg.addColorStop(1, '#0e0d0d');
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
-    const scale = Math.min(w / 2.7, h / 2.35) * (opts.zoom || 1);
+    const scale = Math.min(w / 2.7, h / 2.35) * (opts.zoom || 1) * (def.cycle === 'bmx' ? 1.3 : def.cycle ? 1.12 : 1);
     const ground = -def.rear[1] + def.r;
     const fake = { a: 0, ax: 0, ay: 0, dir: 1, pitch: 0, vx: 0, vy: 0 };
     prevRider.reset();
+    prevRider.crank = 0.5;
     for (let i = 0; i < 4; i++) prevRider.update(0.05, { def, bike: fake, state: 'ground', lean: 0, gas: 0, speed: 4, trickPose: opts.pose || null, trickW: opts.pose ? 1 : 0 });
     let fy = h * 0.86, ox = 0;
     if (opts.focus === 'head' && prevRider.J.head) { const [hx, hy] = prevRider.J.head; ox = -hx * scale; fy = h * 0.5 + scale * (hy + ground - 0.06); }
@@ -9149,7 +9699,7 @@ const Garage = (() => {
     g.fillStyle = 'rgba(0,0,0,0.55)';
     g.beginPath(); g.ellipse(0, -ground + 0.07, 1.05, 0.06, 0, 0, TAU); g.fill();
     const bst = (SaveSystem.data.bikeState || {})[def.id] || {};
-    const vis = { rear: { x: def.rear[0], y: def.rear[1] + 0.06, ang: 0.3, spin: 0 }, front: { x: def.front[0], y: def.front[1] + 0.06, ang: 1.1, spin: 0 }, brake: false, light: 0.5, t: 0,
+    const vis = { rear: { x: def.rear[0], y: def.rear[1] + 0.06, ang: 0.3, spin: 0 }, front: { x: def.front[0], y: def.front[1] + 0.06, ang: 1.1, spin: 0 }, brake: false, light: 0.5, t: 0, crank: 0.5,
       tailBend: opts.fresh || bst.broken ? 0 : (bst.fender || 0) * 0.9, tailBroken: !opts.fresh && !!bst.broken };
     if (opts.rider !== false) prevRider.draw(g, riderLook, 'far', 0.3);
     Motorcycle.draw(g, def, look, vis);
@@ -9157,7 +9707,7 @@ const Garage = (() => {
     g.restore();
   }
 
-  return { BIKE_PARTS, RIDER_PARTS, swatch, drawPreview };
+  return { BIKE_PARTS, CYCLE_PARTS, partsFor, RIDER_PARTS, swatch, drawPreview };
 })();
 
 // ---- tutorial.js
@@ -9294,8 +9844,9 @@ const UI = (() => {
   function navItems() {
     const items = [];
     if (S().last) items.push(['continue', 'Продолжить']);
-    items.push(['play', 'Играть'], ['online', 'Онлайн'], ['profile', 'Профиль'], ['tutorial', 'Обучение'], ['challenges', 'Испытания'], ['garage', 'Гараж'], ['bikes', 'Мотоциклы'], ...(SHOP_ON ? [['shop', 'Магазин ₽']] : []),
+    items.push(['play', 'Играть'], ['online', 'Онлайн'], ['tutorial', 'Обучение'], ['challenges', 'Испытания'], ['garage', 'Гараж'], ['bikes', 'Транспорт'], ['auction', 'Аукцион'], ...(SHOP_ON ? [['shop', 'Магазин ₽']] : []),
       ['stats', 'Статистика'], ['records', 'Рекорды'], ['settings', 'Настройки'], ...(Net.creator ? [['creator', 'Создатель']] : []));
+    items.splice(1, 0, ['profile', 'Профиль']); // профиль — всегда вторая кнопка, выделенная
     return items;
   }
   function profileHTML() {
@@ -9311,7 +9862,7 @@ const UI = (() => {
     menu.innerHTML = `
       <aside class="nav">
         <div class="wordmark sm"><span>ВОЛЬТ</span><span>ЛАЙН</span></div>
-        <nav>${navItems().map(([id, n]) => `<button class="nav-item${id === 'continue' ? ' cont' : ''}" data-p="${id}">${n}</button>`).join('')}</nav>
+        <nav>${navItems().map(([id, n]) => `<button class="nav-item${id === 'continue' ? ' cont' : ''}${id === 'profile' ? ' prof' : ''}" data-p="${id}">${id === 'profile' ? `<i class="nav-ava">${esc((Net.nick || 'Р').slice(0, 1).toUpperCase())}</i>` : ''}${n}</button>`).join('')}</nav>
         <div class="nav-foot">${esc(footText())}</div>
       </aside>
       <div class="profile">${profileHTML()}</div>
@@ -9346,7 +9897,7 @@ const UI = (() => {
     menu.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('on', b.dataset.p === id));
     panel.className = 'panel show p-' + id;
     panel.innerHTML = '';
-    ({ play: panelPlay, tutorial: panelTutorial, garage: panelGarage, challenges: panelChallenges, bikes: panelBikes, shop: SHOP_ON ? panelShop : panelPlay, online: panelOnline, profile: panelProfile, creator: Net.creator ? panelCreator : panelPlay, stats: panelStats, records: panelRecords, settings: panelSettings })[id]();
+    ({ play: panelPlay, tutorial: panelTutorial, garage: panelGarage, challenges: panelChallenges, bikes: panelBikes, auction: panelAuction, shop: SHOP_ON ? panelShop : panelPlay, online: panelOnline, profile: panelProfile, creator: Net.creator ? panelCreator : panelPlay, stats: panelStats, records: panelRecords, settings: panelSettings })[id]();
     const close = el('button', 'close', '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none"/></svg>');
     close.setAttribute('aria-label', 'Закрыть');
     close.onclick = () => { AudioSystem.back(); panel.className = 'panel'; current = null; menu.querySelectorAll('.nav-item').forEach(b => b.classList.remove('on')); };
@@ -9445,14 +9996,17 @@ const UI = (() => {
   const pvToggle = () => `<div class="pv-tog"><button class="${pvMode === '2d' ? 'on' : ''}" data-pv="2d">2D</button><button class="${pvMode === '3d' ? 'on' : ''}" data-pv="3d">360°</button></div>`;
   function bindPvToggle(reopen) { panel.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => { sfxClick(); pvMode = b.dataset.pv; reopen(); }); }
 
+  let bikeKind = null;
+  const KINDS = [['moto', 'Мотоциклы'], ['scooter', 'Самокаты'], ['bmx', 'BMX'], ['mtb', 'Горные (MTB)'], ['mine', 'Мои']];
   function panelBikes() {
     if (!selBike) selBike = S().bike;
     const def = Motorcycle.byId(selBike);
+    if (!bikeKind) bikeKind = def.kind || 'moto';
     const owned = Progression.bikeOwned(def.id);
     const can = S().level >= def.level || Progression.sandbox();
     const statRow = (k, n) => `<div class="stat"><span>${n}</span><i><em style="width:${def.stats[k] * 10}%"></em></i></div>`;
     const B = Motorcycle.BIKES;
-    panel.innerHTML = `<h2>Мотоциклы <small class="muted" style="font-size:16px">${B.filter(b => Progression.bikeOwned(b.id)).length} из ${B.length}</small></h2>
+    panel.innerHTML = `<h2>Транспорт <small class="muted" style="font-size:16px">${B.filter(b => Progression.bikeOwned(b.id)).length} из ${B.length}</small></h2>
       <div class="split">
         <div class="preview"><canvas id="pv"></canvas>${pvToggle()}<div class="cap">${pvMode === '3d' ? 'Крутите пальцем' : def.name}</div></div>
         <div class="info">
@@ -9468,11 +10022,13 @@ const UI = (() => {
         </div>
       </div>
       <h3>Все модели</h3>
-      <div class="bikegrid">${B.map(b => {
+      <div class="seg kinds">${KINDS.map(([k, n]) => `<button class="${bikeKind === k ? 'on' : ''}" data-k="${k}">${n} <small>${k === 'mine' ? B.filter(b => Progression.bikeOwned(b.id)).length : B.filter(b => b.kind === k).length}</small></button>`).join('')}</div>
+      <div class="bikegrid">${B.filter(b => bikeKind === 'mine' ? Progression.bikeOwned(b.id) : b.kind === bikeKind).map(b => {
         const own = Progression.bikeOwned(b.id), lock = !own && !(S().level >= b.level || Progression.sandbox());
         return `<button class="bcard ${b.id === selBike ? 'on' : ''} ${lock ? 'locked' : ''}" data-b="${b.id}"><canvas data-th="${b.id}"></canvas><b>${b.name}</b><span>${S().bike === b.id ? 'В гараже' : own ? 'Куплен' : lock ? 'Ур. ' + b.level + ' · ' + money(b.price) : money(b.price)}</span></button>`;
       }).join('')}</div>`;
     panel.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { sfxClick(); selBike = b.dataset.b; const top = panel.scrollTop; open('bikes'); panel.scrollTop = top; });
+    panel.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { sfxClick(); bikeKind = b.dataset.k; const top = panel.scrollTop; open('bikes'); panel.scrollTop = top; });
     bindPvToggle(() => open('bikes'));
     const cv = $('#pv'), look = Progression.bikeLook(def.id);
     mountPreview(cv, () => Garage.drawPreview(cv, def, look, S().rider), yaw => View3D.preview(cv, def, look, S().rider, yaw, true));
@@ -9490,7 +10046,7 @@ const UI = (() => {
   // ---------------------------------------------------------- ГАРАЖ
   let garSide = 'bike', garCat = 'paint';
   let garModel = {}, garTry = null;   // выбранная модель в категории; вещь «на примерке»
-  const segBar = () => `<div class="seg"><button class="${garSide === 'bike' ? 'on' : ''}" data-s="bike">Мотоцикл</button><button class="${garSide === 'rider' ? 'on' : ''}" data-s="rider">Райдер</button><button class="${garSide === 'work' ? 'on' : ''}" data-s="work">Мастерская</button></div>`;
+  const segBar = () => `<div class="seg"><button class="${garSide === 'bike' ? 'on' : ''}" data-s="bike">Транспорт</button><button class="${garSide === 'rider' ? 'on' : ''}" data-s="rider">Райдер</button><button class="${garSide === 'work' ? 'on' : ''}" data-s="work">Мастерская</button></div>`;
   // ---------------------------------------------------------- МАСТЕРСКАЯ
   function panelWorkshop() {
     const def = Motorcycle.byId(S().bike), look = Progression.bikeLook(def.id);
@@ -9503,14 +10059,14 @@ const UI = (() => {
         <div class="info">
           <div class="cond ${st.broken ? 'bad' : ''}">
             <b>Состояние · ${cond}</b>
-            ${def.stand ? '<span class="muted" style="font-size:13px">У самоката нет заднего крыла, которое трётся об асфальт.</span>' : `<div class="bar"><em style="width:${Math.round((st.broken ? 1 : st.fender) * 100)}%"></em></div>
+            ${def.stand || def.cycle ? '<span class="muted" style="font-size:13px">У самоката нет заднего крыла, которое трётся об асфальт.</span>' : `<div class="bar"><em style="width:${Math.round((st.broken ? 1 : st.fender) * 100)}%"></em></div>
             <span class="muted" style="font-size:13px">На «12 часах» хвост трётся об асфальт: крыло гнётся, а потом кусок отламывается.</span>`}
             <div class="row" style="margin-top:8px">${rp ? `<button class="btn primary" id="fix">${st.broken ? 'Починить крыло' : 'Выправить крыло'} · ${money(rp)}</button>` : '<span class="tagline">Ремонт не нужен</span>'}</div>
           </div>
           <h3 style="margin:6px 0 10px">Прокачка «${def.name}»</h3>
           ${ups.map(u => {
             const lv = Progression.upgLevel(def.id, u.id), max = lv >= Progression.UPG_MAX, pr = max ? 0 : Progression.upgPrice(def, u.id, lv);
-            if (u.id === 'fender' && def.stand) return '';
+            if (u.id === 'fender' && (def.stand || def.cycle)) return '';
             return `<div class="upg"><div><b>${u.name}</b><span> · ${u.fx}</span><br><span>${u.desc}</span>
               <div class="pips">${Array.from({ length: Progression.UPG_MAX }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div></div>
               ${max ? '<span class="tagline">Максимум</span>' : `<button class="btn ${S().cash >= pr || Progression.sandbox() ? 'primary' : 'ghost'}" data-up="${u.id}">Ур. ${lv + 1} · ${money(pr)}</button>`}</div>`;
@@ -9518,7 +10074,7 @@ const UI = (() => {
           <p class="muted" style="font-size:13px">Прокачка своя у каждого мотоцикла и действует со следующего заезда.</p>
         </div>
       </div>`;
-    panel.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { sfxClick(); garSide = b.dataset.s; garTry = null; if (garSide !== 'work') garCat = (garSide === 'bike' ? Garage.BIKE_PARTS : Garage.RIDER_PARTS)[0][0]; open('garage'); });
+    panel.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { sfxClick(); garSide = b.dataset.s; garTry = null; if (garSide !== 'work') garCat = (garSide === 'bike' ? Garage.partsFor(Motorcycle.byId(SaveSystem.data.bike)) : Garage.RIDER_PARTS)[0][0]; open('garage'); });
     bindPvToggle(() => open('garage'));
     const keep = () => { const top = panel.scrollTop; open('garage'); panel.scrollTop = top; refreshProfile(); };
     const fx = $('#fix'); if (fx) fx.onclick = () => {
@@ -9539,7 +10095,7 @@ const UI = (() => {
   function panelGarage() {
     if (garSide === 'work') return panelWorkshop();
     const def = Motorcycle.byId(S().bike), look = Progression.bikeLook(def.id), R = S().rider;
-    const parts = garSide === 'bike' ? Garage.BIKE_PARTS : Garage.RIDER_PARTS;
+    const parts = garSide === 'bike' ? Garage.partsFor(Motorcycle.byId(SaveSystem.data.bike)) : Garage.RIDER_PARTS;
     if (!parts.some(([k]) => k === garCat)) garCat = parts[0][0];
     const target = garSide === 'bike' ? look : R;
     const all = Progression.CATALOG[garCat];
@@ -9571,7 +10127,7 @@ const UI = (() => {
           }).join('')}</div>
         </div>
       </div>`;
-    panel.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { sfxClick(); garSide = b.dataset.s; garTry = null; if (garSide !== 'work') garCat = (garSide === 'bike' ? Garage.BIKE_PARTS : Garage.RIDER_PARTS)[0][0]; open('garage'); });
+    panel.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { sfxClick(); garSide = b.dataset.s; garTry = null; if (garSide !== 'work') garCat = (garSide === 'bike' ? Garage.partsFor(Motorcycle.byId(SaveSystem.data.bike)) : Garage.RIDER_PARTS)[0][0]; open('garage'); });
     panel.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { sfxClick(); garCat = b.dataset.t; garTry = null; open('garage'); });
     panel.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => { sfxClick(); garModel[garCat] = b.dataset.mod; open('garage'); });
     bindPvToggle(() => open('garage'));
@@ -9660,6 +10216,7 @@ const UI = (() => {
 
   // ---------------------------------------------------------- ОНЛАЙН
   let netHooked = false;
+  let aucT = 0;
   function hookNet() {
     if (netHooked) return; netHooked = true;
     Net.on(w => {
@@ -9670,6 +10227,7 @@ const UI = (() => {
         if (w === 'counts' || w === 'conn' || w === 'server') renderSrv();
       }
       if (current === 'creator' && panel && w === 'requests') renderReqs();
+      if (current === 'auction' && panel && (w === 'auction' || w === 'conn') && !panel.querySelector('[data-buy][disabled]:not([title])') && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) { clearTimeout(aucT); aucT = setTimeout(() => { if (current !== 'auction') return; const top = panel.scrollTop; open('auction'); panel.scrollTop = top; }, 400); }
       if (current === 'shop' && panel && w === 'cash') open('shop');
     });
   }
@@ -9723,6 +10281,69 @@ const UI = (() => {
     };
   }
 
+  // ---------------------------------------------------------- АУКЦИОН
+  let aucSel = null;
+  const UPG_RU = { motor: 'Мотор', battery: 'Батарея', brakes: 'Тормоза', tyres: 'Шины', susp: 'Подвеска', controller: 'Контроллер', fender: 'Крыло' };
+  const upgText = u => { const e = Object.entries(u || {}).filter(([, v]) => v > 0); return e.length ? e.map(([k, v]) => `${UPG_RU[k] || k} ${v}`).join(' · ') : 'без прокачки'; };
+  function panelAuction() {
+    const d = S(), own = d.ownedBikes.slice(), lots = Net.lots, mine = Net.myLots;
+    if (!aucSel || !own.includes(aucSel)) aucSel = own.find(id => id !== d.bike) || own[0];
+    const sd = Motorcycle.byId(aucSel), upg = Progression.bikeState(aucSel).upg;
+    const lvl = Object.values(upg).reduce((a, v) => a + (v | 0), 0);
+    const hint = Math.max(1000, Math.round(sd.price * (0.8 + lvl * 0.06) / 100) * 100);
+    const online = Net.conn === 'on';
+    const others = lots.filter(l => l.s !== Net.pid);
+    panel.innerHTML = `<h2>Аукцион</h2>
+      <p class="muted">Здесь продают и покупают настоящие игроки. Прокачайте и раскрасьте транспорт, выставьте его за свою цену — он уйдёт вместе с покраской, деталями и прокачкой. Деньги придут, как только кто-то купит лот (даже если вы не в игре — зачислятся при следующем входе). Не проданный за ${Net.AUC_DAYS} дней лот вернётся в гараж.</p>
+      ${online ? '' : '<p class="warnbox">Нет связи с сервером — подключаемся… Аукцион работает только онлайн.</p>'}
+      <h3>Продать свой транспорт</h3>
+      <div class="auc-sell">
+        <canvas id="auc-pv"></canvas>
+        <div>
+          <label class="auc-f"><span>Транспорт</span><select id="auc-b" class="txt">${own.map(id => `<option value="${id}" ${id === aucSel ? 'selected' : ''}>${esc(Motorcycle.byId(id).name)} · ${esc(Motorcycle.byId(id).cat)}</option>`).join('')}</select></label>
+          <p class="muted">Прокачка: ${upgText(upg)}. В магазине новый стоит ${money(sd.price)}.</p>
+          <label class="auc-f"><span>Цена, ₽</span><input id="auc-p" class="txt" type="number" min="1000" max="1000000000" step="100" value="${hint}"></label>
+          <button class="btn primary" id="auc-go" ${online && own.length > 1 ? '' : 'disabled'}>Выставить на аукцион</button>
+          ${own.length > 1 ? '' : '<p class="muted">Нужно минимум два транспорта в гараже: на чём-то же надо ездить.</p>'}
+        </div>
+      </div>
+      ${mine.length ? `<h3>Мои лоты</h3><div class="auc-grid">${mine.map(l => lotCard({ ...l, s: Net.pid, n: Net.nick }, true)).join('')}</div>` : ''}
+      <h3>Лоты игроков <small class="muted">${others.length}</small></h3>
+      ${others.length ? `<div class="auc-grid">${others.map(l => lotCard(l, false)).join('')}</div>` : '<p class="muted">Пока никто ничего не выставил. Будьте первым!</p>'}`;
+    const cv = $('#auc-pv');
+    requestAnimationFrame(() => cv.isConnected && Garage.drawPreview(cv, sd, Progression.bikeLook(sd.id), S().rider, { rider: false, zoom: 1.1 }));
+    $('#auc-b').onchange = () => { aucSel = $('#auc-b').value; open('auction'); };
+    $('#auc-go').onclick = () => {
+      const price = Math.round(+$('#auc-p').value);
+      confirmBox('Выставить на аукцион?', `«${sd.name}» за ${money(price)}. Пока лот висит, этого транспорта не будет в гараже. Снять лот можно в любой момент.`, () => {
+        const r = Net.aucList(aucSel, price);
+        if (!r.ok) { AudioSystem.locked(); toast(r.msg, 2400); return; }
+        AudioSystem.coin(); toast('Лот выставлен', 1600); aucSel = null; refreshProfile(); open('auction');
+      }, 'Выставить');
+    };
+    // миниатюры лотов
+    const cvs = [...panel.querySelectorAll('[data-lt]')];
+    const step = () => { const c = cvs.shift(); if (!c || !c.isConnected) return; const l = Net.lots.find(x => x.lid === c.dataset.lt) || Net.myLots.find(x => x.lid === c.dataset.lt); if (l) Garage.drawPreview(c, Motorcycle.byId(l.b), { ...Progression.bikeLook(l.b), ...(l.look || {}) }, S().rider, { rider: false, zoom: 1.15, fresh: true }); requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+    panel.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => confirmBox('Снять лот?', 'Транспорт вернётся в гараж.', () => { Net.aucCancel(b.dataset.cancel); toast('Лот снят', 1400); open('auction'); }, 'Снять'));
+    panel.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {
+      const l = Net.lots.find(x => x.lid === b.dataset.buy); if (!l) return;
+      confirmBox('Купить лот?', `«${Motorcycle.byId(l.b).name}» у игрока ${l.n} за ${money(l.price)}.`, async () => {
+        b.disabled = true; b.textContent = 'Покупаем…';
+        const r = await Net.aucBuy(l.lid);
+        if (!r.ok) { AudioSystem.locked(); toast(r.msg, 2600); if (current === 'auction') open('auction'); return; }
+        AudioSystem.coin(); toast(`«${r.def.name}» теперь ваш — уже в гараже`, 3000); refreshProfile(); if (current === 'auction') open('auction');
+      }, 'Купить');
+    });
+  }
+  function lotCard(l, mine) {
+    const def = Motorcycle.byId(l.b), days = Math.max(0, Math.ceil((l.ts + Net.AUC_DAYS * 864e5 - Date.now()) / 864e5));
+    return `<div class="lot"><canvas data-lt="${esc(l.lid)}"></canvas><b>${esc(def.name)}</b><span class="muted">${esc(def.cat)}</span>
+      <span class="lot-u">${esc(upgText(l.upg))}</span>
+      <span class="lot-s">${mine ? 'Ваш лот' : 'Продаёт ' + esc(l.n)} · ещё ${days} дн.</span>
+      <div class="lot-f"><b class="lot-p">${money(l.price)}</b>${mine ? `<button class="btn ghost sm" data-cancel="${esc(l.lid)}">Снять</button>` : `<button class="btn primary sm" data-buy="${esc(l.lid)}" ${S().ownedBikes.includes(l.b) ? 'disabled title="Такая модель у вас уже есть"' : ''}>${S().ownedBikes.includes(l.b) ? 'Уже есть' : 'Купить'}</button>`}</div></div>`;
+  }
+
   // ---------------------------------------------------------- ПРОФИЛЬ
   function panelProfile() {
     const d = S(), T = d.stats, lv = d.level, max = Progression.MAX_LEVEL;
@@ -9742,7 +10363,7 @@ const UI = (() => {
       <div class="prof-lvl"><div><b>Уровень ${lv}</b><span>${xpTxt}</span></div><i><em style="width:${Progression.levelProgress() * 100}%"></em></i></div>
       <form class="chat-in" id="pf-form"><input id="pf-nick" class="txt" maxlength="16" placeholder="Новый ник" value="${esc((d.online && d.online.nick) || '')}"><button class="btn primary">Сменить ник</button></form>
       <div class="statgrid">${[
-        ['Деньги', money(d.cash)], ['Мотоцикл', Motorcycle.byId(d.bike).name], ['Мотоциклов в гараже', bikes], ['Онлайн', srv],
+        ['Деньги', money(d.cash)], ['Транспорт', Motorcycle.byId(d.bike).name], ['Транспорта в гараже', bikes], ['Онлайн', srv],
         ['Заездов', fmt(T.runs)], ['Трюков', fmt(T.tricks)], ['Пройдено', dec(T.distance / 1000) + ' км'], ['Падений', fmt(T.crashes)]
       ].map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
       <p class="muted">ID нужен для покупок в «Магазине»: по нему создатель игры начисляет рубли именно вам. Ник видят другие игроки над вашим байком и в чате.</p>`;
@@ -9765,6 +10386,12 @@ const UI = (() => {
     box.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { const r = list[+b.dataset.ok]; if (await Net.grant(r)) toast(`Подтверждено: ${fmt(r.cash)} ₽ для ${r.pid}`, 2400); });
     box.querySelectorAll('[data-rej]').forEach(b => b.onclick = () => { Net.reject(list[+b.dataset.rej]); toast('Заявка отклонена', 1600); });
   }
+  let giftCat = 'bike';
+  function giftCats() {
+    const seen = new Set(['bike']), out = [['bike', 'Транспорт']];
+    for (const [k, n] of [...Garage.BIKE_PARTS, ...Garage.CYCLE_PARTS.map(([k, n]) => [k, n + ' (вел.)']), ...Garage.RIDER_PARTS]) if (!seen.has(k) && Progression.CATALOG[k]) { seen.add(k); out.push([k, k === 'paint' ? 'Покраска' : n]); }
+    return out;
+  }
   function panelCreator() {
     const st = S().settings;
     panel.innerHTML = `<h2>Панель создателя</h2>
@@ -9778,9 +10405,30 @@ const UI = (() => {
       <h3>Выдать код вручную</h3>
       <div class="chat-in"><input id="cr-pid" autocomplete="off" placeholder="ID игрока, VL-…" maxlength="9"><input id="cr-sum" type="number" min="1" placeholder="Сколько ₽ в игре"><button class="btn primary" id="cr-gen">Создать код</button></div>
       <div id="cr-code"></div>
+      <h3>Подарить игроку</h3>
+      <p class="muted">Транспорт, деталь или одежда — бесплатно, конкретному игроку. Если игрок онлайн, подарок придёт сам; иначе отправьте ему код — он введёт его в «Магазине» (или подарок придёт при входе в игру).</p>
+      <div class="gift-row"><input id="gf-pid" class="txt" autocomplete="off" placeholder="ID игрока, VL-…" maxlength="9">
+        <select id="gf-cat" class="txt">${giftCats().map(([k, n]) => `<option value="${k}" ${k === giftCat ? 'selected' : ''}>${n}</option>`).join('')}</select>
+        <select id="gf-item" class="txt"></select><button class="btn primary" id="gf-go">Подарить</button></div>
+      <div id="gf-code"></div>
       <h3>Ключ</h3>
       <button class="btn ghost" id="cr-out">Выйти из админки</button>`;
     renderReqs();
+    const fillGift = () => {
+      const cat = $('#gf-cat').value, list = cat === 'bike' ? Motorcycle.BIKES : Progression.CATALOG[cat];
+      $('#gf-item').innerHTML = list.filter(x => cat === 'bike' || x.price).map(x => `<option value="${x.id}">${esc(x.name)}${cat === 'bike' ? ' · ' + esc(x.cat) : ''} · ${money(x.price)}</option>`).join('');
+    };
+    fillGift();
+    $('#gf-cat').onchange = () => { giftCat = $('#gf-cat').value; fillGift(); };
+    $('#gf-go').onclick = async () => {
+      const id = $('#gf-pid').value.trim().toUpperCase(), cat = $('#gf-cat').value, it = $('#gf-item').value;
+      if (!/^VL-[A-Z0-9]{6}$/.test(id)) { toast('ID игрока выглядит так: VL-ABC234', 2000); return; }
+      if (!it) return;
+      const code = await Net.makeGift(id, cat, it);
+      if (!code) { toast('Не удалось создать подарок', 2000); return; }
+      $('#gf-code').innerHTML = `<div class="payinfo">Подарок «${esc(Net.giftName(cat, it))}» отправлен игроку ${esc(id)}${Net.conn === 'on' ? '' : ' (нет связи — отправьте код вручную)'}.<br><code class="code">${esc(code)}</code> ${copyBtn(code)}<br><small>Код срабатывает один раз и только у этого игрока.</small></div>`;
+      wireCopy($('#gf-code')); AudioSystem.coin();
+    };
     $('#cr-sb').onchange = () => { st.sandbox = $('#cr-sb').checked; SaveSystem.save(); refreshProfile(); toast(st.sandbox ? 'Всё открыто' : 'Обычный режим', 1400); };
     panel.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { S().cash += +b.dataset.add; SaveSystem.save(); AudioSystem.coin(); refreshProfile(); toast('+' + money(+b.dataset.add), 1400); });
     $('#cr-lvl').onclick = () => { S().level = Progression.MAX_LEVEL; SaveSystem.save(); refreshProfile(); toast('Уровень ' + Progression.MAX_LEVEL, 1400); };
@@ -11417,7 +12065,7 @@ const Police = (() => {
     const pulse = (a, b2) => (c >= a && c < b2 ? 1 - (c - a) / (b2 - a) * 0.35 : 0);
     return [Math.max(pulse(0, 0.07), pulse(0.11, 0.18)), Math.max(pulse(0.32, 0.39), pulse(0.43, 0.5))];
   }
-  const tintCache = new Map();
+  const tintCache = new Map(); onGfxPurge(() => tintCache.clear());
   function tinter(nightK) {
     const q = Math.round(nightK * 20) / 20;
     return c => {
@@ -11614,7 +12262,7 @@ const Police = (() => {
     return u.face;
   }
   // кэш спрайтов свечения: дешевле, чем радиальный градиент на каждый огонь каждый кадр
-  const glowCache = new Map();
+  const glowCache = new Map(); onGfxPurge(() => { glowCache.clear(); offCv = null; });
   function glowSprite(c) {
     let cv = glowCache.get(c);
     if (cv) return cv;
@@ -12259,6 +12907,7 @@ const Net = (() => {
     cli.sub(`${BASE}/mute/+`);
     cli.sub(`${BASE}/pay/ok/${pid()}/+`);
     if (st.creator) cli.sub(`${BASE}/pay/req/#`);
+    aucSubs(cli);
     const sv = server(); if (sv) { cli.sub(`${BASE}/s${sv}/st`); cli.sub(`${BASE}/s${sv}/chat`); }
     st.conn = 'connecting'; emit('conn');
     cli.start();
@@ -12267,6 +12916,7 @@ const Net = (() => {
     heartbeat();
     // заявки на оплату, которые ещё не обработаны, — переотправить (на случай потери брокером)
     for (const r of S().payReqs || []) if (!r.done) publishReq(r);
+    aucRepublish();
   }
 
   // ------------------------------------------------------------------ servers
@@ -12306,6 +12956,11 @@ const Net = (() => {
         if (+parts[0].slice(1) !== server() || !m) return;
         if (parts[1] === 'st') onState(m);
         else if (parts[1] === 'chat') onChat(m);
+        return;
+      }
+      case 'auc': aucMsg(parts, topic, m); return;
+      case 'gift': {
+        if (parts[1] === pid() && m && m.code) { const r = await redeem(m.code, true); if (r.ok || r.used) { if (cli) cli.pub(topic, '', true); } }
         return;
       }
       case 'mute': {
@@ -12432,7 +13087,7 @@ const Net = (() => {
         g.rider.update(dt, { def, bike: fb, state: g.stt, lean: 0, gas: g.sp > 1, speed: g.sp, trickPose: g.pose, trickW: g.pw, upright: g.up });
       } catch (e) { continue; }
       const look = g.look || Progression.bikeLook(def.id), rl = g.rl || S().rider;
-      const vis = { rear: { x: def.rear[0], y: def.rear[1], ang: g.wa[0], spin: g.sp }, front: { x: def.front[0], y: def.front[1], ang: g.wa[1], spin: g.sp }, brake: false, light: 0.35, t: s.t, tailBend: 0, tailBroken: false };
+      const vis = { rear: { x: def.rear[0], y: def.rear[1], ang: g.wa[0], spin: g.sp }, front: { x: def.front[0], y: def.front[1], ang: g.wa[1], spin: g.sp }, brake: false, light: 0.35, t: s.t, tailBend: 0, tailBroken: false, crank: g.rider.crank || 0 };
       ctx.save();
       ctx.globalAlpha = 0.42;
       ctx.translate(g.x, g.y); ctx.scale(g.d, 1); ctx.rotate(g.p);
@@ -12488,10 +13143,16 @@ const Net = (() => {
   async function redeem(code, auto = false) {
     code = String(code || '').trim().replace(/\s+/g, '');
     const [p, sg] = code.split('.');
-    if (!p || !sg) return { ok: false, msg: 'Это не код оплаты' };
+    if (!p || !sg) return { ok: false, msg: 'Это не код от создателя' };
     if (!subtle) return { ok: false, msg: 'Браузер не умеет проверять коды. Откройте игру в Chrome, Safari или Firefox по ссылке https://' };
     let payload;
     try { payload = td.decode(unb64u(p)); } catch (e) { return { ok: false, msg: 'Код повреждён — скопируйте его целиком' }; }
+    if (payload.startsWith('G|')) {
+      const gn = payload.split('|')[4];
+      if (redeeming.has(gn)) return { ok: false, msg: 'Этот подарок уже получен', used: true };
+      redeeming.add(gn);
+      try { return await redeemGift(payload, sg, auto); } finally { redeeming.delete(gn); }
+    }
     const [who, cs, nonce] = payload.split('|'), cash = +cs;
     if (redeeming.has(nonce)) return { ok: false, msg: 'Этот код уже активирован', used: true };
     redeeming.add(nonce);
@@ -12523,6 +13184,148 @@ const Net = (() => {
     if (!cli || !cli.ok) return;
     cli.pub(`${BASE}/pay/req/${req.pid}/${req.nonce}`, '', true);
     st.requests.delete(req.key); emit('requests');
+  }
+
+  // ------------------------------------------------------------------ аукцион
+  // Лот — сохранённое (retained) сообщение auc/lot/<lid> на всех брокерах.
+  // Пока лот висит, транспорт снят с гаража продавца (не уедет на нём и не продаст дважды).
+  // Покупатель шлёт заявку auc/claim/<lid>; через 2,5 с побеждает самая ранняя заявка.
+  // Победитель платит, забирает транспорт со всей покраской и прокачкой и оставляет
+  // продавцу сохранённое сообщение auc/sold/<продавец>/<lid> — продавец получит деньги,
+  // как только зайдёт в игру.
+  const AUC_DAYS = 7, AUC_MS = AUC_DAYS * 864e5, AUC_MIN = 1000, AUC_MAX = 1e9;
+  const auc = { lots: new Map(), claims: new Map(), busy: new Set() };
+  const myLots = () => { const d = S(); if (!Array.isArray(d.aucLots)) d.aucLots = []; return d.aucLots; };
+  const lotOk = m => m && typeof m.lid === 'string' && /^VL-[A-Z0-9]{6}$/.test(m.s || '') && typeof m.b === 'string' && Motorcycle.BIKES.some(b => b.id === m.b) &&
+    m.price >= AUC_MIN && m.price <= AUC_MAX && now() - (m.ts || 0) < AUC_MS;
+  function aucSubs(c) { c.sub(`${BASE}/auc/lot/+`); c.sub(`${BASE}/auc/claim/+`); c.sub(`${BASE}/auc/sold/${pid()}/+`); c.sub(`${BASE}/gift/${pid()}/+`); }
+  function aucMsg(parts, topic, m) {
+    if (parts[1] === 'lot') {
+      const lid = parts[2];
+      if (!m) { auc.lots.delete(lid); emit('auction'); return; }
+      if (!lotOk(m) || m.lid !== lid) return;
+      m.n = cleanNick(m.n) || 'Райдер';
+      auc.lots.set(lid, m); emit('auction');
+      return;
+    }
+    if (parts[1] === 'claim' && m && m.b && m.ts) {
+      const L = auc.claims.get(parts[2]) || []; L.push({ b: String(m.b), ts: +m.ts }); auc.claims.set(parts[2], L);
+      return;
+    }
+    if (parts[1] === 'sold' && parts[2] === pid()) {
+      if (!m) return;
+      const lid = parts[3], mine = myLots(), i = mine.findIndex(x => x.lid === lid);
+      if (i >= 0) {
+        const lot = mine[i];
+        mine.splice(i, 1);
+        S().cash += lot.price; S().stats.auction = (S().stats.auction || 0) + lot.price;
+        SaveSystem.save();
+        AudioSystem.coin && AudioSystem.coin();
+        UI.toast(`Аукцион: ${cleanNick(m.n) || 'игрок'} купил ваш «${Motorcycle.byId(lot.b).name}» · +${fmt(lot.price)} ₽`, 5000);
+        emit('cash'); emit('auction');
+      }
+      if (cli) cli.pub(topic, '', true);
+    }
+  }
+  function aucRepublish() {
+    // висящие лоты переотправляем (брокер мог потерять), просроченные — возвращаем в гараж
+    for (const l of [...myLots()]) {
+      if (now() - l.ts >= AUC_MS) { aucReturn(l); UI.toast(`Лот «${Motorcycle.byId(l.b).name}» не продан за ${AUC_DAYS} дней и вернулся в гараж`, 4000); }
+      else if (cli && cli.ok) cli.pub(`${BASE}/auc/lot/${l.lid}`, JSON.stringify({ ...l, s: pid(), n: nick() }), true);
+    }
+  }
+  function aucReturn(l) {
+    const mine = myLots(), i = mine.findIndex(x => x.lid === l.lid);
+    if (i < 0) return false;
+    mine.splice(i, 1);
+    const d = S();
+    if (!d.ownedBikes.includes(l.b)) d.ownedBikes.push(l.b);
+    d.bikeLooks[l.b] = l.look || d.bikeLooks[l.b];
+    Progression.bikeState(l.b).upg = l.upg || {};
+    SaveSystem.save();
+    if (cli && cli.ok) cli.pub(`${BASE}/auc/lot/${l.lid}`, '', true);
+    auc.lots.delete(l.lid); emit('auction');
+    return true;
+  }
+  function aucList(bikeId, price) {
+    const d = S(); price = Math.round(+price);
+    if (!cli || !cli.ok) return { ok: false, msg: 'Нет связи с сервером — аукцион работает только онлайн' };
+    if (!d.ownedBikes.includes(bikeId)) return { ok: false, msg: 'Этого транспорта нет в гараже' };
+    if (d.ownedBikes.length < 2) return { ok: false, msg: 'Нельзя продать единственный транспорт' };
+    if (!(price >= AUC_MIN && price <= AUC_MAX)) return { ok: false, msg: `Цена — от ${fmt(AUC_MIN)} до ${fmt(AUC_MAX)} ₽` };
+    if (myLots().length >= 5) return { ok: false, msg: 'Одновременно можно выставить не больше 5 лотов' };
+    const l = { lid: pid().slice(3) + rnd(6), b: bikeId, look: { ...Progression.bikeLook(bikeId) }, upg: { ...Progression.bikeState(bikeId).upg }, price, ts: now() };
+    myLots().push(l);
+    d.ownedBikes = d.ownedBikes.filter(x => x !== bikeId);
+    if (d.bike === bikeId) d.bike = d.ownedBikes[0];
+    SaveSystem.save();
+    const pubL = { ...l, s: pid(), n: nick() };
+    cli.pub(`${BASE}/auc/lot/${l.lid}`, JSON.stringify(pubL), true);
+    auc.lots.set(l.lid, pubL); emit('auction');
+    return { ok: true, lot: l };
+  }
+  const aucCancel = lid => { const l = myLots().find(x => x.lid === lid); return l ? aucReturn(l) : false; };
+  async function aucBuy(lid) {
+    const L = auc.lots.get(lid), d = S();
+    if (!L) return { ok: false, msg: 'Лот уже снят' };
+    if (L.s === pid()) return { ok: false, msg: 'Это ваш лот' };
+    if (!cli || !cli.ok) return { ok: false, msg: 'Нет связи с сервером' };
+    if (d.ownedBikes.includes(L.b)) return { ok: false, msg: 'Такая модель у вас уже есть' };
+    if (d.cash < L.price) return { ok: false, msg: `Не хватает ${fmt(L.price - d.cash)} ₽` };
+    if (auc.busy.has(lid)) return { ok: false, msg: 'Покупка уже идёт…' };
+    auc.busy.add(lid);
+    try {
+      const me = { b: pid(), ts: now() };
+      (auc.claims.get(lid) || auc.claims.set(lid, []).get(lid)).push(me);
+      cli.pub(`${BASE}/auc/claim/${lid}`, JSON.stringify(me));
+      await new Promise(r => setTimeout(r, 2500));
+      const first = (auc.claims.get(lid) || []).filter(c => c.ts >= me.ts - 30000).sort((a, b) => a.ts - b.ts || (a.b < b.b ? -1 : 1))[0];
+      if (!first || first.b !== pid()) return { ok: false, msg: 'Кто-то успел купить раньше вас' };
+      if (!auc.lots.has(lid)) return { ok: false, msg: 'Лот уже снят' };
+      if (d.cash < L.price) return { ok: false, msg: 'Не хватает денег' };
+      d.cash -= L.price;
+      d.ownedBikes.push(L.b);
+      const look = { ...(L.look || {}) };
+      d.bikeLooks[L.b] = look;
+      // детали, которые стоят на купленном транспорте, переходят к покупателю
+      for (const [cat, id] of Object.entries(look)) if (Progression.CATALOG[cat] && Progression.CATALOG[cat].some(x => x.id === id)) { const o = d.owned[cat] = d.owned[cat] || []; if (!o.includes(id)) o.push(id); }
+      const upg = {}; for (const [k, v] of Object.entries(L.upg || {})) upg[k] = Math.max(0, Math.min(5, v | 0));
+      Progression.bikeState(L.b).upg = upg;
+      d.stats.aucBought = (d.stats.aucBought || 0) + 1;
+      SaveSystem.save();
+      cli.pub(`${BASE}/auc/sold/${L.s}/${lid}`, JSON.stringify({ buyer: pid(), n: nick(), price: L.price, ts: now() }), true);
+      cli.pub(`${BASE}/auc/lot/${lid}`, '', true);
+      auc.lots.delete(lid); emit('auction'); emit('cash');
+      return { ok: true, def: Motorcycle.byId(L.b) };
+    } finally { auc.busy.delete(lid); auc.claims.delete(lid); }
+  }
+
+  // ------------------------------------------------------------------ подарки от создателя
+  // Код подарка: b64u("G|ID|категория|вещь|nonce").подпись. Доставляется сам
+  // (сохранённое сообщение gift/<ID>/<nonce>) или вводится вручную в «Магазине».
+  const giftName = (cat, id) => cat === 'bike' ? Motorcycle.byId(id).name : ((Progression.CATALOG[cat] || []).find(x => x.id === id) || {}).name || id;
+  async function makeGift(forPid, cat, id) {
+    if (!st.creator) return null;
+    const payload = `G|${String(forPid).trim().toUpperCase()}|${cat}|${id}|${rnd(6)}`;
+    const code = b64u(te.encode(payload)) + '.' + await sign(payload);
+    if (cli && cli.ok) cli.pub(`${BASE}/gift/${String(forPid).trim().toUpperCase()}/${payload.split('|')[4]}`, JSON.stringify({ code, ts: now() }), true);
+    return code;
+  }
+  async function redeemGift(payload, sg, auto) {
+    const [, who, cat, id, nonce] = payload.split('|');
+    if (!(await verify(payload, sg))) return { ok: false, msg: 'Код недействителен' };
+    if (who !== pid()) return { ok: false, msg: `Этот подарок для другого игрока (${who})` };
+    if (S().usedCodes.includes(nonce)) return { ok: false, msg: 'Этот подарок уже получен', used: true };
+    const d = S();
+    if (cat === 'bike') { if (!Motorcycle.BIKES.some(b => b.id === id)) return { ok: false, msg: 'Неизвестный транспорт' }; if (!d.ownedBikes.includes(id)) d.ownedBikes.push(id); }
+    else if (Progression.CATALOG[cat] && Progression.CATALOG[cat].some(x => x.id === id)) { const o = d.owned[cat] = d.owned[cat] || []; if (!o.includes(id)) o.push(id); }
+    else return { ok: false, msg: 'Неизвестная вещь' };
+    d.usedCodes.push(nonce);
+    SaveSystem.save();
+    AudioSystem.coin && AudioSystem.coin();
+    UI.toast(`Подарок от создателя: ${giftName(cat, id)}${cat === 'bike' ? ' — уже в гараже' : ''}`, 5000);
+    emit('cash');
+    return { ok: true, gift: true, cat, id };
   }
 
 
@@ -12603,6 +13406,7 @@ const Net = (() => {
 
   return {
     init, tick, drawGhosts, drawTags, connect, setServer, setNick, sendChat, mute, redeem, requestPay, makeCode, grant, reject,
+    makeGift, giftName, aucList, aucCancel, aucBuy, get lots() { return [...auc.lots.values()].sort((a, b) => b.ts - a.ts); }, get myLots() { return myLots(); }, AUC_DAYS,
     setCreatorKey, dropCreator, PACKS, CARD, BANK, SERVERS,
     get creator() { return st.creator; }, get conn() { return st.conn; }, get links() { return cli ? cli.up : 0; }, get linksTotal() { return cli ? cli.total : brokerList().length; }, get server() { return server(); },
     get counts() { return st.counts; }, get chat() { return st.chat; }, get requests() { return [...st.requests.values()].sort((a, b) => a.ts - b.ts); },
@@ -12636,9 +13440,21 @@ const Game = (() => {
     resize();
     window.addEventListener('resize', resize);
     window.addEventListener('orientationchange', () => setTimeout(resize, 200));
+    // возврат во вкладку: размеры окна могли смениться, а картинки в памяти — стереться
+    const back = () => { refreshGfx(); setTimeout(refreshGfx, 250); setTimeout(refreshGfx, 1000); };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) back(); });
+    window.addEventListener('pageshow', back);
+    window.addEventListener('focus', back);
+    canvas.addEventListener('contextrestored', back);
     Input.on(onInputEvent);
     startAttract();
     requestAnimationFrame(loop);
+  }
+  function refreshGfx() {
+    purgeGfx();
+    if (sess && sess.world) { sess.world.W = 0; sess.world.vignette = null; }
+    resize();
+    last = performance.now();
   }
   function resize() {
     W = window.innerWidth; H = window.innerHeight;
@@ -12648,7 +13464,7 @@ const Game = (() => {
     const maxPx = q === 'high' ? 4.2e6 : 2.6e6;
     if (W * H * dpr * dpr > maxPx) dpr = Math.sqrt(maxPx / (W * H));
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    canvas.style.width = '100%'; canvas.style.height = '100%'; // всегда на весь экран, даже если размер ещё не обновился
     P = calcP(isWh(sess));
     if (sess) sess.world.setView(W, H, P, dpr, q);
     UI.onResize && UI.onResize(W, H);
@@ -12783,6 +13599,8 @@ const Game = (() => {
   function loop(ts) {
     requestAnimationFrame(loop);
     let dt = (ts - last) / 1000; last = ts;
+    // размер окна сменился без события resize (так бывает при возврате во вкладку на телефоне)
+    if (window.innerWidth !== W || window.innerHeight !== H) resize();
     if (!(dt > 0)) dt = 0.016;
     dt = Math.min(dt, 0.05);
     try {
@@ -12906,7 +13724,7 @@ const Game = (() => {
       speed: Math.abs(s.wh ? b.vx : b.fwdSpeed), spin: b.wheels[0].spin, throttle: ctrl.gas || 0, air: b.nContacts === 0,
       slip: (ctrl.burnout ? 1.3 : 0) + (b.wheels[0].slip > 0 ? 0.6 : 0) + (ctrl.drift ? 1 : 0), skid: b.wheels.some(w => w.skid),
       tailBend: s.tailBend || 0, brake: ctrl.brake, scrape: b.pts.some(p => p.contact && Math.abs(p.vt) > 2), active: !s.crashed && mode === 'play',
-      ambience: mode === 'play' || mode === 'menu', night: s.world.loc.night
+      ambience: mode === 'play' || mode === 'menu', night: s.world.loc.night, motor: !s.def.cycle
     });
     if (s.tutorial && !s.crashed && !s.ended) {
       const r = s.tutorial.update(s, dt, raw);
@@ -12998,7 +13816,7 @@ const Game = (() => {
     const press = tailPt && tailPt.contact ? clamp(tailPt.Fn / 200, 0.6, 1) : 0;
     s.tailBend = damp(s.tailBend || 0, press, press > (s.tailBend || 0) ? 14 : 6, dt);
     const bs = s.bstate;
-    if (bs && !s.demo && !s.def.stand && tailPt && tailPt.contact && Math.abs(b.vx) > 1) {
+    if (bs && !s.demo && !s.def.stand && !s.def.cycle && tailPt && tailPt.contact && Math.abs(b.vx) > 1) {
       const lv = (bs.upg && bs.upg.fender) || 0;
       bs.fender = Math.min(1, (bs.fender || 0) + dt * 0.16 * (1 - 0.15 * lv) * clamp(Math.abs(b.vx) / 8, 0.5, 1.5));
       if (bs.fender >= 1 && !bs.broken) {
@@ -13207,7 +14025,7 @@ const Game = (() => {
     });
     const night = s.world.loc.night || !!s.world.loc.dusk;
     const bs = s.bstate || {};
-    return { rear: ws[0], front: ws[1], brake: (s.tricks.ctrl && s.tricks.ctrl.brake > 0) || s.crashed, light: night ? 1 : 0.35, t: s.t,
+    return { rear: ws[0], front: ws[1], brake: (s.tricks.ctrl && s.tricks.ctrl.brake > 0) || s.crashed, light: night ? 1 : 0.35, t: s.t, crank: s.rider ? s.rider.crank || 0 : 0,
       tailBend: Math.max(s.tailBend || 0, bs.broken ? 0 : (bs.fender || 0) * 0.9), tailBroken: !!bs.broken };
   }
 
@@ -13235,7 +14053,8 @@ const Game = (() => {
     const led = Motorcycle.findIn(Motorcycle.LEDS, s.look.led).c;
     const yaw = b.yaw + s.tricks.visYaw;
     if (Math.abs(Math.cos(yaw)) < 0.5) return;
-    const [lx, ly] = b.toWorld((d.led[0] + d.led[2]) / 2, (d.led[1] + d.led[3]) / 2);
+    if (d.cycle && s.look.bcam !== 'light') return;   // у велосипеда фары нет — только камера с фонарём
+    const [lx, ly] = d.cycle ? b.toWorld(d.cy.ht[2] + 0.1, d.cy.ht[3] + 0.09) : b.toWorld((d.led[0] + d.led[2]) / 2, (d.led[1] + d.led[3]) / 2);
     const ang = b.a + (b.dir < 0 ? Math.PI : 0);
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
