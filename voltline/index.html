@@ -613,6 +613,12 @@ body.wplay .toast{font-size:13px;padding:6px 12px;background:rgba(12,13,16,.62)}
 .cm-t{color:#eee;word-break:break-word;flex:1}.cm small{color:rgba(255,255,255,.4);font-size:11px;flex:none}
 .cm.sys .cm-t{color:var(--dim);font-style:italic}
 .cm-mute{flex:none;font-size:11px;color:#ff8a7a;background:none;border:1px solid rgba(255,138,122,.4);border-radius:4px;padding:2px 6px}
+.pnick{background:none;border:0;color:#fff;font:700 18px var(--disp);letter-spacing:.04em;cursor:pointer;padding:0;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pnick:hover{color:var(--acc)}.profile{cursor:pointer}
+.adm-tag{background:#3ddc68;color:#08130b;font:800 12px system-ui,sans-serif;letter-spacing:.08em;padding:4px 8px;border-radius:4px}
+.prof-head{display:flex;gap:18px;align-items:center;margin:6px 0 18px}.prof-ava{width:72px;height:72px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font:800 34px var(--disp);color:#fff;flex:none}
+.prof-cr{color:#3ddc68;font:800 12px system-ui,sans-serif;letter-spacing:.1em}.prof-nick{font:800 30px var(--disp);letter-spacing:.02em;word-break:break-all}.prof-id{color:var(--dim);display:flex;gap:10px;align-items:center;margin-top:4px}.prof-id b{color:#fff;font-family:ui-monospace,monospace}
+.prof-lvl{margin:0 0 16px}.prof-lvl div{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}.prof-lvl span{color:var(--dim);font-size:14px}.prof-lvl i{display:block;height:6px;background:rgba(255,255,255,.16);border-radius:3px;overflow:hidden}.prof-lvl em{display:block;height:100%;background:var(--acc)}
+#pf-form{margin-bottom:16px}
 .row-btns{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.ckey{margin-top:14px;color:var(--dim);font-size:14px}.ckey summary{cursor:pointer}
 #netchat{position:fixed;left:max(12px,env(safe-area-inset-left));top:150px;z-index:40;width:min(340px,60vw);display:none;pointer-events:none}
 #netchat.show{display:block}#netchat.empty .nc-head{opacity:.55}
@@ -1099,6 +1105,9 @@ const Physics = (() => {
             } else if (c.gas > 0) {
               const sp = Math.max(fwd, 0);
               let f = Math.min(s.accel, s.power / Math.max(sp, 1)) * c.gas;
+              // антивилли: прибавка тяги от прокачки мотора не задирает байк сама —
+              // если райдер не отклоняется назад, тяга на старте не выше, чем у мотора 3-го уровня
+              if (s.accel0 && !(c.lean > 0.05)) f = Math.min(f, s.accel0 * 1.17 * c.gas);
               f *= clamp(1 - Math.pow(sp / s.top, 4), 0, 1);
               if (f > cap) { wh.slip = (f - cap) / Math.max(cap, 0.5); f = cap; }
               Ft += f * d;
@@ -8821,8 +8830,16 @@ const AudioSystem = (() => {
 // ============================================================================
 // save.js — SaveSystem: versioned progress stored in localStorage (guarded)
 // ============================================================================
+// Админка — отдельная ссылка (#creator=ключ): своё сохранение, свои деньги и прокачка,
+// чтобы ничего из режима создателя не попадало в обычный аккаунт. Живёт, пока открыта вкладка.
+const ADMIN = (() => {
+  try {
+    if (/[#&]creator=[A-Za-z0-9_-]{40,50}/.test(location.hash || '')) { sessionStorage.setItem('voltline-admin', '1'); return true; }
+    return sessionStorage.getItem('voltline-admin') === '1';
+  } catch (e) { return false; }
+})();
 const SaveSystem = (() => {
-  const KEY = 'voltline.save.v1';
+  const KEY = ADMIN ? 'voltline.save.admin' : 'voltline.save.v1';
   const defaults = () => ({
     v: 5, cash: 0, xp: 0, level: 1,
     bike: 'mira', ownedBikes: ['mira'],
@@ -9039,6 +9056,7 @@ const Progression = (() => {
     const p = Motorcycle.physSpec(def);
     const u = S ? bikeState(def.id).upg : {};
     const L = k => u[k] || 0;
+    if (L('motor')) { p.power0 = p.power || 0; p.accel0 = p.accel || 0; }
     p.power = (p.power || 0) * (1 + 0.07 * L('motor')); p.accel = (p.accel || 0) * (1 + 0.06 * L('motor'));
     p.top = (p.top || 0) * (1 + 0.04 * L('battery'));
     p.leanG = (p.leanG || 0) * (1 + 0.06 * L('controller')); p.leanA = (p.leanA || 0) * (1 + 0.06 * L('controller'));
@@ -9276,12 +9294,12 @@ const UI = (() => {
   function navItems() {
     const items = [];
     if (S().last) items.push(['continue', 'Продолжить']);
-    items.push(['play', 'Играть'], ['online', 'Онлайн'], ['tutorial', 'Обучение'], ['challenges', 'Испытания'], ['garage', 'Гараж'], ['bikes', 'Мотоциклы'], ...(SHOP_ON ? [['shop', 'Магазин ₽']] : []),
+    items.push(['play', 'Играть'], ['online', 'Онлайн'], ['profile', 'Профиль'], ['tutorial', 'Обучение'], ['challenges', 'Испытания'], ['garage', 'Гараж'], ['bikes', 'Мотоциклы'], ...(SHOP_ON ? [['shop', 'Магазин ₽']] : []),
       ['stats', 'Статистика'], ['records', 'Рекорды'], ['settings', 'Настройки'], ...(Net.creator ? [['creator', 'Создатель']] : []));
     return items;
   }
   function profileHTML() {
-    return `<div class="lvl"><b>УР. ${S().level}</b><i><em style="width:${Progression.levelProgress() * 100}%"></em></i></div><div class="cash">${money(S().cash)}</div>`;
+    return `${Net.creator ? '<span class="adm-tag">АДМИНКА</span>' : ''}<button class="pnick" data-prof title="Профиль">${esc(Net.nick)}</button><div class="lvl"><b>УР. ${S().level}</b><i><em style="width:${Progression.levelProgress() * 100}%"></em></i></div><div class="cash">${money(S().cash)}</div>`;
   }
   function footText() { return `${Motorcycle.byId(S().bike).name} · ${Environment.locById(pick.loc || S().location).name}`; }
   function clearFx() { toasts.innerHTML = ''; popups.innerHTML = ''; root.querySelectorAll('.banked,.flash,.grade,.medal-pop').forEach(x => x.remove()); }
@@ -9300,6 +9318,7 @@ const UI = (() => {
       <section class="panel" id="panel"></section>`;
     panel = $('#panel');
     hookNet();
+    menu.querySelector('.profile').onclick = () => { sfxClick(); open('profile'); };
     menu.querySelectorAll('.nav-item').forEach(b => b.onclick = () => {
       sfxClick();
       if (b.dataset.p === 'continue') return continueLast();
@@ -9327,7 +9346,7 @@ const UI = (() => {
     menu.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('on', b.dataset.p === id));
     panel.className = 'panel show p-' + id;
     panel.innerHTML = '';
-    ({ play: panelPlay, tutorial: panelTutorial, garage: panelGarage, challenges: panelChallenges, bikes: panelBikes, shop: SHOP_ON ? panelShop : panelPlay, online: panelOnline, creator: Net.creator ? panelCreator : panelPlay, stats: panelStats, records: panelRecords, settings: panelSettings })[id]();
+    ({ play: panelPlay, tutorial: panelTutorial, garage: panelGarage, challenges: panelChallenges, bikes: panelBikes, shop: SHOP_ON ? panelShop : panelPlay, online: panelOnline, profile: panelProfile, creator: Net.creator ? panelCreator : panelPlay, stats: panelStats, records: panelRecords, settings: panelSettings })[id]();
     const close = el('button', 'close', '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none"/></svg>');
     close.setAttribute('aria-label', 'Закрыть');
     close.onclick = () => { AudioSystem.back(); panel.className = 'panel'; current = null; menu.querySelectorAll('.nav-item').forEach(b => b.classList.remove('on')); };
@@ -9704,6 +9723,38 @@ const UI = (() => {
     };
   }
 
+  // ---------------------------------------------------------- ПРОФИЛЬ
+  function panelProfile() {
+    const d = S(), T = d.stats, lv = d.level, max = Progression.MAX_LEVEL;
+    const a = Progression.xpFor(lv), b = Progression.xpFor(lv + 1);
+    const xpTxt = lv >= max ? `${fmt(d.xp)} опыта · максимальный уровень` : `${fmt(d.xp - a)} / ${fmt(b - a)} опыта до уровня ${lv + 1}`;
+    const bikes = (d.ownedBikes || []).length;
+    const srv = Net.server ? `Сервер ${Net.server}` : 'Без онлайна';
+    panel.innerHTML = `<h2>Профиль</h2>
+      <div class="prof-head">
+        <div class="prof-ava">${esc((Net.nick || 'Р').slice(0, 1).toUpperCase())}</div>
+        <div class="prof-main">
+          ${Net.creator ? '<div class="prof-cr">СОЗДАТЕЛЬ</div>' : ''}
+          <div class="prof-nick">${esc(Net.nick)}</div>
+          <div class="prof-id">ID: <b>${Net.pid}</b> ${copyBtn(Net.pid)}</div>
+        </div>
+      </div>
+      <div class="prof-lvl"><div><b>Уровень ${lv}</b><span>${xpTxt}</span></div><i><em style="width:${Progression.levelProgress() * 100}%"></em></i></div>
+      <form class="chat-in" id="pf-form"><input id="pf-nick" class="txt" maxlength="16" placeholder="Новый ник" value="${esc((d.online && d.online.nick) || '')}"><button class="btn primary">Сменить ник</button></form>
+      <div class="statgrid">${[
+        ['Деньги', money(d.cash)], ['Мотоцикл', Motorcycle.byId(d.bike).name], ['Мотоциклов в гараже', bikes], ['Онлайн', srv],
+        ['Заездов', fmt(T.runs)], ['Трюков', fmt(T.tricks)], ['Пройдено', dec(T.distance / 1000) + ' км'], ['Падений', fmt(T.crashes)]
+      ].map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+      <p class="muted">ID нужен для покупок в «Магазине»: по нему создатель игры начисляет рубли именно вам. Ник видят другие игроки над вашим байком и в чате.</p>`;
+    wireCopy(panel);
+    $('#pf-form').onsubmit = e => {
+      e.preventDefault();
+      Net.setNick($('#pf-nick').value);
+      toast('Ник сохранён: ' + Net.nick, 1600);
+      refreshProfile(); open('profile');
+    };
+  }
+
   // ---------------------------------------------------------- ПАНЕЛЬ СОЗДАТЕЛЯ
   function renderReqs() {
     const box = $('#cr-reqs'); if (!box) return;
@@ -9728,7 +9779,7 @@ const UI = (() => {
       <div class="chat-in"><input id="cr-pid" autocomplete="off" placeholder="ID игрока, VL-…" maxlength="9"><input id="cr-sum" type="number" min="1" placeholder="Сколько ₽ в игре"><button class="btn primary" id="cr-gen">Создать код</button></div>
       <div id="cr-code"></div>
       <h3>Ключ</h3>
-      <button class="btn ghost" id="cr-out">Выйти из режима создателя в этом браузере</button>`;
+      <button class="btn ghost" id="cr-out">Выйти из админки</button>`;
     renderReqs();
     $('#cr-sb').onchange = () => { st.sandbox = $('#cr-sb').checked; SaveSystem.save(); refreshProfile(); toast(st.sandbox ? 'Всё открыто' : 'Обычный режим', 1400); };
     panel.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { S().cash += +b.dataset.add; SaveSystem.save(); AudioSystem.coin(); refreshProfile(); toast('+' + money(+b.dataset.add), 1400); });
@@ -9741,7 +9792,7 @@ const UI = (() => {
       $('#cr-code').innerHTML = `<div class="payinfo"><code class="code">${esc(code)}</code> ${copyBtn(code)}<br><small>Отправьте этот код игроку ${esc(id)} — он введёт его в «Магазине». Код срабатывает один раз.</small></div>`;
       wireCopy($('#cr-code'));
     };
-    $('#cr-out').onclick = () => confirmBox('Выйти из режима создателя?', 'В этом браузере пропадут панель создателя и зелёная метка. Вернуться можно по вашей секретной ссылке.', () => { Net.dropCreator(); });
+    $('#cr-out').onclick = () => confirmBox('Выйти из админки?', 'Откроется обычная игра. Вернуться в админку можно по вашей секретной ссылке.', () => { Net.dropCreator(); }, 'Выйти');
   }
 
   // ---------------------------------------------------------- СТАТИСТИКА
@@ -9865,8 +9916,8 @@ const UI = (() => {
       SaveSystem.reset(); Progression.bind(SaveSystem.data); Game.quitToMenu(false); toast('Прогресс сброшен');
     });
   }
-  function confirmBox(title, text, yes) {
-    const box = el('div', 'confirm', `<div><h3>${esc(title)}</h3><p>${esc(text)}</p><div class="row"><button class="btn ghost" data-n>Отмена</button><button class="btn primary" data-y>Сбросить</button></div></div>`);
+  function confirmBox(title, text, yes, yesLabel = 'Сбросить') {
+    const box = el('div', 'confirm', `<div><h3>${esc(title)}</h3><p>${esc(text)}</p><div class="row"><button class="btn ghost" data-n>Отмена</button><button class="btn primary" data-y>${esc(yesLabel)}</button></div></div>`);
     document.body.appendChild(box);
     box.querySelector('[data-n]').onclick = () => box.remove();
     box.querySelector('[data-y]').onclick = () => { box.remove(); yes(); };
@@ -12078,7 +12129,7 @@ const Net = (() => {
       privKey = k;
       const ok = await verify('creator-check', await sign('creator-check'));
       if (!ok) { privKey = null; return false; }
-      try { localStorage.setItem(CK, d); } catch (e) { /* без сохранения — до перезагрузки */ }
+      try { sessionStorage.setItem(CK, d); } catch (e) { /* без сохранения — до перезагрузки */ }
       st.creator = true; creatorD = d; creatorSig = await sign('nick|' + pid() + '|' + nick());
       Progression.setCreator(true);
       if (cli) cli.sub(`${BASE}/pay/req/#`);
@@ -12087,8 +12138,9 @@ const Net = (() => {
     } catch (e) { privKey = null; return false; }
   }
   function dropCreator() {
-    try { localStorage.removeItem(CK); } catch (e) { /* */ }
+    try { sessionStorage.removeItem(CK); sessionStorage.removeItem('voltline-admin'); } catch (e) { /* */ }
     privKey = null; st.creator = false; Progression.setCreator(false); emit('creator');
+    location.replace(location.pathname + location.search); // назад в обычную игру
   }
   let creatorSig = null, creatorD = null;
   // имя отправителя в заявке шифруется открытым ключом создателя (ECDH + AES-GCM):
@@ -12536,9 +12588,15 @@ const Net = (() => {
     try {
       const m = /[#&]creator=([A-Za-z0-9_-]{40,50})/.exec(location.hash || '');
       if (m) { d = m[1]; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* */ } }
-      if (!d) d = localStorage.getItem(CK);
+      try { localStorage.removeItem(CK); } catch (e) { /* старые версии хранили ключ навсегда */ }
+      if (!d && ADMIN) d = sessionStorage.getItem(CK);
     } catch (e) { /* */ }
-    if (d) await setCreatorKey(d);
+    if (d && ADMIN) {
+      const ok = await setCreatorKey(d);
+      if (!ok) { try { sessionStorage.removeItem(CK); sessionStorage.removeItem('voltline-admin'); } catch (e) { /* */ } location.replace(location.pathname + location.search); return; }
+      if (!cleanNick(S().online.nick)) { S().online.nick = 'Создатель'; SaveSystem.save(); creatorSig = await sign('nick|' + pid() + '|' + nick()); }
+      document.body.classList.add('admin');
+    }
     // внутри Claude сторонние серверы запрещены — не стучимся зря
     if (!/claude|anthropic/i.test(location.hostname || '')) connect();
   }
