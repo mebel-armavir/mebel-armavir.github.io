@@ -9233,7 +9233,7 @@ const UI = (() => {
   function navItems() {
     const items = [];
     if (S().last) items.push(['continue', 'Продолжить']);
-    items.push(['play', 'Играть'], ['tutorial', 'Обучение'], ['challenges', 'Испытания'], ['garage', 'Гараж'], ['bikes', 'Мотоциклы'], ['shop', 'Магазин ₽'],
+    items.push(['play', 'Играть'], ['tutorial', 'Обучение'], ['challenges', 'Испытания'], ['garage', 'Гараж'], ['bikes', 'Мотоциклы'], ...(SHOP_ON ? [['shop', 'Магазин ₽']] : []),
       ['stats', 'Статистика'], ['records', 'Рекорды'], ['settings', 'Настройки']);
     return items;
   }
@@ -9283,7 +9283,7 @@ const UI = (() => {
     menu.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('on', b.dataset.p === id));
     panel.className = 'panel show p-' + id;
     panel.innerHTML = '';
-    ({ play: panelPlay, tutorial: panelTutorial, garage: panelGarage, challenges: panelChallenges, bikes: panelBikes, shop: panelShop, stats: panelStats, records: panelRecords, settings: panelSettings })[id]();
+    ({ play: panelPlay, tutorial: panelTutorial, garage: panelGarage, challenges: panelChallenges, bikes: panelBikes, shop: SHOP_ON ? panelShop : panelPlay, stats: panelStats, records: panelRecords, settings: panelSettings })[id]();
     const close = el('button', 'close', '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none"/></svg>');
     close.setAttribute('aria-label', 'Закрыть');
     close.onclick = () => { AudioSystem.back(); panel.className = 'panel'; current = null; menu.querySelectorAll('.nav-item').forEach(b => b.classList.remove('on')); };
@@ -9526,7 +9526,7 @@ const UI = (() => {
     });
     const wb = $('#wear'); if (wb) wb.onclick = () => { sfxClick(); wear(shown.id); keep(); };
     const gb = $('#gbuy'); if (gb) gb.onclick = () => {
-      if (!Progression.buyItem(garCat, shown)) { AudioSystem.locked(); toast(`Не хватает ${money(shown.price - S().cash)} — пополнить можно в «Магазине»`); return; }
+      if (!Progression.buyItem(garCat, shown)) { AudioSystem.locked(); toast(`Не хватает ${money(shown.price - S().cash)} — заработайте в заездах и испытаниях`); return; }
       AudioSystem.coin(); toast(`«${shown.name}» куплено`); wear(shown.id); keep();
     };
     const cv = $('#pv');
@@ -9541,6 +9541,7 @@ const UI = (() => {
   // Тестовый режим: реальная оплата не подключена, рубли начисляются бесплатно.
   // При публикации (Яндекс Игры / Google Play) кнопка «Купить» вызывает их платёжный SDK.
   const PAY_TEST = true;
+  const SHOP_ON = false;                            // магазин валюты пока скрыт (бесплатное начисление отключено)
   const RATE = 10000 / 799;                         // игровых ₽ за 1 реальный ₽ (как в пакете 10 000)
   const PACKS = [
     { cash: 1000, price: 69 }, { cash: 5000, price: 399, tag: 'Популярный' }, { cash: 10000, price: 799 },
@@ -9553,7 +9554,7 @@ const UI = (() => {
   const fromSlider = x => clamp(Math.round(DON_MIN * Math.pow(DON_MAX / DON_MIN, x / SLIDER) / 10) * 10, DON_MIN, DON_MAX);
   const rub = v => fmt(v) + ' ₽';
   function credit(cash, price) {
-    if (!PAY_TEST) return;
+    if (!PAY_TEST || !SHOP_ON) return;
     const m = el('div', 'paymodal', `<div class="pm-box"><span class="eyebrow">Тестовый режим</span><h3>+${fmt(cash)} ₽</h3>
       <p>Реальная оплата ещё не подключена — деньги не списываются. В релизе этот пакет будет стоить <b>${rub(price)}</b>.</p>
       <div class="row"><button class="btn ghost" data-a="no">Отмена</button><button class="btn primary" data-a="yes">Начислить бесплатно</button></div></div>`);
