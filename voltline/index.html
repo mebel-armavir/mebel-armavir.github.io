@@ -9383,10 +9383,20 @@ const AudioSystem = (() => {
 // чтобы ничего из режима создателя не попадало в обычный аккаунт. Живёт, пока открыта вкладка.
 const ADMIN = (() => {
   try {
-    if (/[#&]creator=[A-Za-z0-9_-]{40,50}/.test(location.hash || '')) { sessionStorage.setItem('voltline-admin', '1'); return true; }
-    return sessionStorage.getItem('voltline-admin') === '1';
+    const h = location.hash || '';
+    if (/[#&]creator=[A-Za-z0-9_-]{40,50}/.test(h)) { sessionStorage.setItem('voltline-admin', '1'); return true; }
+    // админка — только во вкладке, где в адресе стоит #admin (его ставит секретная ссылка).
+    // Обычная ссылка без #admin — всегда обычная игра, даже в той же вкладке
+    if (h === '#admin' && sessionStorage.getItem('voltline-admin') === '1') return true;
+    sessionStorage.removeItem('voltline-admin'); sessionStorage.removeItem('voltline-creator-key');
+    return false;
   } catch (e) { return false; }
 })();
+// адрес поменяли руками (убрали #admin или вставили секретную ссылку) — перезапускаем игру в нужном режиме
+window.addEventListener('hashchange', () => {
+  const h = location.hash || '';
+  if ((ADMIN && h !== '#admin') || /[#&]creator=/.test(h)) location.reload();
+});
 const SaveSystem = (() => {
   const KEY = ADMIN ? 'voltline.save.admin' : 'voltline.save.v1';
   const defaults = () => ({
@@ -13416,7 +13426,7 @@ const Net = (() => {
     let d = null;
     try {
       const m = /[#&]creator=([A-Za-z0-9_-]{40,50})/.exec(location.hash || '');
-      if (m) { d = m[1]; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* */ } }
+      if (m) { d = m[1]; try { history.replaceState(null, '', location.pathname + location.search + '#admin'); } catch (e) { /* */ } }
       try { localStorage.removeItem(CK); } catch (e) { /* старые версии хранили ключ навсегда */ }
       if (!d && ADMIN) d = sessionStorage.getItem(CK);
     } catch (e) { /* */ }
