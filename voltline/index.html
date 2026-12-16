@@ -9380,23 +9380,32 @@ const AudioSystem = (() => {
 // save.js — SaveSystem: versioned progress stored in localStorage (guarded)
 // ============================================================================
 // Админка — отдельная ссылка (#creator=ключ): своё сохранение, свои деньги и прокачка,
-// чтобы ничего из режима создателя не попадало в обычный аккаунт. Живёт, пока открыта вкладка.
+// чтобы ничего из режима создателя не попадало в обычный аккаунт.
+// После входа адрес становится ?admin=<код> — его можно вынести «На экран Домой»
+// (у иконки на iPhone/iPad своё хранилище, поэтому код должен быть в самом адресе).
+// Обычная ссылка без ?admin= — всегда обычная игра.
+const ADM = (() => {
+  const M = 'voltline:admin:v2:ride-safe-2026';
+  const enc = u8 => { let s = ''; for (const c of u8) s += String.fromCharCode(c); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const dec = s => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+  const x = u8 => u8.map((v, i) => v ^ M.charCodeAt(i % M.length));
+  const code = d => { try { return enc(x(dec(d))); } catch (e) { return ''; } };
+  const key = c => { try { return enc(x(dec(c))); } catch (e) { return ''; } };
+  const param = () => { try { return new URLSearchParams(location.search).get('admin') || ''; } catch (e) { return ''; } };
+  // адрес без ?admin= (остальные параметры, например ?broker=, сохраняем)
+  const plainUrl = () => { try { const q = new URLSearchParams(location.search); q.delete('admin'); const t = q.toString(); return location.pathname + (t ? '?' + t : ''); } catch (e) { return location.pathname; } };
+  const adminUrl = d => { try { const q = new URLSearchParams(location.search); q.set('admin', code(d)); return location.pathname + '?' + q.toString(); } catch (e) { return location.pathname; } };
+  return { code, key, param, plainUrl, adminUrl };
+})();
 const ADMIN = (() => {
   try {
-    const h = location.hash || '';
-    if (/[#&]creator=[A-Za-z0-9_-]{40,50}/.test(h)) { sessionStorage.setItem('voltline-admin', '1'); return true; }
-    // админка — только во вкладке, где в адресе стоит #admin (его ставит секретная ссылка).
-    // Обычная ссылка без #admin — всегда обычная игра, даже в той же вкладке
-    if (h === '#admin' && sessionStorage.getItem('voltline-admin') === '1') return true;
-    sessionStorage.removeItem('voltline-admin'); sessionStorage.removeItem('voltline-creator-key');
-    return false;
+    try { sessionStorage.removeItem('voltline-admin'); sessionStorage.removeItem('voltline-creator-key'); } catch (e) { /* старые версии */ }
+    if (/[#&]creator=[A-Za-z0-9_-]{40,50}/.test(location.hash || '')) return true;
+    return /^[A-Za-z0-9_-]{40,50}$/.test(ADM.param());
   } catch (e) { return false; }
 })();
-// адрес поменяли руками (убрали #admin или вставили секретную ссылку) — перезапускаем игру в нужном режиме
-window.addEventListener('hashchange', () => {
-  const h = location.hash || '';
-  if ((ADMIN && h !== '#admin') || /[#&]creator=/.test(h)) location.reload();
-});
+// вставили секретную ссылку в уже открытую вкладку — перезапускаем игру в режиме админки
+window.addEventListener('hashchange', () => { if (/[#&]creator=/.test(location.hash || '')) location.reload(); });
 const SaveSystem = (() => {
   const KEY = ADMIN ? 'voltline.save.admin' : 'voltline.save.v1';
   const defaults = () => ({
@@ -12813,7 +12822,6 @@ const Net = (() => {
       privKey = k;
       const ok = await verify('creator-check', await sign('creator-check'));
       if (!ok) { privKey = null; return false; }
-      try { sessionStorage.setItem(CK, d); } catch (e) { /* без сохранения — до перезагрузки */ }
       st.creator = true; creatorD = d; creatorSig = await sign('nick|' + pid() + '|' + nick());
       Progression.setCreator(true);
       if (cli) cli.sub(`${BASE}/pay/req/#`);
@@ -12824,7 +12832,7 @@ const Net = (() => {
   function dropCreator() {
     try { sessionStorage.removeItem(CK); sessionStorage.removeItem('voltline-admin'); } catch (e) { /* */ }
     privKey = null; st.creator = false; Progression.setCreator(false); emit('creator');
-    location.replace(location.pathname + location.search); // назад в обычную игру
+    location.replace(ADM.plainUrl()); // назад в обычную игру
   }
   let creatorSig = null, creatorD = null;
   // имя отправителя в заявке шифруется открытым ключом создателя (ECDH + AES-GCM):
@@ -13426,13 +13434,14 @@ const Net = (() => {
     let d = null;
     try {
       const m = /[#&]creator=([A-Za-z0-9_-]{40,50})/.exec(location.hash || '');
-      if (m) { d = m[1]; try { history.replaceState(null, '', location.pathname + location.search + '#admin'); } catch (e) { /* */ } }
+      if (m) d = m[1];
+      else if (ADMIN) d = ADM.key(ADM.param());
+      if (d && ADMIN) { try { history.replaceState(null, '', ADM.adminUrl(d)); } catch (e) { /* */ } }
       try { localStorage.removeItem(CK); } catch (e) { /* старые версии хранили ключ навсегда */ }
-      if (!d && ADMIN) d = sessionStorage.getItem(CK);
     } catch (e) { /* */ }
     if (d && ADMIN) {
       const ok = await setCreatorKey(d);
-      if (!ok) { try { sessionStorage.removeItem(CK); sessionStorage.removeItem('voltline-admin'); } catch (e) { /* */ } location.replace(location.pathname + location.search); return; }
+      if (!ok) { location.replace(ADM.plainUrl()); return; }
       if (!cleanNick(S().online.nick)) { S().online.nick = 'Создатель'; SaveSystem.save(); creatorSig = await sign('nick|' + pid() + '|' + nick()); }
       document.body.classList.add('admin');
     }
