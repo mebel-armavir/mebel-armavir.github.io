@@ -639,6 +639,7 @@ body.wplay .toast{font-size:13px;padding:6px 12px;background:rgba(12,13,16,.62)}
 .adm-tag{background:#3ddc68;color:#08130b;font:800 12px system-ui,sans-serif;letter-spacing:.08em;padding:4px 8px;border-radius:4px}
 .prof-head{display:flex;gap:18px;align-items:center;margin:6px 0 18px}.prof-ava{width:72px;height:72px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font:800 34px var(--disp);color:#fff;flex:none}
 .prof-cr{color:#3ddc68;font:800 12px system-ui,sans-serif;letter-spacing:.1em}.prof-nick{font:800 30px var(--disp);letter-spacing:.02em;word-break:break-all}.prof-id{color:var(--dim);display:flex;gap:10px;align-items:center;margin-top:4px}.prof-id b{color:#fff;font-family:ui-monospace,monospace}
+.gf-log{margin:10px 0 4px;display:grid;gap:6px}.gf-log>small{color:var(--dim)}.gf-log>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:14px}.gf-log>div.ok{border-color:rgba(61,220,104,.45)}.gf-log>div span{color:#ffcf7a}.gf-log>div.ok span{color:#3ddc68}.gf-log>div em{color:var(--dim);font-style:normal;margin-left:auto}.gf-log code{font-family:ui-monospace,monospace}
 .xf-card{border:1px solid rgba(255,90,54,.45);background:rgba(255,90,54,.08);border-radius:8px;padding:14px 16px;margin:6px 0 12px}.xf-card small{color:var(--dim)}.xf-card p{margin:8px 0 10px;color:var(--dim);font-size:14px}.xf-code{font:800 34px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffcf7a;display:flex;align-items:center;gap:12px;margin-top:4px}.xf-err{color:#ff8a6e;min-height:1em}
 .prof-lvl{margin:0 0 16px}.prof-lvl div{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}.prof-lvl span{color:var(--dim);font-size:14px}.prof-lvl i{display:block;height:6px;background:rgba(255,255,255,.16);border-radius:3px;overflow:hidden}.prof-lvl em{display:block;height:100%;background:var(--acc)}
 #pf-form{margin-bottom:16px}
@@ -10299,6 +10300,7 @@ const UI = (() => {
         if (w === 'counts' || w === 'conn' || w === 'server') renderSrv();
       }
       if (current === 'creator' && panel && w === 'requests') renderReqs();
+      if (current === 'creator' && panel && w === 'gifts') renderGifts();
       if (current === 'auction' && panel && (w === 'auction' || w === 'conn') && !panel.querySelector('[data-buy][disabled]:not([title])') && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) { clearTimeout(aucT); aucT = setTimeout(() => { if (current !== 'auction') return; const top = panel.scrollTop; open('auction'); panel.scrollTop = top; }, 400); }
       if (current === 'shop' && panel && w === 'cash') open('shop');
     });
@@ -10504,9 +10506,17 @@ const UI = (() => {
   }
   let giftCat = 'bike';
   function giftCats() {
-    const seen = new Set(['bike']), out = [['bike', 'Транспорт']];
+    const seen = new Set(['bike', 'cash']), out = [['cash', 'Деньги ₽'], ['bike', 'Транспорт']];
     for (const [k, n] of [...Garage.BIKE_PARTS, ...Garage.CYCLE_PARTS.map(([k, n]) => [k, n + ' (вел.)']), ...Garage.RIDER_PARTS]) if (!seen.has(k) && Progression.CATALOG[k]) { seen.add(k); out.push([k, k === 'paint' ? 'Покраска' : n]); }
     return out;
+  }
+  function renderGifts() {
+    const box = $('#gf-list'); if (!box) return;
+    const list = Net.gifts.slice(0, 15);
+    if (!list.length) { box.innerHTML = ''; return; }
+    box.innerHTML = `<div class="gf-log"><small>Отправленные подарки</small>${list.map(g => `<div class="${g.done ? 'ok' : ''}"><code>${esc(g.pid)}</code><b>${esc(g.what)}</b><span>${g.done ? '✓ получен' : 'ждёт, когда игрок зайдёт'}</span><em>${new Date(g.ts).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</em>${g.done ? '' : copyBtn(g.code, 'Код')}</div>`).join('')}
+      <p class="muted">«Код» — запасной вариант, если подарок долго не приходит: игрок вставит его в «Магазин ₽ → Ввести код».</p></div>`;
+    wireCopy(box);
   }
   function panelCreator() {
     const st = S().settings;
@@ -10518,44 +10528,42 @@ const UI = (() => {
       <h3>Заявки на оплату</h3>
       <p class="muted">Проверьте в приложении ${Net.BANK}, что перевод от этого отправителя пришёл, и нажмите «Деньги пришли» — игрок получит рубли сам.</p>
       <div class="reqs" id="cr-reqs"></div>
-      <h3>Выдать код вручную</h3>
-      <div class="chat-in"><input id="cr-pid" autocomplete="off" placeholder="ID игрока, VL-…" maxlength="9"><input id="cr-sum" type="number" min="1" placeholder="Сколько ₽ в игре"><button class="btn primary" id="cr-gen">Создать код</button></div>
-      <div id="cr-code"></div>
       <h3>Подарить игроку</h3>
-      <p class="muted">Транспорт, деталь или одежда — бесплатно, конкретному игроку. Если игрок онлайн, подарок придёт сам; иначе отправьте ему код — он введёт его в «Магазине» (или подарок придёт при входе в игру).</p>
-      <div class="gift-row"><input id="gf-pid" class="txt" autocomplete="off" placeholder="ID игрока, VL-…" maxlength="9">
+      <p class="muted">Впишите ID игрока, выберите подарок и нажмите «Подарить». Игроку ничего вводить не нужно — подарок придёт сам, как только он зайдёт в игру с интернетом (даже если сейчас он не в сети).</p>
+      <div class="gift-row"><input id="gf-pid" class="txt" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ID игрока, VL-…" maxlength="9">
         <select id="gf-cat" class="txt">${giftCats().map(([k, n]) => `<option value="${k}" ${k === giftCat ? 'selected' : ''}>${n}</option>`).join('')}</select>
-        <select id="gf-item" class="txt"></select><button class="btn primary" id="gf-go">Подарить</button></div>
-      <div id="gf-code"></div>
+        <select id="gf-item" class="txt"></select><input id="gf-sum" class="txt" type="number" min="1" max="1000000000" inputmode="numeric" placeholder="Сколько ₽"><button class="btn primary" id="gf-go">Подарить</button></div>
+      <div id="gf-list"></div>
       <h3>Ключ</h3>
       <button class="btn ghost" id="cr-out">Выйти из админки</button>`;
     renderReqs();
     const fillGift = () => {
-      const cat = $('#gf-cat').value, list = cat === 'bike' ? Motorcycle.BIKES : Progression.CATALOG[cat];
+      const cat = $('#gf-cat').value, cash = cat === 'cash';
+      $('#gf-item').style.display = cash ? 'none' : ''; $('#gf-sum').style.display = cash ? '' : 'none';
+      if (cash) return;
+      const list = cat === 'bike' ? Motorcycle.BIKES : Progression.CATALOG[cat];
       $('#gf-item').innerHTML = list.filter(x => cat === 'bike' || x.price).map(x => `<option value="${x.id}">${esc(x.name)}${cat === 'bike' ? ' · ' + esc(x.cat) : ''} · ${money(x.price)}</option>`).join('');
     };
-    fillGift();
+    fillGift(); renderGifts();
     $('#gf-cat').onchange = () => { giftCat = $('#gf-cat').value; fillGift(); };
     $('#gf-go').onclick = async () => {
-      const id = $('#gf-pid').value.trim().toUpperCase(), cat = $('#gf-cat').value, it = $('#gf-item').value;
-      if (!/^VL-[A-Z0-9]{6}$/.test(id)) { toast('ID игрока выглядит так: VL-ABC234', 2000); return; }
+      const id = $('#gf-pid').value.trim().toUpperCase().replace(/^VL(?=[A-Z0-9]{6}$)/, 'VL-'), cat = $('#gf-cat').value;
+      if (!/^VL-[A-Z0-9]{6}$/.test(id)) { toast('ID игрока выглядит так: VL-ABC234 — он есть у игрока в «Профиле»', 2600); return; }
+      if (id === Net.pid) { toast('Это ваш собственный ID', 1800); return; }
+      const it = cat === 'cash' ? $('#gf-sum').value : $('#gf-item').value;
+      if (cat === 'cash' && !(+it > 0 && +it <= 1e9)) { toast('Укажите сумму: от 1 до 1 000 000 000 ₽', 2000); return; }
       if (!it) return;
-      const code = await Net.makeGift(id, cat, it);
-      if (!code) { toast('Не удалось создать подарок', 2000); return; }
-      $('#gf-code').innerHTML = `<div class="payinfo">Подарок «${esc(Net.giftName(cat, it))}» отправлен игроку ${esc(id)}${Net.conn === 'on' ? '' : ' (нет связи — отправьте код вручную)'}.<br><code class="code">${esc(code)}</code> ${copyBtn(code)}<br><small>Код срабатывает один раз и только у этого игрока.</small></div>`;
-      wireCopy($('#gf-code')); AudioSystem.coin();
+      const btn = $('#gf-go'); btn.disabled = true;
+      const g = await Net.sendGift(id, cat, it);
+      btn.disabled = false;
+      if (!g) { toast('Не удалось создать подарок', 2000); return; }
+      AudioSystem.coin();
+      toast(`«${g.what}» → ${id}: ${Net.conn === 'on' ? 'отправлено, придёт игроку само' : 'сохранено, отправится, когда появится интернет'}`, 3200);
+      renderGifts();
     };
     $('#cr-sb').onchange = () => { st.sandbox = $('#cr-sb').checked; SaveSystem.save(); refreshProfile(); toast(st.sandbox ? 'Всё открыто' : 'Обычный режим', 1400); };
     panel.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { S().cash += +b.dataset.add; SaveSystem.save(); AudioSystem.coin(); refreshProfile(); toast('+' + money(+b.dataset.add), 1400); });
     $('#cr-lvl').onclick = () => { S().level = Progression.MAX_LEVEL; SaveSystem.save(); refreshProfile(); toast('Уровень ' + Progression.MAX_LEVEL, 1400); };
-    $('#cr-gen').onclick = async () => {
-      const id = $('#cr-pid').value.trim().toUpperCase(), sum = Math.round(+$('#cr-sum').value);
-      if (!/^VL-[A-Z0-9]{6}$/.test(id)) { toast('ID игрока выглядит так: VL-ABC234', 2000); return; }
-      if (!(sum > 0 && sum <= 1e9)) { toast('Укажите сумму', 1600); return; }
-      const code = await Net.makeCode(id, sum);
-      $('#cr-code').innerHTML = `<div class="payinfo"><code class="code">${esc(code)}</code> ${copyBtn(code)}<br><small>Отправьте этот код игроку ${esc(id)} — он введёт его в «Магазине». Код срабатывает один раз.</small></div>`;
-      wireCopy($('#cr-code'));
-    };
     $('#cr-out').onclick = () => confirmBox('Выйти из админки?', 'Откроется обычная игра. Вернуться в админку можно по вашей секретной ссылке.', () => { Net.dropCreator(); }, 'Выйти');
   }
 
@@ -12895,7 +12903,7 @@ const Net = (() => {
       if (!ok) { privKey = null; return false; }
       st.creator = true; creatorD = d; creatorSig = await sign('nick|' + pid() + '|' + nick());
       Progression.setCreator(true);
-      if (cli) cli.sub(`${BASE}/pay/req/#`);
+      if (cli) { cli.sub(`${BASE}/pay/req/#`); cli.sub(`${BASE}/gift/ack/+`); }
       emit('creator');
       return true;
     } catch (e) { privKey = null; return false; }
@@ -13022,7 +13030,7 @@ const Net = (() => {
     cli.sub(`${BASE}/mute/+`);
     cli.sub(`${BASE}/pay/ok/${pid()}/+`);
     cli.sub(`${BASE}/xfer/moved/${pid()}`);
-    if (st.creator) cli.sub(`${BASE}/pay/req/#`);
+    if (st.creator) { cli.sub(`${BASE}/pay/req/#`); cli.sub(`${BASE}/gift/ack/+`); }
     aucSubs(cli);
     const sv = server(); if (sv) { cli.sub(`${BASE}/s${sv}/st`); cli.sub(`${BASE}/s${sv}/chat`); }
     st.conn = 'connecting'; emit('conn');
@@ -13034,6 +13042,7 @@ const Net = (() => {
     for (const r of S().payReqs || []) if (!r.done) publishReq(r);
     aucRepublish();
     if (xfer.tid && now() < xfer.exp) cli.pub(`${BASE}/xfer/c/${xfer.tid}`, xfer.msg, true);
+    if (st.creator) giftRepublish();
   }
 
   // ------------------------------------------------------------------ servers
@@ -13082,7 +13091,8 @@ const Net = (() => {
         return;
       }
       case 'gift': {
-        if (parts[1] === pid() && m && m.code) { const r = await redeem(m.code, true); if (r.ok || r.used) { if (cli) cli.pub(topic, '', true); } }
+        if (parts[1] === 'ack') { if (st.creator && m && m.n) giftAck(m.n, topic); return; }
+        if (parts[1] === pid() && m && m.code) { const r = await redeem(m.code, 'gift'); if ((r.ok || r.used) && cli) { cli.pub(topic, '', true); cli.pub(`${BASE}/gift/ack/${parts[2]}`, JSON.stringify({ n: parts[2], p: pid(), ts: now() }), true); } }
         return;
       }
       case 'mute': {
@@ -13269,16 +13279,18 @@ const Net = (() => {
     if (!subtle) return { ok: false, msg: 'Браузер не умеет проверять коды. Откройте игру в Chrome, Safari или Firefox по ссылке https://' };
     let payload;
     try { payload = td.decode(unb64u(p)); } catch (e) { return { ok: false, msg: 'Код повреждён — скопируйте его целиком' }; }
+    // введён вручную — убираем подарок с сервера и говорим админке «получено»
+    const ack = (r, n) => { if (!auto && r && r.ok && cli && cli.ok) { cli.pub(`${BASE}/gift/${pid()}/${n}`, '', true); cli.pub(`${BASE}/gift/ack/${n}`, JSON.stringify({ n, p: pid(), ts: now() }), true); } return r; };
     if (payload.startsWith('G|')) {
       const gn = payload.split('|')[4];
       if (redeeming.has(gn)) return { ok: false, msg: 'Этот подарок уже получен', used: true };
       redeeming.add(gn);
-      try { return await redeemGift(payload, sg, auto); } finally { redeeming.delete(gn); }
+      try { return ack(await redeemGift(payload, sg, auto), gn); } finally { redeeming.delete(gn); }
     }
     const [who, cs, nonce] = payload.split('|'), cash = +cs;
     if (redeeming.has(nonce)) return { ok: false, msg: 'Этот код уже активирован', used: true };
     redeeming.add(nonce);
-    try { return await redeem2(payload, sg, who, cash, nonce, auto); } finally { redeeming.delete(nonce); }
+    try { return ack(await redeem2(payload, sg, who, cash, nonce, auto), nonce); } finally { redeeming.delete(nonce); }
   }
   const redeeming = new Set();
   async function redeem2(payload, sg, who, cash, nonce, auto) {
@@ -13290,7 +13302,7 @@ const Net = (() => {
     S().cash += cash; S().stats.bought = (S().stats.bought || 0) + cash;
     SaveSystem.save();
     AudioSystem.coin && AudioSystem.coin();
-    UI.toast(`${auto ? 'Оплата подтверждена! ' : ''}+${fmt(cash)} ₽ на счёт`, 4200);
+    UI.toast(`${auto === 'gift' ? 'Подарок от создателя: ' : auto ? 'Оплата подтверждена! ' : ''}+${fmt(cash)} ₽ на счёт`, 4200);
     emit('cash');
     return { ok: true, cash };
   }
@@ -13432,6 +13444,35 @@ const Net = (() => {
     const code = b64u(te.encode(payload)) + '.' + await sign(payload);
     if (cli && cli.ok) cli.pub(`${BASE}/gift/${String(forPid).trim().toUpperCase()}/${payload.split('|')[4]}`, JSON.stringify({ code, ts: now() }), true);
     return code;
+  }
+  // Подарок по ID без всяких кодов для игрока: лежит на серверах, пока игрок не зайдёт в игру,
+  // тогда приходит сам, а игра игрока отвечает «получено» — в админке видно статус.
+  // Пока не получен, админка при каждом подключении отправляет его заново (на случай потери сервером).
+  const giftLog = () => (S().giftLog = S().giftLog || []);
+  async function sendGift(forPid, cat, item) {
+    if (!st.creator) return null;
+    const who = String(forPid).trim().toUpperCase();
+    let code, nonce, what;
+    if (cat === 'cash') {
+      const sum = Math.round(+item);
+      if (!(sum > 0 && sum <= 1e9)) return null;
+      code = await makeCode(who, sum); nonce = td.decode(unb64u(code.split('.')[0])).split('|')[2]; what = fmt(sum) + ' ₽';
+    } else {
+      const payload = `G|${who}|${cat}|${item}|${rnd(6)}`;
+      code = b64u(te.encode(payload)) + '.' + await sign(payload); nonce = payload.split('|')[4]; what = giftName(cat, item);
+    }
+    const g = { pid: who, what, nonce, code, ts: now(), done: false };
+    giftLog().unshift(g); S().giftLog = giftLog().slice(0, 60); SaveSystem.saveNow();
+    giftPub(g); emit('gifts');
+    return g;
+  }
+  function giftPub(g) { if (cli && cli.ok) cli.pub(`${BASE}/gift/${g.pid}/${g.nonce}`, JSON.stringify({ code: g.code, ts: g.ts }), true); }
+  function giftRepublish() { for (const g of giftLog()) if (!g.done && now() - g.ts < 60 * 864e5) giftPub(g); }
+  function giftAck(n, topic) {
+    const g = giftLog().find(x => x.nonce === n);
+    if (!g) return;
+    if (!g.done) { g.done = true; g.got = now(); SaveSystem.save(); emit('gifts'); }
+    if (cli) cli.pub(topic, '', true);
   }
   async function redeemGift(payload, sg, auto) {
     const [, who, cat, id, nonce] = payload.split('|');
@@ -13618,7 +13659,7 @@ const Net = (() => {
     init, tick, drawGhosts, drawTags, connect, setServer, setNick, sendChat, mute, redeem, requestPay, makeCode, grant, reject,
     makeGift, giftName, aucList, aucCancel, aucBuy, get lots() { return [...auc.lots.values()].sort((a, b) => b.ts - a.ts); }, get myLots() { return myLots(); }, AUC_DAYS,
     setCreatorKey, dropCreator, PACKS, CARD, BANK, SERVERS,
-    xferStart, xferCancel, xferFetch, xferApply, get xferActive() { return xfer.tid && now() < xfer.exp ? { code: xfer.code.slice(0, 4) + '-' + xfer.code.slice(4), exp: xfer.exp } : null; },
+    xferStart, xferCancel, xferFetch, xferApply, sendGift, get gifts() { return giftLog(); }, get xferActive() { return xfer.tid && now() < xfer.exp ? { code: xfer.code.slice(0, 4) + '-' + xfer.code.slice(4), exp: xfer.exp } : null; },
     get creator() { return st.creator; }, get conn() { return st.conn; }, get links() { return cli ? cli.up : 0; }, get linksTotal() { return cli ? cli.total : brokerList().length; }, get server() { return server(); },
     get counts() { return st.counts; }, get chat() { return st.chat; }, get requests() { return [...st.requests.values()].sort((a, b) => a.ts - b.ts); },
     get siteUrl() { return 'https://mebel-armavir.github.io/voltline/'; },
