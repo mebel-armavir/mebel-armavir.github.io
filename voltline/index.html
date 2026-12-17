@@ -3974,6 +3974,7 @@ const Player = (() => {
     ctx.closePath();
   }
   // торсовая система координат: f — вперёд (грудь), u — вверх по позвоночнику
+  const BACK_PRINT = 'DELIKSAN';
   function torsoFrame(J) {
     const [px, py] = J.pel, [nx, ny] = J.nek;
     let ux = nx - px, uy = ny - py; const L = Math.hypot(ux, uy) || 1; ux /= L; uy /= L;
@@ -4071,6 +4072,20 @@ const Player = (() => {
     if (md.tank) {
       // пройма майки: видно плечо
       ctx.fillStyle = SKIN; smooth(ctx, [P(-0.07, 0.6), P(-0.06, 0.44), P(0.0, 0.38), P(0.08, 0.44), P(0.1, 0.6)]); ctx.fill();
+    }
+    // надпись на спине вдоль позвоночника
+    {
+      const o = P(-0.085, 0.27);
+      ctx.save();
+      ctx.transform(ux, uy, fx, fy, o[0], o[1]);
+      const m = ctx.getTransform(); if (m.a * m.d - m.b * m.c < 0) ctx.scale(-1, 1);
+      ctx.scale(0.001, 0.001);
+      ctx.font = '900 78px "Fira Sans Condensed", "Arial Narrow", Arial, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const lt = Color.lum(jk.c) > 0.55;
+      ctx.fillStyle = lt ? 'rgba(18,18,20,0.88)' : 'rgba(245,245,245,0.92)';
+      ctx.fillText(BACK_PRINT, 0, 0, 430);
+      ctx.restore();
     }
     // ribbed hem band
     const h0 = P(-0.16, -0.035), h1 = P(0.16, -0.035);
@@ -9561,7 +9576,7 @@ const SaveSystem = (() => {
     bikeState: {},
     location: 'winter',
     settings: {
-      master: 0.8, music: 0.45, sfx: 0.9, musicOn: true, shake: true, hints: true, quality: 'auto', perfV: 1,
+      master: 0.8, music: 0.45, sfx: 0.9, musicOn: true, shake: true, intro: true, hints: true, quality: 'auto', perfV: 1,
       touch: 'auto', touchLayout: 'std', touchSize: 1, touchOpacity: 0.9, sandbox: false, tc: true, view: '2d', tod: 'auto', weather: 'auto', bloom: true, mblur: true, fps: true,
       police: 'full', policeVoice: true
     },
@@ -10812,7 +10827,7 @@ const UI = (() => {
           ${toggle('musicOn', 'Фоновая музыка')}
           <h3>Игра</h3>
           ${select('view', 'Камера в заезде', View3D.MODES.map(m => [m.id, m.name]))}
-          ${toggle('shake', 'Тряска камеры')}${toggle('fps', 'Счётчик FPS', 'Кадры в секунду и самый долгий кадр — сверху по центру экрана')}${toggle('hints', 'Подсказки по трюкам', 'Показывают, какая кнопка что делает прямо сейчас')}
+          ${toggle('intro', 'Заставка перед заездом', 'Райдер подходит к мотоциклу, садится и газует')}${toggle('shake', 'Тряска камеры')}${toggle('fps', 'Счётчик FPS', 'Кадры в секунду и самый долгий кадр — сверху по центру экрана')}${toggle('hints', 'Подсказки по трюкам', 'Показывают, какая кнопка что делает прямо сейчас')}
           ${select('quality', 'Качество графики', [['auto', 'Авто — подстраивается под устройство'], ['high', 'Высокое'], ['medium', 'Среднее'], ['low', 'Низкое (старые телефоны)'], ['min', 'Минимальное (очень старые)']])}
           <h3>ДПС</h3>
           ${select('police', 'ДПС на дорогах', [['full', 'Патрули, остановки и штрафы'], ['ambient', 'Только патрули, без штрафов'], ['off', 'Выключено']])}
@@ -13909,9 +13924,9 @@ const Game = (() => {
   // Тормоза почти целиком — это заливка пикселей (фон из нескольких слоёв, свечение, размытие).
   // Поэтому слабому устройству просто даём меньше пикселей и выключаем дорогие эффекты.
   const TIERS = [
-    { name: 'Высокое', dpr: 2, maxPx: 4.2e6, rs: 1.5, q: 'high' },
-    { name: 'Высокое−', dpr: 1.5, maxPx: 2.6e6, rs: 1.2, q: 'high' },
-    { name: 'Среднее', dpr: 1.25, maxPx: 1.9e6, rs: 1.1, q: 'medium' },
+    { name: 'Высокое', dpr: 2, maxPx: 4.2e6, rs: 2, q: 'high' },
+    { name: 'Высокое−', dpr: 1.5, maxPx: 2.6e6, rs: 1.5, q: 'high' },
+    { name: 'Среднее', dpr: 1.25, maxPx: 1.9e6, rs: 1.25, q: 'medium' },
     { name: 'Среднее−', dpr: 1, maxPx: 1.3e6, rs: 0.9, q: 'medium' },
     { name: 'Низкое', dpr: 0.8, maxPx: 8.5e5, rs: 0.8, q: 'low' },
     { name: 'Минимальное', dpr: 0.62, maxPx: 5.2e5, rs: 0.62, q: 'low', bgHalf: true, lite: true }
@@ -13929,7 +13944,10 @@ const Game = (() => {
     // телефоны и планшеты стартуют с лёгкой графики (плавность важнее), дальше игра сама поднимет качество, если есть запас.
     // иконка на экране «Домой» не видит настройки из браузера, поэтому без этого стартовала бы с «Высокой» и лагала
     const ios = /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if (ios || /Android|Mobile/i.test(ua)) t = Math.max(t, 3);
+    // новые iPhone/iPad (iOS 16+) и мощные Android тянут больше — начинаем со «Среднего», дальше игра поднимет сама
+    const iosV = (/OS (\d+)_/.exec(ua) || [])[1] | 0, modernIOS = ios && (iosV >= 16 || /Macintosh/.test(ua));
+    const strongAnd = /Android/i.test(ua) && cores >= 8 && mem >= 6;
+    if (ios || /Android|Mobile/i.test(ua)) t = Math.max(t, modernIOS || strongAnd ? 2 : 3);
     if (ios && /OS (9|10|11|12|13|14|15)_/.test(ua)) t = Math.max(t, 4);
     if (/Android [4-8]\b/.test(ua)) t = Math.max(t, 4);
     return t;
@@ -13975,7 +13993,7 @@ const Game = (() => {
       return;
     }
     if (avg < 17.6) {
-      if (++auto.good >= 6 && cur - 1 >= auto.minT) { auto.good = 0; auto.up = 4; setTier(cur - 1); }
+      if (++auto.good >= 3 && cur - 1 >= auto.minT) { auto.good = 0; auto.up = 4; setTier(cur - 1); }
     } else auto.good = 0;
   }
   function resize() {
@@ -13988,7 +14006,7 @@ const Game = (() => {
     canvas.style.width = '100%'; canvas.style.height = '100%'; // всегда на весь экран, даже если размер ещё не обновился
     P = calcP(isWh(sess));
     if (sess) { sess.world.setView(W, H, P, dpr, T.q, T.rs, T.bgHalf); sess.world.lite = !!T.lite; }
-    GFX.main = canvas; GFX.lod = tierIdx() >= 4 ? 2 : tierIdx() >= 1 ? 1 : 0; GFX.nsmooth = tierIdx() >= 3;
+    GFX.main = canvas; GFX.lod = tierIdx() >= 4 ? 2 : tierIdx() >= 1 ? 1 : 0; GFX.nsmooth = tierIdx() >= 4;
     document.body.classList.toggle('lowfx', T.q !== 'high');
     UI.onResize && UI.onResize(W, H);
   }
@@ -14062,6 +14080,8 @@ const Game = (() => {
     AudioSystem.init();
     if (save().settings.musicOn) AudioSystem.startMusic();
     sess = makeSession(gameMode, locId, opts);
+    if (introAllowed(sess, opts)) sess.intro = { t: 0 };
+    skipIntro = false;
     auto.settle = Math.max(auto.settle, 1.5); auto.sum = 0; auto.n = 0; auto.t = 0;
     if (gameMode === 'challenge') sess.timer = opts.challenge.time;
     if (gameMode === 'record') sess.timer = 120;
@@ -14072,7 +14092,7 @@ const Game = (() => {
     Input.clear();
     UI.enterGame(sess);
   }
-  function restart() { if (!sess || sess.demo) return; start(sess.mode, sess.locId, sess.opts); }
+  function restart() { if (!sess || sess.demo) return; skipIntro = true; start(sess.mode, sess.locId, sess.opts); }
   function quitToMenu(award = true) {
     stopRec();
     Police.clearUI();
@@ -14199,6 +14219,7 @@ const Game = (() => {
     if (slowT > 0) { slowT -= dtReal; timeScale = damp(timeScale, 0.32, 12, dtReal); } else timeScale = damp(timeScale, 1, 6, dtReal);
     const dt = dtReal * timeScale;
     s.t += dt;
+    if (s.intro) return introUpdate(s, dt, dtReal);
     const b = s.body, terrain = s.world.terrain;
     const raw = s.demo ? demoControls(s, dt) : (testInput || Input.state);
     if (!s.demo) s.inp = raw;
@@ -14571,6 +14592,91 @@ const Game = (() => {
       tailBend: Math.max(s.tailBend || 0, bs.broken ? 0 : (bs.fender || 0) * 0.9), tailBroken: !!bs.broken };
   }
 
+  // ---------------------------------------------------------------- заставка: райдер подходит к мотику, садится, газует — и поехали
+  const INTRO = { walk: 2.2, mount: 0.85, rev: 1.05, x0: -4.8, x1: -0.34 };
+  let skipIntro = false;
+  function introAllowed(s, opts) {
+    if (s.demo || s.wh || s.tutorial || opts.noIntro || skipIntro) return false;
+    if (save().settings.intro === false) return false;
+    const t = s.world.terrain, x = s.body.x;
+    if (s.world.loc.terrain) return false;
+    for (let d = -5; d <= 0.5; d += 0.5) if (Math.abs(t.heightAt(x + d) - t.heightAt(x)) > 0.25) return false;
+    return true;
+  }
+  const IK1 = 0.44, IK2 = 0.47;
+  function ikKnee(h, f) {
+    const dx = f[0] - h[0], dy = f[1] - h[1];
+    let d = Math.hypot(dx, dy) || 1e-3; const ux = dx / d, uy = dy / d;
+    d = Math.min(d, IK1 + IK2 - 0.002);
+    const a = (IK1 * IK1 - IK2 * IK2 + d * d) / (2 * d), hh = Math.sqrt(Math.max(0, IK1 * IK1 - a * a));
+    let px = -uy, py = ux; if (px < 0) { px = -px; py = -py; }
+    return [h[0] + ux * a + px * hh, h[1] + uy * a + py * hh];
+  }
+  // поза идущего человека в координатах байка (x вперёд, y вверх); ph — фаза шага, amp — сила шага
+  function walkJ(x, gl, ph, amp) {
+    const bob = 0.03 * amp * Math.abs(Math.cos(ph));
+    const pel = [x, gl + 0.985 + bob];
+    const nek = [pel[0] + 0.06 + 0.05 * amp, pel[1] + 0.5];
+    const sh = [nek[0] - 0.025, nek[1] - 0.055];
+    const head = [nek[0] + 0.045, nek[1] + 0.165];
+    const foot = p => { const sn = Math.sin(p) * amp, cs = Math.cos(p); return [pel[0] + 0.04 + 0.27 * sn, gl + 0.105 + (cs > 0 ? 0.11 * cs * amp : 0)]; };
+    const ftN = foot(ph), ftF = foot(ph + Math.PI);
+    const arm = sw => { const el = [sh[0] + 0.29 * Math.sin(sw), sh[1] - 0.29 * Math.cos(sw)]; const fa = sw + 0.3 + 0.2 * amp; return [el, [el[0] + 0.27 * Math.sin(fa), el[1] - 0.27 * Math.cos(fa)]]; };
+    const [elN, hnN] = arm(-0.42 * Math.sin(ph) * amp), [elF, hnF] = arm(0.42 * Math.sin(ph) * amp);
+    return {
+      head, nek, sh, pel, knN: ikKnee(pel, ftN), ftN, knF: ikKnee(pel, ftF), ftF, elN, hnN, elF, hnF,
+      torsoAng: Math.atan2(nek[1] - pel[1], nek[0] - pel[0]), headAng: Math.atan2(head[1] - nek[1], head[0] - nek[0]) - Math.PI / 2, behind: false, farFront: false
+    };
+  }
+  function introPose(s) {
+    const it = s.intro, b = s.body, t = it.t, T1 = INTRO.walk;
+    const gl = s.world.terrain.heightAt(b.x) - b.y;
+    if (t < T1) {
+      const u = t / T1, x = lerp(INTRO.x0, INTRO.x1, 1 - (1 - u) * (1 - u) * 0.25 - 0.75 * (1 - u));
+      const amp = clamp((1 - u) / 0.12, 0, 1);
+      return { J: walkJ(x, gl, (x - INTRO.x0) / 1.2 * TAU, amp), front: true };
+    }
+    const st = walkJ(INTRO.x1, gl, 0, 0), seat = s.rider.J;
+    const u = clamp((t - T1) / INTRO.mount, 0, 1), e = u * u * (3 - 2 * u);
+    if (u >= 1 || !seat.pel) return { J: seat, front: false };
+    const J = {};
+    for (const k in seat) {
+      const A = st[k], B = seat[k];
+      if (B && B.length === 2 && A) J[k] = [lerp(A[0], B[0], e), lerp(A[1], B[1], e)];
+      else if (typeof B === 'number' && typeof A === 'number') J[k] = lerp(A, B, e);
+      else J[k] = u < 0.5 ? A : B;
+    }
+    // дальняя нога перекидывается через сиденье
+    const lift = Math.sin(Math.PI * u);
+    J.knF = [J.knF[0] + 0.05 * lift, J.knF[1] + 0.34 * lift]; J.ftF = [J.ftF[0] - 0.08 * lift, J.ftF[1] + 0.42 * lift];
+    J.pel = [J.pel[0], J.pel[1] + 0.06 * lift];
+    return { J, front: u < 0.55 };
+  }
+  function introUpdate(s, dt, dtReal) {
+    const it = s.intro, b = s.body, terrain = s.world.terrain;
+    const T1 = INTRO.walk, T2 = T1 + INTRO.mount, T3 = T2 + INTRO.rev;
+    const raw = testInput || Input.state;
+    it.t += dt;
+    if (it.t > 0.3 && raw && (raw.gas > 0 || raw.brake > 0)) it.t = T3;      // газ — пропустить заставку
+    const ctl = { gas: 0, brakeF: 1, brakeR: 1, brake: 1, lean: 0 };
+    acc += dt; let n = 0;
+    while (acc >= Physics.DT && n < 40) { b.step(Physics.DT, ctl); acc -= Physics.DT; n++; }
+    if (n >= 40) acc = 0;
+    s.rpos = { x: b.x, y: b.y, a: b.a }; s.prevPose = null;
+    const ru = clamp((it.t - T2) / INTRO.rev, 0, 1), rev = it.t > T2 && it.t < T3 ? Math.pow(Math.sin(Math.PI * ru), 0.6) : 0;
+    it.spin = rev * 46; it.wang = (it.wang || 0) + it.spin * dt;
+    s.rider.update(dt, { def: s.def, bike: b, state: 'ground', lean: rev * 0.2, gas: it.t > T2 ? 1 : 0, speed: 0, trickW: 0, impact: 0, upright: false });
+    if (rev > 0.5 && Math.random() < 0.35) { const [rx, ry] = b.toWorld(s.def.rear[0] - 0.1, s.def.rear[1] - s.def.r * 0.85); Particles.smoke && Particles.smoke(rx, ry, -1.2, 0.3, 0.22, 225, 1.2); }
+    const wx = it.t < T1 ? b.x + introPose(s).J.pel[0] : b.x;
+    it.camX = it.camX == null ? wx : damp(it.camX, wx, 5, dtReal);
+    s.cam.update(dtReal, { x: it.camX, y: b.y, vx: 0, w: 0, nContacts: b.nContacts }, terrain.heightAt(it.camX), { rest: camRest(), shakeOn: false, offsetX: 0, look: 0.28, lookMax: 5.5 });
+    s.world.update(dt, s.cam);
+    Particles.update(dt, terrain);
+    AudioSystem.engine({ speed: 0, spin: it.spin, throttle: rev, air: false, slip: 0, skid: false, tailBend: 0, brake: 1, scrape: false, active: true, ambience: true, night: s.world.loc.night, motor: !s.def.cycle });
+    UI.hud(s);
+    if (it.t >= T3) { s.intro = null; Input.clear(); UI.flash('Поехали!'); }
+  }
+
   function drawBike(s) {
     const b = s.body;
     const yaw = b.yaw + s.tricks.visYaw;
@@ -14582,6 +14688,16 @@ const Game = (() => {
     ctx.rotate(b.pitch);
     const vis = bikeVis(s);
     const wind = clamp(Math.abs(b.vx) / 20, 0, 1.2);
+    if (s.intro && !s.crashed) {
+      const r = introPose(s), env = { t: s.t, wind: 0 };
+      vis.rear = { ...vis.rear, ang: vis.rear.ang + (s.intro.wang || 0), spin: s.intro.spin || 0 };
+      if (!r.front) Player.drawRider(ctx, r.J, s.riderLook, 'far', env);
+      Motorcycle.draw(ctx, s.def, s.look, vis);
+      if (r.front) Player.drawRider(ctx, r.J, s.riderLook, 'far', env);
+      Player.drawRider(ctx, r.J, s.riderLook, 'near', env);
+      ctx.restore();
+      return;
+    }
     if (!s.crashed) s.rider.draw(ctx, s.riderLook, 'far', wind);
     Motorcycle.draw(ctx, s.def, s.look, vis);
     if (!s.crashed) s.rider.draw(ctx, s.riderLook, 'near', wind);
