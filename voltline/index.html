@@ -654,6 +654,8 @@ body.wplay .toast{font-size:13px;padding:6px 12px;background:rgba(12,13,16,.62)}
 #netchat-btn.show{display:grid}#netchat-btn svg{width:22px;height:22px}
 body.touching #netchat-btn{top:calc(max(16px,env(safe-area-inset-top)) + 54px);right:max(16px,env(safe-area-inset-right))}body.touching #netchat{width:min(300px,42vw);top:120px}body.touching #netchat .cm{font-size:12px;padding:3px 7px}
 #fps{position:fixed;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(-50%);z-index:60;pointer-events:none;display:none;padding:3px 10px;border-radius:999px;background:rgba(8,10,14,.62);font:700 12px/1.25 var(--disp);letter-spacing:.04em;color:#7ee08a;font-variant-numeric:tabular-nums;white-space:nowrap}#fps.show{display:block}#fps.mid{color:#ffd166}#fps.low{color:#ff6b5b}#fps small{font:500 11px/1.25 var(--body);color:rgba(255,255,255,.62);margin-left:7px;letter-spacing:0}
+/* слабые устройства: размытие под панелями пересчитывается каждый кадр поверх игры — выключаем */
+body.lowfx *,body.lowfx *::before,body.lowfx *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 </style>
 </head>
 <body>
@@ -6566,10 +6568,11 @@ const Environment = (() => {
       this.W = 1; this.H = 1; this.P = 50; this.rs = 1; this.dpr = 1;
       this.trafficRng = makeRNG(this.seed + 5);
     }
-    setView(W, H, P, dpr, quality) {
-      const rs = Math.min(dpr, quality === 'low' ? 0.9 : quality === 'medium' ? 1.2 : 1.5);
+    setView(W, H, P, dpr, quality, rsCap, bgHalf) {
+      const rs = Math.min(dpr, rsCap != null ? rsCap : quality === 'low' ? 0.9 : quality === 'medium' ? 1.2 : 1.5);
+      this.bgHalf = !!bgHalf; this.dpr = dpr;
       if (W === this.W && H === this.H && P === this.P && rs === this.rs) return;
-      this.W = W; this.H = H; this.P = P; this.dpr = dpr; this.rs = rs;
+      this.W = W; this.H = H; this.P = P; this.rs = rs;
       for (const l of this.layers) l.reset();
       this.vignette = null;
     }
@@ -6663,8 +6666,20 @@ const Environment = (() => {
 
     drawBack(ctx, cam) {
       const loc = this.loc;
-      this.drawSky(ctx, cam);
-      for (let i = 0; i < 4; i++) this.layers[i].draw(ctx, cam);
+      if (this.bgHalf) {
+        // слабое устройство: небо и дальние слои рисуем в половинном разрешении одной картинкой
+        const k = this.dpr * 0.5, bw = Math.max(1, Math.round(this.W * k)), bh = Math.max(1, Math.round(this.H * k));
+        const bg = this.bgBuf || (this.bgBuf = makeCanvas(bw, bh));
+        if (bg.width !== bw || bg.height !== bh) { bg.width = bw; bg.height = bh; }
+        const g = bg.getContext('2d');
+        g.setTransform(k, 0, 0, k, 0, 0);
+        this.drawSky(g, cam);
+        for (let i = 0; i < 4; i++) this.layers[i].draw(g, cam);
+        ctx.drawImage(bg, 0, 0, this.W, this.H);
+      } else {
+        this.drawSky(ctx, cam);
+        for (let i = 0; i < 4; i++) this.layers[i].draw(ctx, cam);
+      }
       if (loc.style === 'coastal' && loc.sun) this.drawGlitter(ctx, cam);
       this.drawRoadBand(ctx, cam);
       this.layers[4].draw(ctx, cam);
@@ -6958,7 +6973,7 @@ const Environment = (() => {
         g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
         this.vignette = v;
       }
-      ctx.drawImage(this.vignette, 0, 0, W, H);
+      if (!this.lite) ctx.drawImage(this.vignette, 0, 0, W, H);
     }
   }
 
@@ -9420,7 +9435,7 @@ const SaveSystem = (() => {
     bikeState: {},
     location: 'winter',
     settings: {
-      master: 0.8, music: 0.45, sfx: 0.9, musicOn: true, shake: true, hints: true, quality: 'high',
+      master: 0.8, music: 0.45, sfx: 0.9, musicOn: true, shake: true, hints: true, quality: 'auto', perfV: 1,
       touch: 'auto', touchLayout: 'std', touchSize: 1, touchOpacity: 0.9, sandbox: false, tc: true, view: '2d', tod: 'auto', weather: 'auto', bloom: true, mblur: true, fps: true,
       police: 'full', policeVoice: true
     },
@@ -9474,7 +9489,12 @@ const SaveSystem = (() => {
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) data = migrate(merge(defaults(), JSON.parse(raw)));
+      if (raw) {
+        const src = JSON.parse(raw);
+        data = migrate(merge(defaults(), src));
+        // графика «Авто» для всех: раньше по умолчанию стояло «Высокое», и на слабых телефонах игра тормозила
+        if (!(src.settings && src.settings.perfV)) { data.settings.quality = 'auto'; data.settings.perfV = 1; }
+      }
     } catch (e) { available = false; }
     return data;
   }
@@ -10538,7 +10558,7 @@ const UI = (() => {
           <h3>Игра</h3>
           ${select('view', 'Камера в заезде', View3D.MODES.map(m => [m.id, m.name]))}
           ${toggle('shake', 'Тряска камеры')}${toggle('fps', 'Счётчик FPS', 'Кадры в секунду и самый долгий кадр — сверху по центру экрана')}${toggle('hints', 'Подсказки по трюкам', 'Показывают, какая кнопка что делает прямо сейчас')}
-          ${select('quality', 'Качество графики', [['high', 'Высокое'], ['medium', 'Среднее'], ['low', 'Низкое (старые телефоны)']])}
+          ${select('quality', 'Качество графики', [['auto', 'Авто — подстраивается под устройство'], ['high', 'Высокое'], ['medium', 'Среднее'], ['low', 'Низкое (старые телефоны)'], ['min', 'Минимальное (очень старые)']])}
           <h3>ДПС</h3>
           ${select('police', 'ДПС на дорогах', [['full', 'Патрули, остановки и штрафы'], ['ambient', 'Только патрули, без штрафов'], ['off', 'Выключено']])}
           ${toggle('policeVoice', 'Голос инспектора', 'Громкоговоритель и реплики инспектора синтезатором речи браузера, если в нём есть русский голос')}
@@ -13501,17 +13521,86 @@ const Game = (() => {
     resize();
     last = performance.now();
   }
+  // ---------------------------------------------------------- графика: уровни и автонастройка
+  // Тормоза почти целиком — это заливка пикселей (фон из нескольких слоёв, свечение, размытие).
+  // Поэтому слабому устройству просто даём меньше пикселей и выключаем дорогие эффекты.
+  const TIERS = [
+    { name: 'Высокое', dpr: 2, maxPx: 4.2e6, rs: 1.5, q: 'high' },
+    { name: 'Высокое−', dpr: 1.5, maxPx: 2.6e6, rs: 1.2, q: 'high' },
+    { name: 'Среднее', dpr: 1.25, maxPx: 1.9e6, rs: 1.1, q: 'medium' },
+    { name: 'Среднее−', dpr: 1, maxPx: 1.3e6, rs: 0.9, q: 'medium' },
+    { name: 'Низкое', dpr: 0.8, maxPx: 8.5e5, rs: 0.8, q: 'low' },
+    { name: 'Минимальное', dpr: 0.62, maxPx: 5.2e5, rs: 0.62, q: 'low', bgHalf: true, lite: true }
+  ];
+  const FIXED = { high: 0, medium: 2, low: 4, min: 5 };
+  const PERF_KEY = 'voltline.perf';
+  const auto = { tier: null, minT: 0, maxT: TIERS.length - 1, sum: 0, n: 0, t: 0, settle: 1.5, good: 0, prev: null, from: null, lock: 0, up: 0 };
+  function guessTier() {
+    try { const m = JSON.parse(localStorage.getItem(PERF_KEY) || 'null'); if (m && m.tier >= 0 && m.tier < TIERS.length) return m.tier; } catch (e) { /* */ }
+    const cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 4, ua = navigator.userAgent || '';
+    let t = 1;
+    if (cores <= 4 || mem <= 3) t = 2;
+    if (cores <= 2 || mem <= 2) t = 3;
+    if (mem <= 1) t = 4;
+    // старые iPhone/iPad (iOS 14 и раньше) — сразу полегче
+    if (/iP(hone|ad|od)/.test(ua) && /OS (9|10|11|12|13|14)_/.test(ua)) t = Math.max(t, 3);
+    if (/Android [4-7]\b/.test(ua)) t = Math.max(t, 4);
+    return t;
+  }
+  const qSet = () => save().settings.quality || 'auto';
+  function tierIdx() {
+    const q = qSet();
+    if (q in FIXED) return FIXED[q];
+    if (auto.tier == null) auto.tier = guessTier();
+    return auto.tier;
+  }
+  const tier = () => TIERS[tierIdx()];
+  function setTier(t) {
+    t = clamp(t, 0, TIERS.length - 1);
+    if (t === auto.tier) return;
+    auto.tier = t; auto.sum = 0; auto.n = 0; auto.t = 0; auto.good = 0;
+    try { localStorage.setItem(PERF_KEY, JSON.stringify({ tier: t })); } catch (e) { /* */ }
+    resize();
+  }
+  // раз в секунду смотрим среднее время кадра: тормозит — ступенька вниз, долго есть запас — пробуем вверх
+  function autoTick(raw) {
+    if (qSet() !== 'auto' || document.hidden) return;
+    if (!(raw > 0) || raw > 250) return;          // пауза/возврат во вкладку — не считаем
+    if (auto.settle > 0) { auto.settle -= raw / 1000; return; }
+    auto.sum += raw; auto.n++; auto.t += raw;
+    if (auto.t < 1000) return;
+    const avg = auto.sum / auto.n; auto.sum = 0; auto.n = 0; auto.t = 0;
+    const cur = tierIdx();
+    if (auto.lock > 0) auto.lock--;
+    if (auto.up > 0) auto.up--;
+    // прошлая ступенька вниз не помогла — кадры упираются не в графику (энергосбережение, 30 Гц) — возвращаем
+    if (auto.prev != null) {
+      const before = auto.prev, from = auto.from; auto.prev = null; auto.from = null;
+      if (avg > before * 0.9 && from < cur) { auto.lock = 30; setTier(from); return; }
+    }
+    if (avg > 21.5) {
+      auto.good = 0;
+      if (cur >= auto.maxT || auto.lock) return;
+      if (auto.up > 0) auto.minT = cur + 1;          // только что поднялись и снова тормозит — выше не лезем
+      auto.prev = avg; auto.from = cur;
+      setTier(cur + (avg > 40 && cur + 2 <= auto.maxT ? 2 : 1));
+      return;
+    }
+    if (avg < 17.6) {
+      if (++auto.good >= 6 && cur - 1 >= auto.minT) { auto.good = 0; auto.up = 4; setTier(cur - 1); }
+    } else auto.good = 0;
+  }
   function resize() {
     W = window.innerWidth; H = window.innerHeight;
-    const q = save().settings.quality;
-    const cap = q === 'low' ? 1 : q === 'medium' ? 1.5 : 2;
-    dpr = Math.min(window.devicePixelRatio || 1, cap);
-    const maxPx = q === 'high' ? 4.2e6 : 2.6e6;
-    if (W * H * dpr * dpr > maxPx) dpr = Math.sqrt(maxPx / (W * H));
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    auto.settle = Math.max(auto.settle, 1.2); auto.sum = 0; auto.n = 0; auto.t = 0; // слои пересоберутся — первые кадры не в счёт
+    const T = tier();
+    dpr = Math.min(window.devicePixelRatio || 1, T.dpr);
+    if (W * H * dpr * dpr > T.maxPx) dpr = Math.sqrt(T.maxPx / (W * H));
+    canvas.width = Math.max(1, Math.round(W * dpr)); canvas.height = Math.max(1, Math.round(H * dpr));
     canvas.style.width = '100%'; canvas.style.height = '100%'; // всегда на весь экран, даже если размер ещё не обновился
     P = calcP(isWh(sess));
-    if (sess) sess.world.setView(W, H, P, dpr, q);
+    if (sess) { sess.world.setView(W, H, P, dpr, T.q, T.rs, T.bgHalf); sess.world.lite = !!T.lite; }
+    document.body.classList.toggle('lowfx', T.q !== 'high');
     UI.onResize && UI.onResize(W, H);
   }
 
@@ -13532,7 +13621,7 @@ const Game = (() => {
     // городские карты — ровная дорога; загородные (парк, горы, каньон) — со своим рельефом
     const tmode = Environment.locById(locId).terrain;
     const world = new Environment.World(locId, { seed, density: 1, flatOnly: !tmode, terrainMode: tmode || 'normal' });
-    world.setView(W, H, P, dpr, S.settings.quality);
+    { const T = tier(); world.setView(W, H, P, dpr, T.q, T.rs, T.bgHalf); world.lite = !!T.lite; }
     Physics.setTerrain(world.terrain);
     const body = new Physics.BikeBody(opts.demo ? Motorcycle.physSpec(def) : Progression.physFor(def));
     const restY = -def.rear[1] + def.r - 0.06;
@@ -13584,6 +13673,7 @@ const Game = (() => {
     AudioSystem.init();
     if (save().settings.musicOn) AudioSystem.startMusic();
     sess = makeSession(gameMode, locId, opts);
+    auto.settle = Math.max(auto.settle, 1.5); auto.sum = 0; auto.n = 0; auto.t = 0;
     if (gameMode === 'challenge') sess.timer = opts.challenge.time;
     if (gameMode === 'record') sess.timer = 120;
     save().last = { mode: gameMode, loc: locId, ch: opts.challenge ? opts.challenge.id : null };
@@ -13661,6 +13751,7 @@ const Game = (() => {
   function loop(ts) {
     requestAnimationFrame(loop);
     let dt = (ts - last) / 1000; last = ts;
+    try { if (mode === 'play' || mode === 'menu') autoTick(dt * 1000); } catch (e) { /* */ }
     // размер окна сменился без события resize (так бывает при возврате во вкладку на телефоне)
     if (window.innerWidth !== W || window.innerHeight !== H) resize();
     if (!(dt > 0)) dt = 0.016;
@@ -14218,7 +14309,7 @@ const Game = (() => {
   let fxA = null, fxB = null;
   function fxCanvas(c, w, h) { if (!c) c = makeCanvas(w, h); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c; }
   function postFx(s, view) {
-    const st = save().settings, loc = s.world.loc, hi = st.quality === 'high', lowQ = st.quality === 'low';
+    const st = save().settings, loc = s.world.loc, T = tier(), hi = T.q === 'high', lowQ = T.q === 'low';
     const tod = effTod(s), wx = effWeather(s), b = s.body;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.save();
@@ -14288,7 +14379,7 @@ const Game = (() => {
     ctx.restore();
     const cw = canvas.width, chh = canvas.height;
     // ---- размытие движения: фон по краям смазывается вдоль скорости
-    if (st.mblur && !lowQ && sp > 10 && !s.crashed && !s.demo) {
+    if (st.mblur && hi && sp > 10 && !s.crashed && !s.demo) {
       const k = clamp((sp - 10) / 22, 0, 1), w3 = Math.round(cw / 3), h3 = Math.round(chh / 3);
       fxB = fxCanvas(fxB, w3, h3); const g = fxB.getContext('2d');
       g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w3, h3); g.globalAlpha = 1;
@@ -14326,7 +14417,7 @@ const Game = (() => {
   return {
     init, start, restart, quitToMenu, pause, resume, respawn, resize,
     get session() { return sess; }, get mode() { return mode; }, set mode(m) { mode = m; },
-    get view() { return { W, H, P, dpr }; }, crash, finishRun, cycleView, toggleRec, locSnap,
+    get view() { return { W, H, P, dpr }; }, perf: () => ({ tier: tierIdx(), name: tier().name, dpr: +dpr.toFixed(2), minT: auto.minT, lock: auto.lock }), setTier, crash, finishRun, cycleView, toggleRec, locSnap,
     // deterministic test driver: ctl(session, t) -> {gas,brake,back,fwd, trick?, special?}
     simulate(seconds, ctl, fps = 60) {
       const n = Math.round(seconds * fps), log = [];
