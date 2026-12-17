@@ -800,6 +800,32 @@ function makeCanvas(w, h) {
   return c;
 }
 
+// ---- уровень детализации: на слабой графике мелочи (спицы, строчки, сетка ткани) не рисуются каждый кадр
+const GFX = { lod: 0, main: null };
+const lowGfx = (ctx, n = 1) => GFX.lod >= n && ctx.canvas === GFX.main;
+// колесо рисуется один раз в картинку и потом только поворачивается (в десятки раз меньше работы)
+const WSPR = new Map();
+function spriteWheel(ctx, W, r, key, draw, dir = -1) {
+  if (!lowGfx(ctx)) return draw(ctx, W);
+  const m = ctx.getTransform(), sc = Math.hypot(m.a, m.b), pr = Math.max(6, Math.ceil(r * sc * 1.18 / 3) * 3);
+  if (pr > 170) return draw(ctx, W);
+  const k = key + '|' + pr;
+  let c = WSPR.get(k);
+  if (!c) {
+    if (WSPR.size > 40) WSPR.clear();
+    const S = pr * 2 + 2, ext = r * 1.18; c = makeCanvas(S, S); c.ext = ext;
+    const g = c.getContext('2d'); g.setTransform(pr / ext, 0, 0, pr / ext, S / 2, S / 2);
+    try { draw(g, { x: 0, y: 0, ang: 0, spin: 0 }); } catch (e) { /* */ }
+    WSPR.set(k, c);
+  }
+  const e = c.ext * (c.width / (c.width - 2));
+  ctx.save(); ctx.translate(W.x, W.y); ctx.rotate(dir * (W.ang || 0));
+  ctx.drawImage(c, -e, -e, e * 2, e * 2);
+  const bl = Math.min(1, Math.max(0, (Math.abs(W.spin || 0) - 16) / 40));
+  if (bl > 0) { ctx.fillStyle = `rgba(60,62,66,${(bl * 0.3).toFixed(3)})`; ctx.beginPath(); ctx.arc(0, 0, r * 0.66, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+}
+
 // ---- input.js
 // ============================================================================
 // input.js — keyboard + multi-touch controls, unified into one action state
@@ -1921,7 +1947,7 @@ const Motorcycle = (() => {
     const steel = '#a9afb5';
     const ccal = (x, y, rr, ang) => { ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.fillStyle = '#2b2d30'; roundRect(ctx, rr - 0.022, -0.022, 0.036, 0.044, 0.008); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(rr - 0.018, 0.004, 0.028, 0.006); ctx.restore(); };
 
-    const wheel = (W, isFront) => {
+    const wheelD = (ctx, W, isFront) => {
       const ang = W.ang || 0, rin = r - tw;
       ctx.save(); ctx.translate(W.x, W.y); ctx.rotate(-ang);
       // покрышка
@@ -1954,6 +1980,7 @@ const Motorcycle = (() => {
       ctx.fillStyle = '#c9ced3'; ctx.beginPath(); ctx.arc(0, 0, 0.01, 0, TAU); ctx.fill();
       ctx.restore();
     };
+    const wheel = (W, isFront) => spriteWheel(ctx, W, r, 'c|' + def.id + '|' + rimC + '|' + (look.tread || '') + '|' + isFront, (g, w) => wheelD(g, w, isFront));
     const pedal = (px, py, far) => {
       ctx.save(); ctx.translate(px, py); if (far) ctx.globalAlpha *= 0.75;
       ctx.fillStyle = Color.shade(ped.c, far ? -0.35 : 0); roundRect(ctx, -0.048, -0.011, 0.096, 0.022, 0.006); ctx.fill();
@@ -2478,7 +2505,7 @@ const Motorcycle = (() => {
     const fdx = F.x - hx, fdy = F.y - hy, fl = Math.hypot(fdx, fdy) || 1, ux = fdx / fl, uy = fdy / fl;
     const PX = fn => { ctx.save(); ctx.scale(EK, -EK); ctx.translate(-EOX, -EOY); fn(); ctx.restore(); };
     const ws = (WHEEL_TYPES.find(w => w.id === look.wheelType) || WHEEL_TYPES[0]).style || 'wire';
-    const wheel = (W, front) => ws === 'wire' ? smWheel(ctx, W.x, W.y, def.r, W.ang, W.spin, rim, front) : drawWheel(ctx, W.x, W.y, def.r, W.ang, W.spin, ws, rim, front, def);
+    const wheel = (W, front) => spriteWheel(ctx, W, def.r, 'e|' + def.id + '|' + ws + '|' + rim + '|' + front, (g, w) => ws === 'wire' ? smWheel(g, w.x, w.y, def.r, w.ang, w.spin, rim, front) : drawWheel(g, w.x, w.y, def.r, w.ang, w.spin, ws, rim, front, def));
 
     // far fork leg + far bar end
     ctx.save(); ctx.globalAlpha = 0.85;
@@ -2573,10 +2600,12 @@ const Motorcycle = (() => {
       ctx.fillStyle = '#c3c8cd'; ctx.fillRect(474, 534, 8, 70);
       ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(475, 536, 2, 66);
       ctx.lineCap = 'round';
-      for (let y = 494; y < 596; y += 8.5) {
-        ctx.strokeStyle = '#1b1c1f'; ctx.lineWidth = 6.5; ctx.beginPath(); ctx.moveTo(460, y); ctx.lineTo(496, y + 5); ctx.stroke();
-        ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(461, y - 2); ctx.lineTo(495, y + 3); ctx.stroke();
-      }
+      ctx.strokeStyle = '#1b1c1f'; ctx.lineWidth = 6.5; ctx.beginPath();
+      for (let y = 494; y < 596; y += 8.5) { ctx.moveTo(460, y); ctx.lineTo(496, y + 5); }
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1.6; ctx.beginPath();
+      for (let y = 494; y < 596; y += 8.5) { ctx.moveTo(461, y - 2); ctx.lineTo(495, y + 3); }
+      ctx.stroke();
       ctx.fillStyle = '#2f3236'; roundRect(ctx, 458, 486, 40, 9, 3); ctx.fill(); roundRect(ctx, 458, 595, 40, 9, 3); ctx.fill();
       ctx.fillStyle = '#0c0d0e'; roundRect(ctx, 488, 452, 22, 46, 7); ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1.5; ctx.stroke();
@@ -2596,10 +2625,8 @@ const Motorcycle = (() => {
       ctx.fillStyle = bg; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.lineWidth = 2; ctx.stroke();
       ctx.save(); smoothPath(ctx, bat, 0.2); ctx.clip();
       ctx.translate(670, 600); ctx.rotate(-0.42); ctx.translate(-670, -600);
-      for (let y = 470; y < 740; y += 10) {
-        ctx.fillStyle = '#08090a'; ctx.fillRect(540, y, 280, 5);
-        ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(540, y + 5, 280, 1.5);
-      }
+      ctx.fillStyle = '#08090a'; ctx.beginPath(); for (let y = 470; y < 740; y += 10) ctx.rect(540, y, 280, 5); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.beginPath(); for (let y = 470; y < 740; y += 10) ctx.rect(540, y + 5, 280, 1.5); ctx.fill();
       ctx.restore();
       // battery case bolts + HV warning label
       for (const [x, y] of [[690, 502], [776, 532], [778, 676], [660, 702]]) bolt(ctx, x, y, 3.6);
@@ -2618,7 +2645,7 @@ const Motorcycle = (() => {
       ctx.beginPath(); ctx.arc(565, 622, 30, 0, TAU); ctx.fillStyle = '#111214'; ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.stroke();
       ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 2;
-      for (let i = 0; i < 20; i++) { const a = i / 20 * TAU; ctx.beginPath(); ctx.moveTo(565 + Math.cos(a) * 36, 622 + Math.sin(a) * 36); ctx.lineTo(565 + Math.cos(a) * 44, 622 + Math.sin(a) * 44); ctx.stroke(); }
+      ctx.beginPath(); for (let i = 0; i < 20; i++) { const a = i / 20 * TAU; ctx.moveTo(565 + Math.cos(a) * 36, 622 + Math.sin(a) * 36); ctx.lineTo(565 + Math.cos(a) * 44, 622 + Math.sin(a) * 44); } ctx.stroke();
       ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(590, 600); ctx.lineTo(640, 650); ctx.stroke();
       // drive pulley cover + output shaft
@@ -2711,7 +2738,7 @@ const Motorcycle = (() => {
       ctx.fillStyle = seg; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 2; ctx.stroke();
       ctx.save(); ctx.clip();
       ctx.strokeStyle = 'rgba(255,255,255,0.045)'; ctx.lineWidth = 1.5;
-      for (let x = 230; x < 740; x += 9) { ctx.beginPath(); ctx.moveTo(x, 390); ctx.lineTo(x - 8, 452); ctx.stroke(); }
+      ctx.beginPath(); for (let x = 230; x < 740; x += 9) { ctx.moveTo(x, 390); ctx.lineTo(x - 8, 452); } ctx.stroke();
       ctx.restore();
       ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.moveTo(220, 399); ctx.quadraticCurveTo(470, 410, 545, 427); ctx.quadraticCurveTo(650, 410, 735, 371); ctx.stroke();
@@ -2900,8 +2927,9 @@ const Motorcycle = (() => {
       bolt(x0, y0, 0.009); bolt(x1, y1, 0.009);
     };
     // колесо: толстая покрышка, гладкий протектор с волнистыми ламелями, чёрный литой обод
-    const wheel = (W, isFront) => {
+    const wheelD = (ctx, W, isFront) => {
       const ang = W.ang || 0;
+      const bolt = (x, y, rr) => { ctx.fillStyle = '#9aa0a6'; ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU); ctx.fill(); ctx.fillStyle = '#3a3d42'; ctx.beginPath(); ctx.arc(x, y, rr * 0.5, 0, TAU); ctx.fill(); };
       ctx.save(); ctx.translate(W.x, W.y);
       const tg = ctx.createRadialGradient(-r * 0.3, r * 0.35, r * 0.2, 0, 0, r);
       tg.addColorStop(0, '#2a2b2e'); tg.addColorStop(0.7, '#141517'); tg.addColorStop(1, '#0a0a0b');
@@ -2926,6 +2954,7 @@ const Motorcycle = (() => {
       ctx.fillStyle = '#c4c8cd'; ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * 0.014, Math.sin(a) * 0.014); } ctx.fill();
       ctx.restore();
     };
+    const wheel = (W, isFront) => spriteWheel(ctx, W, r, 's|' + def.id + '|' + paint.id + '|' + isFront, (g, w) => wheelD(g, w, isFront), 1);
 
     // ---- дальний маятник (силуэт)
     ctx.save(); ctx.globalAlpha = 0.7;
@@ -3047,7 +3076,7 @@ const Motorcycle = (() => {
     ctx.restore();
 
     // ---------------- rear wheel + swingarm
-    drawWheel(ctx, R.x, R.y, def.r, R.ang, R.spin, wstyle, rim, false, def);
+    spriteWheel(ctx, R, def.r, 'm|' + def.id + '|' + wstyle + '|' + rim + '|0', (g, w) => drawWheel(g, w.x, w.y, def.r, w.ang, w.spin, wstyle, rim, false, def));
     caliper(ctx, R.x, R.y, def.r * 0.36, 2.4, '#2b2d30');
     // belt drive
     ctx.lineWidth = 0.018; ctx.strokeStyle = '#141516';
@@ -3185,7 +3214,7 @@ const Motorcycle = (() => {
     // ---------------- front end: fork, wheel, fender, cockpit
     const fdx = F.x - hx, fdy = F.y - hy, fl = Math.hypot(fdx, fdy) || 1;
     const ux = fdx / fl, uy = fdy / fl;
-    drawWheel(ctx, F.x, F.y, def.r, F.ang, F.spin, wstyle, rim, true, def);
+    spriteWheel(ctx, F, def.r, 'm|' + def.id + '|' + wstyle + '|' + rim + '|1', (g, w) => drawWheel(g, w.x, w.y, def.r, w.ang, w.spin, wstyle, rim, true, def));
     // fender
     const fa = Math.atan2(-uy, -ux);
     ctx.beginPath(); ctx.arc(F.x, F.y, def.r + 0.035, fa - 1.0, fa + 0.9);
@@ -3989,7 +4018,7 @@ const Player = (() => {
     if (jk.pattern === 'mono') {
       const ink = Color.shade(jk.c, -0.13), ink2 = Color.shade(jk.c, 0.1);
       ctx.lineWidth = 0.0035;
-      for (let u = -0.08; u < 0.64; u += 0.042) for (let f = -0.2; f < 0.2; f += 0.042) {
+      if (!lowGfx(ctx)) for (let u = -0.08; u < 0.64; u += 0.042) for (let f = -0.2; f < 0.2; f += 0.042) {
         const off = (Math.round(u / 0.042) % 2) * 0.021;
         const c = P(f + off, u);
         ctx.strokeStyle = ink;
@@ -4047,7 +4076,7 @@ const Player = (() => {
     const h0 = P(-0.16, -0.035), h1 = P(0.16, -0.035);
     ctx.strokeStyle = md.tee ? Color.shade(jk.c, -0.15) : jk.rib || Color.shade(jk.c, -0.3); ctx.lineWidth = md.tee ? 0.02 : 0.065;
     ctx.beginPath(); ctx.moveTo(h0[0], h0[1]); ctx.lineTo(h1[0], h1[1]); ctx.stroke();
-    for (let k = -0.14; k < 0.15; k += 0.018) line([P(k, -0.065), P(k, -0.005)], 'rgba(0,0,0,0.15)', 0.003);
+    if (!lowGfx(ctx)) for (let k = -0.14; k < 0.15; k += 0.018) line([P(k, -0.065), P(k, -0.005)], 'rgba(0,0,0,0.15)', 0.003);
     // shoulder blade + chest volume shading
     curve(P(-0.15, 0.30), P(-0.10, 0.42), P(-0.12, 0.5), light, 0.012);
     curve(P(0.15, 0.44), P(0.10, 0.36), P(0.13, 0.27), 'rgba(0,0,0,0.12)', 0.02);
@@ -4137,7 +4166,7 @@ const Player = (() => {
     ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 0.004; ctx.stroke();
     // tread lugs
     ctx.fillStyle = 'rgba(0,0,0,0.55)';
-    for (let x = -0.085; x < 0.2; x += 0.022) ctx.fillRect(x, -0.064, 0.012, 0.008);
+    if (!lowGfx(ctx, 2)) for (let x = -0.085; x < 0.2; x += 0.022) ctx.fillRect(x, -0.064, 0.012, 0.008);
     // midsole line + air-window
     ctx.strokeStyle = hi; ctx.lineWidth = 0.003;
     ctx.beginPath(); ctx.moveTo(-0.09, -0.04); ctx.lineTo(0.21, -0.036); ctx.stroke();
@@ -4161,7 +4190,7 @@ const Player = (() => {
     ctx.save(); upper(); ctx.clip();
     // mesh texture on the toe box
     ctx.fillStyle = sh.black ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)';
-    for (let x = 0.1; x < 0.22; x += 0.008) for (let y = -0.012; y < 0.03; y += 0.008) ctx.fillRect(x, y, 0.003, 0.003);
+    if (!lowGfx(ctx)) for (let x = 0.1; x < 0.22; x += 0.008) for (let y = -0.012; y < 0.03; y += 0.008) ctx.fillRect(x, y, 0.003, 0.003);
     // overlay panels with stitching
     ctx.fillStyle = Color.shade(up, sh.black ? 0.12 : -0.06);
     ctx.beginPath(); ctx.moveTo(-0.09, -0.014); ctx.lineTo(-0.09, 0.045); ctx.quadraticCurveTo(-0.04, 0.03, -0.02, -0.014); ctx.fill();
@@ -4268,9 +4297,9 @@ const Player = (() => {
       ctx.save(); headPath(); ctx.clip();
       if (mk.camo) { const cc = [mk.c2, Color.shade(mk.c, 0.25), Color.shade(mk.c, -0.3)]; for (let i = 0; i < 16; i++) { ctx.fillStyle = cc[i % 3]; ctx.beginPath(); ctx.ellipse(-0.15 + (i * 0.067) % 0.3, -0.15 + (i * 0.113) % 0.3, 0.03, 0.017, i, 0, TAU); ctx.fill(); } }
       ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 0.004;
-      for (let x = -0.16; x < 0.16; x += 0.014) { ctx.beginPath(); ctx.moveTo(x, -0.17); ctx.lineTo(x + 0.02, 0.16); ctx.stroke(); }
+      ctx.beginPath(); for (let x = -0.16; x < 0.16; x += 0.014) { ctx.moveTo(x, -0.17); ctx.lineTo(x + 0.02, 0.16); } ctx.stroke();
       ctx.strokeStyle = 'rgba(0,0,0,0.12)';
-      for (let x = -0.153; x < 0.16; x += 0.014) { ctx.beginPath(); ctx.moveTo(x, -0.17); ctx.lineTo(x + 0.02, 0.16); ctx.stroke(); }
+      ctx.beginPath(); for (let x = -0.153; x < 0.16; x += 0.014) { ctx.moveTo(x, -0.17); ctx.lineTo(x + 0.02, 0.16); } ctx.stroke();
       // мягкий блик на скуле
       ctx.fillStyle = 'rgba(255,255,255,0.05)';
       ctx.beginPath(); ctx.ellipse(0.06, -0.04, 0.05, 0.035, 0.3, 0, TAU); ctx.fill();
@@ -4298,7 +4327,7 @@ const Player = (() => {
       ctx.beginPath(); ctx.moveTo(0.03, -0.035); ctx.quadraticCurveTo(0.1, -0.02, 0.16, -0.035); ctx.lineTo(0.16, -0.1); ctx.quadraticCurveTo(0.1, -0.16, 0.02, -0.15); ctx.quadraticCurveTo(0.0, -0.09, 0.03, -0.035); ctx.fill();
       ctx.strokeStyle = '#121315'; ctx.lineWidth = 0.006;
       ctx.beginPath(); ctx.moveTo(0.04, -0.075); ctx.lineTo(0.16, -0.072); ctx.stroke();
-      for (let x = 0.055; x < 0.16; x += 0.018) { ctx.beginPath(); ctx.moveTo(x, -0.045); ctx.lineTo(x, -0.105); ctx.stroke(); }
+      ctx.beginPath(); for (let x = 0.055; x < 0.16; x += 0.018) { ctx.moveTo(x, -0.045); ctx.lineTo(x, -0.105); } ctx.stroke();
       ctx.strokeStyle = '#e9e4d8'; ctx.lineWidth = 0.009;
       ctx.beginPath(); ctx.arc(0.1, 0.035, 0.05, 2.6, 6.2); ctx.stroke();
       ctx.fillStyle = '#e9e4d8'; ctx.beginPath(); ctx.moveTo(0.125, 0.012); ctx.lineTo(0.15, -0.012); ctx.lineTo(0.12, -0.016); ctx.fill();
@@ -6567,11 +6596,14 @@ const Environment = (() => {
       const def = this.def;
       const k0 = Math.floor(left / CW), k1 = Math.floor(right / CW);
       this.need = k1 - k0 + 1;
+      const ns = GFX.nsmooth && ctx.canvas === GFX.main;
+      if (ns) ctx.imageSmoothingEnabled = false;
       for (let k = k0; k <= k1; k++) {
         const img = this.chunk(k);
         const sx = this.toScreenX(k * CW, cam);
         ctx.drawImage(img, Math.floor(sx), by - def.top * s, Math.ceil(CW * s) + 1, (def.top + def.bottom) * s);
       }
+      if (ns) ctx.imageSmoothingEnabled = true;
     }
   }
 
@@ -6593,7 +6625,7 @@ const Environment = (() => {
     }
     setView(W, H, P, dpr, quality, rsCap, bgHalf) {
       const rs = Math.min(dpr, rsCap != null ? rsCap : quality === 'low' ? 0.9 : quality === 'medium' ? 1.2 : 1.5);
-      this.bgHalf = !!bgHalf; this.dpr = dpr;
+      this.bgHalf = !!bgHalf; this.dpr = dpr; this.q = quality; this.skyBuf = null;
       if (W === this.W && H === this.H && P === this.P && rs === this.rs) return;
       this.W = W; this.H = H; this.P = P; this.rs = rs;
       for (const l of this.layers) l.reset();
@@ -6654,13 +6686,36 @@ const Environment = (() => {
     sy(y, cam) { return this.H / 2 - (y - cam.y) * this.worldScale(cam) + cam.sy; }
 
     drawSky(ctx, cam) {
+      const lift = clamp(-(cam.y - CAM_REST) * this.P * 0.02, -40, 40);
+      if (this.q === 'high') return this.skyRaw(ctx, cam, lift, true, 0);
+      // слабая графика: небо (градиенты на весь экран) рисуется один раз в картинку, дальше только сдвигается
+      const { W, H } = this, t = ctx.getTransform(), sc = Math.max(0.25, Math.hypot(t.a, t.b));
+      const bw = Math.max(1, Math.round(W * sc)), bh = Math.max(1, Math.round((H + 80) * sc)), key = bw + 'x' + bh + '|' + sc.toFixed(3);
+      let b = this.skyBuf;
+      if (!b || b.key !== key) {
+        b = this.skyBuf = makeCanvas(bw, bh); b.key = key;
+        const g = b.getContext('2d'); g.setTransform(sc, 0, 0, sc, 0, 40 * sc);
+        this.skyRaw(g, cam, 0, false, 40);
+      }
+      // копия 1:1 по целым пикселям — самый быстрый путь отрисовки
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, Math.round(t.e), 0); ctx.drawImage(b, 0, Math.round(t.f + (lift - 40) * sc)); ctx.restore();
+      if (this.loc.night) this.skyStars(ctx, cam, lift);
+    }
+    skyStars(ctx, cam, lift) {
+      const { W, H } = this;
+      for (const [x, y, r, ph] of this.stars) {
+        const a = 0.35 + 0.35 * Math.sin(this.time * 1.3 + ph);
+        ctx.fillStyle = `rgba(230,236,255,${a.toFixed(3)})`;
+        ctx.fillRect(((x * W - cam.x * this.P * 0.004) % W + W) % W, y * H + lift, r, r);
+      }
+    }
+    skyRaw(ctx, cam, lift, stars, ext) {
       const { W, H } = this, loc = this.loc;
       const g = ctx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, loc.sky[0]); g.addColorStop(0.55, loc.sky[1]); g.addColorStop(1, loc.sky[2]);
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      const lift = clamp(-(cam.y - CAM_REST) * this.P * 0.02, -40, 40);
+      ctx.fillStyle = g; ctx.fillRect(0, -ext, W, H + ext * 2);
       if (loc.night) {
-        for (const [x, y, r, ph] of this.stars) {
+        if (stars) for (const [x, y, r, ph] of this.stars) {
           const a = 0.35 + 0.35 * Math.sin(this.time * 1.3 + ph);
           ctx.fillStyle = `rgba(230,236,255,${a})`;
           ctx.fillRect(((x * W - cam.x * this.P * 0.004) % W + W) % W, y * H + lift, r, r);
@@ -6676,7 +6731,7 @@ const Environment = (() => {
         // city glow on the horizon
         const hg = ctx.createLinearGradient(0, H * 0.35, 0, H);
         hg.addColorStop(0, 'rgba(90,70,90,0)'); hg.addColorStop(1, 'rgba(120,90,90,0.35)');
-        ctx.fillStyle = hg; ctx.fillRect(0, H * 0.35, W, H * 0.65);
+        ctx.fillStyle = hg; ctx.fillRect(0, H * 0.35, W, H * 0.65 + ext);
       } else if (loc.sun) {
         const sx = loc.sun.x * W, sy = loc.sun.y * H + lift;
         const R = Math.max(W, H);
@@ -6996,7 +7051,7 @@ const Environment = (() => {
         g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
         this.vignette = v;
       }
-      if (!this.lite) ctx.drawImage(this.vignette, 0, 0, W, H);
+      if (!this.lite && this.q === 'high') ctx.drawImage(this.vignette, 0, 0, W, H);   // затемнение углов — только на высокой графике
     }
   }
 
@@ -13862,7 +13917,7 @@ const Game = (() => {
     { name: 'Минимальное', dpr: 0.62, maxPx: 5.2e5, rs: 0.62, q: 'low', bgHalf: true, lite: true }
   ];
   const FIXED = { high: 0, medium: 2, low: 4, min: 5 };
-  const PERF_KEY = 'voltline.perf';
+  const PERF_KEY = 'voltline.perf2';
   const auto = { tier: null, minT: 0, maxT: TIERS.length - 1, sum: 0, n: 0, t: 0, settle: 1.5, good: 0, prev: null, from: null, lock: 0, up: 0 };
   function guessTier() {
     try { const m = JSON.parse(localStorage.getItem(PERF_KEY) || 'null'); if (m && m.tier >= 0 && m.tier < TIERS.length) return m.tier; } catch (e) { /* */ }
@@ -13871,9 +13926,12 @@ const Game = (() => {
     if (cores <= 4 || mem <= 3) t = 2;
     if (cores <= 2 || mem <= 2) t = 3;
     if (mem <= 1) t = 4;
-    // старые iPhone/iPad (iOS 14 и раньше) — сразу полегче
-    if (/iP(hone|ad|od)/.test(ua) && /OS (9|10|11|12|13|14)_/.test(ua)) t = Math.max(t, 3);
-    if (/Android [4-7]\b/.test(ua)) t = Math.max(t, 4);
+    // телефоны и планшеты стартуют с лёгкой графики (плавность важнее), дальше игра сама поднимет качество, если есть запас.
+    // иконка на экране «Домой» не видит настройки из браузера, поэтому без этого стартовала бы с «Высокой» и лагала
+    const ios = /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios || /Android|Mobile/i.test(ua)) t = Math.max(t, 3);
+    if (ios && /OS (9|10|11|12|13|14|15)_/.test(ua)) t = Math.max(t, 4);
+    if (/Android [4-8]\b/.test(ua)) t = Math.max(t, 4);
     return t;
   }
   const qSet = () => save().settings.quality || 'auto';
@@ -13905,7 +13963,8 @@ const Game = (() => {
     // прошлая ступенька вниз не помогла — кадры упираются не в графику (энергосбережение, 30 Гц) — возвращаем
     if (auto.prev != null) {
       const before = auto.prev, from = auto.from; auto.prev = null; auto.from = null;
-      if (avg > before * 0.9 && from < cur) { auto.lock = 30; setTier(from); return; }
+      // ступенька вниз не помогла (кадры упираются не в графику) — назад на тяжёлую графику не возвращаемся, просто дальше не снижаем
+      if (avg > before * 0.9 && from < cur) { auto.lock = 20; return; }
     }
     if (avg > 21.5) {
       auto.good = 0;
@@ -13929,6 +13988,7 @@ const Game = (() => {
     canvas.style.width = '100%'; canvas.style.height = '100%'; // всегда на весь экран, даже если размер ещё не обновился
     P = calcP(isWh(sess));
     if (sess) { sess.world.setView(W, H, P, dpr, T.q, T.rs, T.bgHalf); sess.world.lite = !!T.lite; }
+    GFX.main = canvas; GFX.lod = tierIdx() >= 4 ? 2 : tierIdx() >= 1 ? 1 : 0; GFX.nsmooth = tierIdx() >= 3;
     document.body.classList.toggle('lowfx', T.q !== 'high');
     UI.onResize && UI.onResize(W, H);
   }
@@ -14783,7 +14843,7 @@ const Game = (() => {
   UI.init();
   Game.init();
   Net.init();
-  window.__voltline = { Net, Game, Input, SaveSystem, Progression, TrickSystem, Physics, Motorcycle, UI, Player, View3D, Police, Environment, AnimationSystem, AudioSystem, Garage, Art };
+  window.__voltline = { Net, Game, Input, SaveSystem, Progression, TrickSystem, Physics, Motorcycle, UI, Player, View3D, Police, Environment, AnimationSystem, AudioSystem, Garage, Art, GFX };
 })();
 
 }
