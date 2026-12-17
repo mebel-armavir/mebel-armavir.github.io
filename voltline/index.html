@@ -7,6 +7,17 @@
 <meta name="claude:search" content="Вольтлайн — играбельная 2D-игра про мотостант с видом сбоку, на русском языке. Игрок держит баланс в вилли и стоппи, стоит одной ногой на сиденье, прыгает с трамплинов и собирает трюки в комбо. Есть город, трамплин-парк, горный перевал и каньон, обучение, испытания с медалями, режим рекорда, гараж с мастерской (ремонт крыла, прокачка мотора, батареи, тормозов, подвески), одежда райдера: футболки, шорты, каски, балаклавы и маски. Патрули ДПС с мигалками: за превышение останавливают, штрафуют, от них можно уехать. Онлайн: 5 серверов, другие игроки видны полупрозрачными, чат, магазин рублей.">
 <meta name="theme-color" content="#0b0c0e">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Вольтлайн">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="Вольтлайн">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+// установка на экран «Домой»: обычной игре — файл manifest; админке свой подставит код игры (с её секретным адресом)
+(function () { try { if (/[?&]admin=/.test(location.search) || /creator=/.test(location.hash) || /claude|anthropic/i.test(location.hostname)) return;
+  var l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l); } catch (e) { } })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600&subset=cyrillic&display=swap" rel="stylesheet">
@@ -404,6 +415,9 @@ body.touching .h-tut p{font-size:12px}
 #touch.mirror .tc-right{right:auto;left:max(18px,env(safe-area-inset-left));justify-items:start;transform-origin:left bottom}
 #touch.mirror .tc-pedals{flex-direction:row-reverse}
 @media (max-width:900px){.steps{grid-template-columns:minmax(0,1fr)}.statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#menu .nav nav{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;padding-bottom:8px}#menu .nav nav::-webkit-scrollbar{display:none}
+@media (max-height:520px){.inst-lead,.inst-steps{font-size:14px}.inst-steps{gap:6px;margin:4px 0 8px}.inst-ico{width:46px;height:46px;border-radius:11px}.inst-card{margin:0 0 6px}.inst-card b{font-size:18px}.inst-big{min-height:44px;font-size:16px}.inst-ban button{font-size:13px}.inst-ban-go{padding:8px 4px 8px 14px}}
+@media (max-height:420px){.nav-item{font-size:17px!important;padding:1px 0!important}#menu .nav .wordmark.sm{margin-bottom:2px}}
 @media (max-height:520px){.nav-item{font-size:20px;padding:2px 0}.gauge{width:170px;padding:8px 10px}.g-head b{font-size:22px}}
 @media (max-height:520px){
   .split{grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:14px}
@@ -639,6 +653,13 @@ body.wplay .toast{font-size:13px;padding:6px 12px;background:rgba(12,13,16,.62)}
 .adm-tag{background:#3ddc68;color:#08130b;font:800 12px system-ui,sans-serif;letter-spacing:.08em;padding:4px 8px;border-radius:4px}
 .prof-head{display:flex;gap:18px;align-items:center;margin:6px 0 18px}.prof-ava{width:72px;height:72px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font:800 34px var(--disp);color:#fff;flex:none}
 .prof-cr{color:#3ddc68;font:800 12px system-ui,sans-serif;letter-spacing:.1em}.prof-nick{font:800 30px var(--disp);letter-spacing:.02em;word-break:break-all}.prof-id{color:var(--dim);display:flex;gap:10px;align-items:center;margin-top:4px}.prof-id b{color:#fff;font-family:ui-monospace,monospace}
+.nav-item.inst{color:#7fc4ff}.nav-item.inst.on{color:#fff}
+.inst-lead{font-size:16px;line-height:1.5;margin:6px 0 12px}.inst-steps{margin:8px 0 14px;padding-left:22px;display:grid;gap:10px;font-size:16px}.inst-steps li{padding-left:4px}
+.ii{width:22px;height:22px;vertical-align:-5px;color:#7fc4ff}.kb{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 5px;border-radius:5px;background:rgba(255,255,255,.12);font-weight:800}
+.inst-card{display:flex;align-items:center;gap:14px;margin:4px 0 12px}.inst-card b{display:block;font:800 22px var(--disp)}.inst-card small{color:var(--dim)}.inst-ico{width:64px;height:64px;border-radius:15px;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+.inst-big{display:inline-flex;align-items:center;justify-content:center;min-height:52px;min-width:240px;font-size:18px;text-decoration:none}.inst-copy{margin-top:14px}
+.inst-ban{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;align-items:stretch;max-width:min(560px,92vw);border-radius:999px;background:#1a6fe0;box-shadow:0 6px 24px rgba(0,0,0,.45);overflow:hidden}
+.inst-ban button{border:0;background:none;color:#fff;font:700 14px var(--body);cursor:pointer}.inst-ban-go{padding:11px 6px 11px 18px;text-align:left}.inst-ban-x{padding:0 16px;font-size:22px!important;opacity:.8}
 .gf-log{margin:10px 0 4px;display:grid;gap:6px}.gf-log>small{color:var(--dim)}.gf-log>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:14px}.gf-log>div.ok{border-color:rgba(61,220,104,.45)}.gf-log>div span{color:#ffcf7a}.gf-log>div.ok span{color:#3ddc68}.gf-log>div em{color:var(--dim);font-style:normal;margin-left:auto}.gf-log code{font-family:ui-monospace,monospace}
 .xf-card{border:1px solid rgba(255,90,54,.45);background:rgba(255,90,54,.08);border-radius:8px;padding:14px 16px;margin:6px 0 12px}.xf-card small{color:var(--dim)}.xf-card p{margin:8px 0 10px;color:var(--dim);font-size:14px}.xf-code{font:800 34px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffcf7a;display:flex;align-items:center;gap:12px;margin-top:4px}.xf-err{color:#ff8a6e;min-height:1em}
 .prof-lvl{margin:0 0 16px}.prof-lvl div{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}.prof-lvl span{color:var(--dim);font-size:14px}.prof-lvl i{display:block;height:6px;background:rgba(255,255,255,.16);border-radius:3px;overflow:hidden}.prof-lvl em{display:block;height:100%;background:var(--acc)}
@@ -9401,6 +9422,54 @@ const AudioSystem = (() => {
 // После входа адрес становится ?admin=<код> — его можно вынести «На экран Домой»
 // (у иконки на iPhone/iPad своё хранилище, поэтому код должен быть в самом адресе).
 // Обычная ссылка без ?admin= — всегда обычная игра.
+// ---- pwa.js — установка игры на экран «Домой» / рабочий стол
+const PWA = (() => {
+  const ua = navigator.userAgent || '';
+  const ios = /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(ua);
+  const iosVer = (() => { const m = /OS (\d+)_(\d+)/.exec(ua); return m ? +m[1] + +m[2] / 100 : ios ? 17 : 0; })();
+  // встроенные браузеры приложений: оттуда на экран «Домой» не добавить
+  const inAppName = (() => {
+    const L = [['TikTok', /musical_ly|Bytedance|TikTok|trill/i], ['Telegram', /Telegram/i], ['ВКонтакте', /VKAndroidApp|vkclient|VKClient|com\.vkontakte/i], ['Instagram', /Instagram/i], ['Facebook', /FBAN|FBAV|FB_IAB/i], ['Одноклассники', /OKApp|OdnoklassnikiApp/i], ['Snapchat', /Snapchat/i], ['WeChat', /MicroMessenger/i], ['LINE', /\bLine\//i], ['Pinterest', /Pinterest/i]];
+    for (const [n, r] of L) if (r.test(ua)) return n;
+    if (android && /; wv\)/.test(ua)) return 'приложения';
+    if (ios && !/Safari\//.test(ua)) return 'приложения';
+    return '';
+  })();
+  const iosBrowser = !ios ? '' : /CriOS/.test(ua) ? 'Chrome' : /FxiOS/.test(ua) ? 'Firefox' : /EdgiOS/.test(ua) ? 'Edge' : /YaBrowser/.test(ua) ? 'Яндекс Браузер' : /OPiOS|OPT\//.test(ua) ? 'Opera' : 'Safari';
+  const andBrowser = !android ? '' : /SamsungBrowser/.test(ua) ? 'samsung' : /YaBrowser/.test(ua) ? 'yandex' : /Firefox/.test(ua) ? 'firefox' : /OPR\/|Opera/.test(ua) ? 'opera' : /EdgA/.test(ua) ? 'edge' : 'chrome';
+  const desktop = !ios && !android;
+  const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: minimal-ui)').matches || navigator.standalone === true; } catch (e) { return false; } };
+  let ev = null, done = false;
+  const subs = new Set(), emit = () => subs.forEach(f => { try { f(); } catch (e) { /* */ } });
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; emit(); });
+  window.addEventListener('appinstalled', () => { ev = null; done = true; emit(); });
+  async function prompt() {
+    if (!ev) return 'none';
+    const e = ev; ev = null;
+    try { e.prompt(); const r = await e.userChoice; if (r && r.outcome === 'accepted') done = true; emit(); return r ? r.outcome : 'dismissed'; } catch (err) { emit(); return 'error'; }
+  }
+  // админке — свой manifest с её адресом, чтобы иконка открывала сразу админку
+  function adminManifest() {
+    try {
+      if (/claude|anthropic/i.test(location.hostname)) return;
+      const base = location.href.split(/[?#]/)[0].replace(/index\.html$/, '');
+      const ic = (f, sz, pu) => ({ src: base + 'icons/' + f, sizes: sz, type: 'image/png', purpose: pu });
+      const m = { id: base + '?app=admin', name: 'Вольтлайн — админка', short_name: 'Вольтлайн А', lang: 'ru', start_url: location.href.split('#')[0], scope: base,
+        display: 'fullscreen', display_override: ['fullscreen', 'standalone'], orientation: 'landscape', background_color: '#01040a', theme_color: '#0b0c0e',
+        icons: [ic('icon-192.png', '192x192', 'any'), ic('icon-512.png', '512x512', 'any'), ic('maskable-512.png', '512x512', 'maskable')] };
+      document.querySelectorAll('link[rel="manifest"]').forEach(l => l.remove());
+      const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(m)); document.head.appendChild(l);
+      const t = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (t) t.content = 'Вольтлайн А';
+    } catch (e) { /* */ }
+  }
+  return {
+    ios, android, desktop, iosVer, inAppName, iosBrowser, andBrowser, adminManifest, prompt,
+    get canPrompt() { return !!ev; }, get installed() { return done || standalone(); }, standalone,
+    on: f => { subs.add(f); return () => subs.delete(f); }
+  };
+})();
+
 const ADM = (() => {
   const M = 'voltline:admin:v2:ride-safe-2026';
   const enc = u8 => { let s = ''; for (const c of u8) s += String.fromCharCode(c); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -9902,7 +9971,7 @@ const UI = (() => {
     const items = [];
     if (S().last) items.push(['continue', 'Продолжить']);
     items.push(['play', 'Играть'], ['online', 'Онлайн'], ['tutorial', 'Обучение'], ['challenges', 'Испытания'], ['garage', 'Гараж'], ['bikes', 'Транспорт'], ['auction', 'Аукцион'], ...(SHOP_ON ? [['shop', 'Магазин ₽']] : []),
-      ['stats', 'Статистика'], ['records', 'Рекорды'], ['settings', 'Настройки'], ...(Net.creator ? [['creator', 'Создатель']] : []));
+      ['stats', 'Статистика'], ['records', 'Рекорды'], ['settings', 'Настройки'], ...(Net.creator ? [['creator', 'Создатель']] : []), ...(PWA.installed ? [] : [['install', 'Установить игру']]));
     items.splice(1, 0, ['profile', 'Профиль']); // профиль — всегда вторая кнопка, выделенная
     return items;
   }
@@ -9919,13 +9988,18 @@ const UI = (() => {
     menu.innerHTML = `
       <aside class="nav">
         <div class="wordmark sm"><span>ВОЛЬТ</span><span>ЛАЙН</span></div>
-        <nav>${navItems().map(([id, n]) => `<button class="nav-item${id === 'continue' ? ' cont' : ''}${id === 'profile' ? ' prof' : ''}" data-p="${id}">${id === 'profile' ? `<i class="nav-ava">${esc((Net.nick || 'Р').slice(0, 1).toUpperCase())}</i>` : ''}${n}</button>`).join('')}</nav>
+        <nav>${navItems().map(([id, n]) => `<button class="nav-item${id === 'continue' ? ' cont' : ''}${id === 'profile' ? ' prof' : ''}${id === 'install' ? ' inst' : ''}" data-p="${id}">${id === 'profile' ? `<i class="nav-ava">${esc((Net.nick || 'Р').slice(0, 1).toUpperCase())}</i>` : ''}${n}</button>`).join('')}</nav>
         <div class="nav-foot">${esc(footText())}</div>
       </aside>
       <div class="profile">${profileHTML()}</div>
-      <section class="panel" id="panel"></section>`;
+      <section class="panel" id="panel"></section>${installBanner()}`;
     panel = $('#panel');
-    hookNet();
+    hookNet(); hookPwa();
+    const ib = menu.querySelector('.inst-ban');
+    if (ib) {
+      ib.querySelector('[data-inst]').onclick = () => { sfxClick(); open('install'); ib.remove(); };
+      ib.querySelector('[data-inst-x]').onclick = () => { try { localStorage.setItem('voltline.instBan', String(Date.now())); } catch (e) { /* */ } ib.remove(); };
+    }
     menu.querySelector('.profile').onclick = () => { sfxClick(); open('profile'); };
     menu.querySelectorAll('.nav-item').forEach(b => b.onclick = () => {
       sfxClick();
@@ -9953,8 +10027,9 @@ const UI = (() => {
     current = id;
     menu.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('on', b.dataset.p === id));
     panel.className = 'panel show p-' + id;
+    { const ib = menu.querySelector('.inst-ban'); if (ib) ib.remove(); }
     panel.innerHTML = '';
-    ({ play: panelPlay, tutorial: panelTutorial, garage: panelGarage, challenges: panelChallenges, bikes: panelBikes, auction: panelAuction, shop: SHOP_ON ? panelShop : panelPlay, online: panelOnline, profile: panelProfile, creator: Net.creator ? panelCreator : panelPlay, stats: panelStats, records: panelRecords, settings: panelSettings })[id]();
+    ({ play: panelPlay, tutorial: panelTutorial, garage: panelGarage, challenges: panelChallenges, bikes: panelBikes, auction: panelAuction, shop: SHOP_ON ? panelShop : panelPlay, online: panelOnline, profile: panelProfile, install: panelInstall, creator: Net.creator ? panelCreator : panelPlay, stats: panelStats, records: panelRecords, settings: panelSettings })[id]();
     const close = el('button', 'close', '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none"/></svg>');
     close.setAttribute('aria-label', 'Закрыть');
     close.onclick = () => { AudioSystem.back(); panel.className = 'panel'; current = null; menu.querySelectorAll('.nav-item').forEach(b => b.classList.remove('on')); };
@@ -10419,6 +10494,72 @@ const UI = (() => {
   }
 
   // ---------------------------------------------------------- ПРОФИЛЬ
+  // ---------------------------------------------------------- УСТАНОВКА НА ЭКРАН «ДОМОЙ»
+  const I_SHARE = '<svg class="ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 10H5.5v11h13V10H17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const I_ADD = '<svg class="ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  const I_DOTS = '<b class="kb">⋮</b>';
+  const steps = list => `<ol class="inst-steps">${list.map(x => `<li>${x}</li>`).join('')}</ol>`;
+  const pageUrl = () => location.href.split('#')[0];
+  function panelInstall() {
+    const P = PWA, url = pageUrl();
+    let body = '';
+    if (P.installed) body = `<p class="inst-lead">Игра уже установлена. Ищите иконку <b>«Вольтлайн»</b> на экране «Домой» или на рабочем столе.</p>`;
+    else if (P.inAppName) {
+      const intent = `intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(url)};end`;
+      body = `<p class="inst-lead">Игра открыта внутри ${esc(P.inAppName)}. Оттуда добавить её на экран «Домой» нельзя — откройте игру в обычном браузере, там появится установка.</p>
+        ${P.android ? `<a class="btn primary inst-big" href="${esc(intent)}">Открыть в браузере</a>`
+        : steps([`Нажмите <b>•••</b> или ${I_SHARE} (вверху или внизу экрана)`, 'Выберите <b>«Открыть в Safari»</b> (или «Открыть в браузере»)', 'В Safari снова откройте <b>«Установить игру»</b>'])}
+        <p class="muted">Не получается? Скопируйте ссылку и вставьте её в ${P.ios ? 'Safari' : 'Chrome или другой браузер'}.</p>`;
+    } else if (P.canPrompt) {
+      body = `<p class="inst-lead">Игра появится отдельной иконкой <b>«Вольтлайн»</b> и будет открываться на весь экран, как приложение, даже без интернета.</p>
+        <button class="btn primary inst-big" id="inst-go">Установить</button>`;
+    } else if (P.ios) {
+      const ok = P.iosBrowser === 'Safari' || P.iosVer >= 16.4;
+      body = ok ? `<p class="inst-lead">Игра появится отдельной иконкой <b>«Вольтлайн»</b> и будет открываться на весь экран, даже без интернета.</p>
+        ${steps([`Нажмите <b>«Поделиться»</b> ${I_SHARE} — ${P.iosBrowser === 'Safari' ? 'на iPhone внизу экрана, на iPad вверху справа' : 'в адресной строке или в меню браузера'}`, `Пролистайте вниз и выберите <b>«На экран «Домой»»</b> ${I_ADD}`, 'Нажмите <b>«Добавить»</b> в правом верхнем углу'])}
+        <p class="muted">Если пункта «На экран «Домой»» нет — нажмите «Править действия» внизу списка и добавьте его.</p>`
+        : `<p class="inst-lead">В ${esc(P.iosBrowser)} на этой версии iOS установка не работает. Откройте игру в <b>Safari</b> и нажмите там «Установить игру».</p>`;
+    } else if (P.android) {
+      const how = {
+        samsung: [`Нажмите <b class="kb">☰</b> внизу справа`, 'Выберите <b>«Добавить страницу на»</b> → <b>«Главный экран»</b>'],
+        yandex: [`Нажмите ${I_DOTS} (в строке поиска или внизу)`, 'Выберите <b>«Установить приложение»</b> или <b>«Добавить ярлык»</b>'],
+        firefox: [`Нажмите ${I_DOTS} (меню браузера)`, 'Выберите <b>«Установить»</b> или <b>«Добавить на главный экран»</b>'],
+        opera: [`Нажмите ${I_DOTS} вверху справа`, 'Выберите <b>«Домашний экран»</b>'],
+        edge: [`Нажмите <b class="kb">…</b> внизу`, 'Выберите <b>«Добавить на телефон»</b>'],
+        chrome: [`Нажмите ${I_DOTS} вверху справа`, 'Выберите <b>«Установить приложение»</b> или <b>«Добавить на главный экран»</b>']
+      }[P.andBrowser] || [];
+      body = `<p class="inst-lead">Игра появится отдельной иконкой <b>«Вольтлайн»</b> и будет открываться на весь экран, даже без интернета.</p>${steps([...how, 'Подтвердите — <b>«Установить»</b> / <b>«Добавить»</b>'])}`;
+    } else {
+      const ff = /Firefox/.test(navigator.userAgent), mac = /Macintosh/.test(navigator.userAgent) && /Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|Edg\//.test(navigator.userAgent);
+      body = ff ? `<p class="inst-lead">Firefox не умеет ставить сайты как приложения. Откройте игру в <b>Chrome</b>, <b>Edge</b> или <b>Яндекс Браузере</b> — там будет кнопка установки.</p>`
+        : mac ? `<p class="inst-lead">В Safari на Mac:</p>${steps(['Меню <b>«Файл»</b>', 'Выберите <b>«Добавить в Dock»</b>'])}`
+        : `<p class="inst-lead">Игра появится на рабочем столе и в меню «Пуск» отдельной иконкой и откроется в своём окне.</p>${steps([`Нажмите значок установки ${I_ADD} справа в адресной строке`, `или меню ${I_DOTS} → <b>«Трансляция, сохранение и отправка»</b> → <b>«Установить страницу как приложение»</b>`])}`;
+    }
+    panel.innerHTML = `<h2>Установить игру</h2><div class="inst-card"><img class="inst-ico" src="icons/icon-192.png" alt="" onerror="this.remove()"><div><b>Вольтлайн</b><small>${location.host}</small></div></div>${body}
+      <div class="row wrap inst-copy"><button class="btn ghost sm copy" data-copy="${esc(url)}">Скопировать ссылку на игру</button></div>`;
+    wireCopy(panel);
+    const go = $('#inst-go');
+    if (go) go.onclick = async () => {
+      const r = await PWA.prompt();
+      if (r === 'accepted') toast('Готово! Ищите иконку «Вольтлайн» на экране «Домой»', 3600);
+      if (current === 'install') open('install');
+    };
+  }
+  let pwaHooked = false;
+  function hookPwa() {
+    if (pwaHooked) return; pwaHooked = true;
+    PWA.on(() => {
+      if (!menu.classList.contains('show')) return;
+      if (PWA.installed) { const b = menu.querySelector('.nav-item[data-p="install"]'); if (b) b.remove(); const ban = menu.querySelector('.inst-ban'); if (ban) ban.remove(); }
+      if (current === 'install') open('install');
+    });
+  }
+  function installBanner() {
+    if (PWA.installed || PWA.desktop) return '';
+    try { const t = +localStorage.getItem('voltline.instBan') || 0; if (Date.now() - t < 3 * 864e5) return ''; } catch (e) { /* */ }
+    return `<div class="inst-ban"><button class="inst-ban-go" data-inst>Установить игру на экран «Домой» — запуск как у приложения</button><button class="inst-ban-x" data-inst-x aria-label="Скрыть">×</button></div>`;
+  }
+
   function panelProfile() {
     const d = S(), T = d.stats, lv = d.level, max = Progression.MAX_LEVEL;
     const a = Progression.xpFor(lv), b = Progression.xpFor(lv + 1);
@@ -13564,6 +13705,7 @@ const Net = (() => {
       if (!ok) { location.replace(ADM.plainUrl()); return; }
       if (!cleanNick(S().online.nick)) { S().online.nick = 'Создатель'; SaveSystem.save(); creatorSig = await sign('nick|' + pid() + '|' + nick()); }
       document.body.classList.add('admin');
+      PWA.adminManifest();
     }
     // внутри Claude сторонние серверы запрещены — не стучимся зря
     if (!/claude|anthropic/i.test(location.hostname || '')) connect();
