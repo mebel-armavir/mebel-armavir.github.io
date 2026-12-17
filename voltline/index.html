@@ -639,6 +639,7 @@ body.wplay .toast{font-size:13px;padding:6px 12px;background:rgba(12,13,16,.62)}
 .adm-tag{background:#3ddc68;color:#08130b;font:800 12px system-ui,sans-serif;letter-spacing:.08em;padding:4px 8px;border-radius:4px}
 .prof-head{display:flex;gap:18px;align-items:center;margin:6px 0 18px}.prof-ava{width:72px;height:72px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font:800 34px var(--disp);color:#fff;flex:none}
 .prof-cr{color:#3ddc68;font:800 12px system-ui,sans-serif;letter-spacing:.1em}.prof-nick{font:800 30px var(--disp);letter-spacing:.02em;word-break:break-all}.prof-id{color:var(--dim);display:flex;gap:10px;align-items:center;margin-top:4px}.prof-id b{color:#fff;font-family:ui-monospace,monospace}
+.xf-card{border:1px solid rgba(255,90,54,.45);background:rgba(255,90,54,.08);border-radius:8px;padding:14px 16px;margin:6px 0 12px}.xf-card small{color:var(--dim)}.xf-card p{margin:8px 0 10px;color:var(--dim);font-size:14px}.xf-code{font:800 34px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#ffcf7a;display:flex;align-items:center;gap:12px;margin-top:4px}.xf-err{color:#ff8a6e;min-height:1em}
 .prof-lvl{margin:0 0 16px}.prof-lvl div{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}.prof-lvl span{color:var(--dim);font-size:14px}.prof-lvl i{display:block;height:6px;background:rgba(255,255,255,.16);border-radius:3px;overflow:hidden}.prof-lvl em{display:block;height:100%;background:var(--acc)}
 #pf-form{margin-bottom:16px}
 .row-btns{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.ckey{margin-top:14px;color:var(--dim);font-size:14px}.ckey summary{cursor:pointer}
@@ -9506,7 +9507,13 @@ const SaveSystem = (() => {
     }, 120);
   }
   function reset() { data = defaults(); try { localStorage.removeItem(KEY); } catch (e) {} save(); return data; }
-  return { load, save, reset, get data() { return data; }, get available() { return available; } };
+  // перенос аккаунта: записать чужое сохранение сразу (без задержки) / стереть своё
+  function replace(obj) {
+    try { const d = migrate(merge(defaults(), obj)); clearTimeout(pending); localStorage.setItem(KEY, JSON.stringify(d)); data = d; return true; } catch (e) { return false; }
+  }
+  function saveNow() { clearTimeout(pending); try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { available = false; } }
+  function wipe() { clearTimeout(pending); data = defaults(); try { localStorage.removeItem(KEY); } catch (e) { /* */ } }
+  return { load, save, saveNow, reset, replace, wipe, get data() { return data; }, get available() { return available; } };
 })();
 
 // ---- progression.js
@@ -10431,13 +10438,57 @@ const UI = (() => {
         ['Деньги', money(d.cash)], ['Транспорт', Motorcycle.byId(d.bike).name], ['Транспорта в гараже', bikes], ['Онлайн', srv],
         ['Заездов', fmt(T.runs)], ['Трюков', fmt(T.tricks)], ['Пройдено', dec(T.distance / 1000) + ' км'], ['Падений', fmt(T.crashes)]
       ].map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
-      <p class="muted">ID нужен для покупок в «Магазине»: по нему создатель игры начисляет рубли именно вам. Ник видят другие игроки над вашим байком и в чате.</p>`;
+      <p class="muted">ID нужен для покупок в «Магазине»: по нему создатель игры начисляет рубли именно вам. Ник видят другие игроки над вашим байком и в чате.</p>
+      <h3>Перенос аккаунта</h3>
+      <p class="muted">Играть этим аккаунтом на другом телефоне или планшете: здесь нажмите «Получить код», а на новом устройстве откройте Профиль и введите код. Переедет всё: деньги, транспорт, прокачка, одежда, уровень, ID и ник. Нужен интернет на обоих устройствах.</p>
+      <div id="xf-box"></div>
+      <form class="chat-in" id="xf-in"><input id="xf-code" class="txt" maxlength="9" placeholder="Код с другого устройства" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="xf-go">Перенести сюда</button></form>
+      <p class="muted xf-err" id="xf-err"></p>`;
     wireCopy(panel);
+    xferUI();
     $('#pf-form').onsubmit = e => {
       e.preventDefault();
       Net.setNick($('#pf-nick').value);
       toast('Ник сохранён: ' + Net.nick, 1600);
       refreshProfile(); open('profile');
+    };
+  }
+
+  let xfTick = 0;
+  function xferUI() {
+    const box = $('#xf-box'); if (!box) return;
+    clearInterval(xfTick);
+    const err = t => { const e = $('#xf-err'); if (e) e.textContent = t || ''; };
+    const draw = () => {
+      if (!box.isConnected) { clearInterval(xfTick); return; }
+      const a = Net.xferActive;
+      if (!a) { box.innerHTML = `<div class="row wrap"><button class="btn primary" id="xf-get">Получить код переноса</button></div>`; $('#xf-get').onclick = get; clearInterval(xfTick); return; }
+      const left = Math.max(0, Math.round((a.exp - Date.now()) / 1000));
+      box.innerHTML = `<div class="xf-card"><small>Код переноса · действует ещё ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</small>
+        <div class="xf-code">${a.code} ${copyBtn(a.code)}</div>
+        <p>Введите его на новом устройстве: <b>Профиль → Перенос аккаунта</b>. Как только аккаунт откроется там, на этом устройстве начнётся новый — так деньги и транспорт не задвоятся.</p>
+        <button class="btn ghost sm" id="xf-x">Отменить код</button></div>`;
+      wireCopy(box);
+      $('#xf-x').onclick = () => { Net.xferCancel(); draw(); };
+    };
+    const get = async () => {
+      err(''); const b = $('#xf-get'); if (b) { b.disabled = true; b.textContent = 'Создаём код…'; }
+      const r = await Net.xferStart();
+      if (r.err) { err(r.err); if (b) { b.disabled = false; b.textContent = 'Получить код переноса'; } return; }
+      draw(); clearInterval(xfTick); xfTick = setInterval(draw, 1000);
+      try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* */ }
+    };
+    draw(); if (Net.xferActive) xfTick = setInterval(draw, 1000);
+    $('#xf-in').onsubmit = async e => {
+      e.preventDefault(); err('');
+      const btn = $('#xf-go'); btn.disabled = true; btn.textContent = 'Ищем аккаунт…';
+      const r = await Net.xferFetch($('#xf-code').value);
+      btn.disabled = false; btn.textContent = 'Перенести сюда';
+      if (r.err) { err(r.err); return; }
+      const i = r.info;
+      confirmBox('Загрузить аккаунт сюда?', `Аккаунт «${i.nick}» · ID ${i.pid} · уровень ${i.level} · ${fmt(i.cash)} ₽ · транспорта: ${i.bikes}. Текущий прогресс на этом устройстве (ID ${Net.pid}) заменится.`, () => {
+        if (Net.xferApply(r)) toast('Переносим аккаунт…', 2000); else err('Не получилось сохранить — проверьте интернет и попробуйте снова');
+      }, 'Перенести');
     };
   }
 
@@ -12970,6 +13021,7 @@ const Net = (() => {
     cli.sub(`${BASE}/hb/+`);
     cli.sub(`${BASE}/mute/+`);
     cli.sub(`${BASE}/pay/ok/${pid()}/+`);
+    cli.sub(`${BASE}/xfer/moved/${pid()}`);
     if (st.creator) cli.sub(`${BASE}/pay/req/#`);
     aucSubs(cli);
     const sv = server(); if (sv) { cli.sub(`${BASE}/s${sv}/st`); cli.sub(`${BASE}/s${sv}/chat`); }
@@ -12981,6 +13033,7 @@ const Net = (() => {
     // заявки на оплату, которые ещё не обработаны, — переотправить (на случай потери брокером)
     for (const r of S().payReqs || []) if (!r.done) publishReq(r);
     aucRepublish();
+    if (xfer.tid && now() < xfer.exp) cli.pub(`${BASE}/xfer/c/${xfer.tid}`, xfer.msg, true);
   }
 
   // ------------------------------------------------------------------ servers
@@ -13023,6 +13076,11 @@ const Net = (() => {
         return;
       }
       case 'auc': aucMsg(parts, topic, m); return;
+      case 'xfer': {
+        if (parts[1] === 'c') { const f = xferWait.get(topic); if (f) f(m); return; }
+        if (parts[1] === 'moved' && parts[2] === pid() && m && m.t && (S().xferToks || []).includes(m.t)) movedAway(topic);
+        return;
+      }
       case 'gift': {
         if (parts[1] === pid() && m && m.code) { const r = await redeem(m.code, true); if (r.ok || r.used) { if (cli) cli.pub(topic, '', true); } }
         return;
@@ -13451,6 +13509,7 @@ const Net = (() => {
   // ------------------------------------------------------------------ boot
   async function init() {
     ensureId();
+    xferNotice();
     let d = null;
     try {
       const m = /[#&]creator=([A-Za-z0-9_-]{40,50})/.exec(location.hash || '');
@@ -13469,10 +13528,97 @@ const Net = (() => {
     if (!/claude|anthropic/i.test(location.hostname || '')) connect();
   }
 
+  // ------------------------------------------------------------------ перенос аккаунта
+  // Старое устройство: код из 8 знаков. Сохранение шифруется ключом из кода (PBKDF2 → AES-GCM)
+  // и 10 минут лежит на брокерах под темой, которую можно вычислить, только зная код.
+  // Новое устройство: вводит код, расшифровывает, сохраняет и отправляет «аккаунт переехал» —
+  // старое устройство, получив это, начинает новый аккаунт (чтобы деньги не копировались).
+  const XFER_MIN = 10;
+  const xfer = { code: null, tid: null, exp: 0, msg: '', timer: null };
+  const xferWait = new Map();
+  const xferNorm = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  async function xferKeys(c) {
+    const h = new Uint8Array(await subtle.digest('SHA-256', te.encode('vl-xfer-topic|' + c)));
+    const tid = Array.from(h.slice(0, 12), b => b.toString(16).padStart(2, '0')).join('');
+    const base = await subtle.importKey('raw', te.encode(c), 'PBKDF2', false, ['deriveKey']);
+    const key = await subtle.deriveKey({ name: 'PBKDF2', salt: te.encode('voltline-xfer-v1'), iterations: 60000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    return { tid, key };
+  }
+  const xferNoNet = () => !subtle ? 'Этот браузер не умеет шифровать — откройте игру в Safari или Chrome по ссылке https://' : !cli || !cli.ok ? 'Нужен интернет: нет связи с сервером. Подождите пару секунд и попробуйте ещё раз' : '';
+  async function xferStart() {
+    const no = xferNoNet(); if (no) return { err: no };
+    xferCancel();
+    const code = rnd(8), { tid, key } = await xferKeys(code);
+    const d = S(), tok = rnd(12);
+    d.xferToks = [...(d.xferToks || []).slice(-4), tok]; SaveSystem.saveNow();
+    const copy = JSON.parse(JSON.stringify(d)); delete copy.xferToks;
+    const exp = now() + XFER_MIN * 60e3;
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(JSON.stringify({ v: 1, exp, tok, from: pid(), save: copy }))));
+    const msg = JSON.stringify({ iv: b64u(iv), d: b64u(ct), exp });
+    if (!cli || !cli.ok) return { err: xferNoNet() || 'Нет связи' };
+    cli.pub(`${BASE}/xfer/c/${tid}`, msg, true);
+    Object.assign(xfer, { code, tid, exp, msg });
+    xfer.timer = setTimeout(xferCancel, XFER_MIN * 60e3);
+    return { code: code.slice(0, 4) + '-' + code.slice(4), exp };
+  }
+  function xferCancel() {
+    if (xfer.tid && cli) cli.pub(`${BASE}/xfer/c/${xfer.tid}`, '', true);
+    clearTimeout(xfer.timer); xfer.code = xfer.tid = null; xfer.exp = 0; xfer.msg = '';
+  }
+  function xferFetch(code) {
+    return new Promise(async res => {
+      const no = xferNoNet(); if (no) return res({ err: no });
+      const c = xferNorm(code);
+      if (c.length !== 8) return res({ err: 'Код — 8 знаков, например ABCD-2345' });
+      if (xfer.code === c) return res({ err: 'Это код с этого же устройства — введите его на другом' });
+      const { tid, key } = await xferKeys(c);
+      const topic = `${BASE}/xfer/c/${tid}`;
+      let done = false, t = 0;
+      const fin = r => { if (done) return; done = true; clearTimeout(t); xferWait.delete(topic); if (cli) cli.unsub(topic); res(r); };
+      t = setTimeout(() => fin({ err: 'Код не найден или устарел. Получите новый код на старом устройстве (он действует 10 минут)' }), 9000);
+      xferWait.set(topic, async m => {
+        if (!m || !m.d) return;
+        try {
+          const pt = await subtle.decrypt({ name: 'AES-GCM', iv: unb64u(m.iv) }, key, unb64u(m.d));
+          const p = JSON.parse(td.decode(new Uint8Array(pt)));
+          if (!p || !p.save || typeof p.save !== 'object') return fin({ err: 'Код не подошёл' });
+          if (now() > p.exp) return fin({ err: 'Код устарел — получите новый на старом устройстве' });
+          if (p.from === pid()) return fin({ err: 'Это этот же аккаунт — переносить нечего' });
+          const sv = p.save;
+          fin({ ok: true, p, topic, info: { nick: cleanNick(sv.online && sv.online.nick) || 'Райдер ' + String(p.from).slice(3, 7), pid: p.from, level: sv.level | 0, cash: sv.cash | 0, bikes: (sv.ownedBikes || []).length } });
+        } catch (e) { fin({ err: 'Код не подошёл — проверьте буквы и цифры' }); }
+      });
+      if (cli) cli.sub(topic);
+    });
+  }
+  function xferApply(r) {
+    if (!r || !r.p || !cli || !cli.ok) return false;
+    if (!SaveSystem.replace(r.p.save)) return false;
+    cli.pub(r.topic, '', true); // код одноразовый
+    cli.pub(`${BASE}/xfer/moved/${r.p.from}`, JSON.stringify({ t: r.p.tok, ts: now() }), true);
+    try { sessionStorage.setItem('voltline-xfer', 'in'); } catch (e) { /* */ }
+    setTimeout(() => location.reload(), 900);
+    return true;
+  }
+  function movedAway(topic) {
+    if (cli) cli.pub(topic, '', true);
+    xferCancel();
+    try { sessionStorage.setItem('voltline-xfer', 'out'); } catch (e) { /* */ }
+    SaveSystem.wipe();
+    setTimeout(() => location.reload(), 700);
+  }
+  function xferNotice() {
+    let k = null;
+    try { k = sessionStorage.getItem('voltline-xfer'); sessionStorage.removeItem('voltline-xfer'); } catch (e) { /* */ }
+    if (k) setTimeout(() => { try { UI.toast(k === 'in' ? 'Аккаунт перенесён на это устройство' : 'Аккаунт перенесён на другое устройство — здесь начат новый', 4500); } catch (e) { /* */ } }, 1200);
+  }
+
   return {
     init, tick, drawGhosts, drawTags, connect, setServer, setNick, sendChat, mute, redeem, requestPay, makeCode, grant, reject,
     makeGift, giftName, aucList, aucCancel, aucBuy, get lots() { return [...auc.lots.values()].sort((a, b) => b.ts - a.ts); }, get myLots() { return myLots(); }, AUC_DAYS,
     setCreatorKey, dropCreator, PACKS, CARD, BANK, SERVERS,
+    xferStart, xferCancel, xferFetch, xferApply, get xferActive() { return xfer.tid && now() < xfer.exp ? { code: xfer.code.slice(0, 4) + '-' + xfer.code.slice(4), exp: xfer.exp } : null; },
     get creator() { return st.creator; }, get conn() { return st.conn; }, get links() { return cli ? cli.up : 0; }, get linksTotal() { return cli ? cli.total : brokerList().length; }, get server() { return server(); },
     get counts() { return st.counts; }, get chat() { return st.chat; }, get requests() { return [...st.requests.values()].sort((a, b) => a.ts - b.ts); },
     get siteUrl() { return 'https://mebel-armavir.github.io/voltline/'; },
