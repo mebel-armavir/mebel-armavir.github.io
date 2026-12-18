@@ -780,9 +780,12 @@ const Color = (() => {
     return v;
   }
   const toHex = rgb => '#' + rgb.map(x => clamp(Math.round(x), 0, 255).toString(16).padStart(2, '0')).join('');
+  // смешивание цветов вызывается тысячи раз за кадр (туман, тени) — без лишних массивов и строк
+  const HX = Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, '0'));
+  const ch = v => HX[v <= 0 ? 0 : v >= 255 ? 255 : Math.round(v)];
   function mix(a, b, t) {
     const A = parse(a), B = parse(b);
-    return toHex([lerp(A[0], B[0], t), lerp(A[1], B[1], t), lerp(A[2], B[2], t)]);
+    return '#' + ch(A[0] + (B[0] - A[0]) * t) + ch(A[1] + (B[1] - A[1]) * t) + ch(A[2] + (B[2] - A[2]) * t);
   }
   // amt > 0 lightens toward white, < 0 darkens toward black
   const shade = (c, amt) => (amt >= 0 ? mix(c, '#ffffff', amt) : mix(c, '#000000', -amt));
@@ -9250,10 +9253,20 @@ const View3D = (() => {
     g.addColorStop(0, Color.mix(gc, loc.fog, 0.5)); g.addColorStop(1, gc);
     ctx.fillStyle = g; ctx.fillRect(0, Math.min(H, hz), W, H - hz + 2);
   }
+  // дорога рисуется только от байка и вперёд (то, что позади, не рисуется вовсе);
+  // вдали полосы длиннее и без тонкой разметки — в тумане разницы не видно, а рисовать в разы меньше
+  const roadStrips = [];
   function road(ctx, loc, Z0) {
-    const far = 160, step = 3;
-    const z0 = Math.floor((Z0 - 2) / step) * step;
-    for (let zz = z0 + far; zz >= z0; zz -= step) {
+    const far = 160, near = DETAIL.q === 'high' ? 45 : 30, mid = DETAIL.q === 'high' ? 95 : 70;
+    const z0 = Math.floor((Z0 - 2) / 3) * 3;
+    roadStrips.length = 0;
+    for (let zz = z0; zz <= z0 + far;) {
+      const d = zz - Z0; let st = d < near ? 3 : d < mid ? 6 : 12;
+      if (((zz % st) + st) % st) st = 3;          // выравниваем по сетке, чтобы полосы не «прыгали»
+      roadStrips.push(zz, st); zz += st;
+    }
+    for (let si = roadStrips.length - 2; si >= 0; si -= 2) {
+      const zz = roadStrips[si], step = roadStrips[si + 1], farSeg = zz - Z0 >= mid;
       if (zz + step < Z0 + 0.3) continue;
       const z = Math.max(zz, Z0 + 0.3), stp = zz + step - z;
       const fog = clamp((z - Z0) / far, 0, 1) * 0.6;
@@ -9267,7 +9280,8 @@ const View3D = (() => {
       }
       quad(ctx, [[-ROAD, 0, z], [ROAD, 0, z], [ROAD, 0, z + stp], [-ROAD, 0, z + stp]], tint(k ? loc.asphalt : Color.shade(loc.asphalt, -0.035)));
       // разметка: прерывистая по центру, сплошные по краям
-      if (Math.floor(zz / 6) % 2 === 0) quad(ctx, [[-0.07, 0.005, z], [0.07, 0.005, z], [0.07, 0.005, z + stp], [-0.07, 0.005, z + stp]], tint(loc.line));
+      if (farSeg) continue;
+      if (step <= 6 && Math.floor(zz / 6) % 2 === 0) quad(ctx, [[-0.07, 0.005, z], [0.07, 0.005, z], [0.07, 0.005, z + stp], [-0.07, 0.005, z + stp]], tint(loc.line));
       for (const sd of [-1, 1]) quad(ctx, [[sd * (ROAD - 0.25), 0.005, z], [sd * (ROAD - 0.15), 0.005, z], [sd * (ROAD - 0.15), 0.005, z + stp], [sd * (ROAD - 0.25), 0.005, z + stp]], tint(Color.mix(loc.line, loc.asphalt, 0.3)));
       if (loc.snow) for (const sd of [-1, 1]) quad(ctx, [[sd * (ROAD - 0.15), 0.01, z], [sd * ROAD, 0.01, z], [sd * ROAD, 0.01, z + stp], [sd * (ROAD - 0.15), 0.01, z + stp]], tint('#f2f5f8'));
     }
