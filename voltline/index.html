@@ -681,6 +681,7 @@ body.wplay .toast{font-size:13px;padding:6px 12px;background:rgba(12,13,16,.62)}
 .inst-lead{font-size:16px;line-height:1.5;margin:6px 0 12px}.inst-steps{margin:8px 0 14px;padding-left:22px;display:grid;gap:10px;font-size:16px}.inst-steps li{padding-left:4px}
 .ii{width:22px;height:22px;vertical-align:-5px;color:#7fc4ff}.kb{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 5px;border-radius:5px;background:rgba(255,255,255,.12);font-weight:800}
 .inst-card{display:flex;align-items:center;gap:14px;margin:4px 0 12px}.inst-card b{display:block;font:800 22px var(--disp)}.inst-card small{color:var(--dim)}.inst-ico{width:64px;height:64px;border-radius:15px;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+.inst-all{margin-top:16px;border-top:1px solid rgba(255,255,255,.1);padding-top:10px}.inst-all summary{cursor:pointer;font:700 16px var(--body);padding:8px 0;color:#fff}.ig-g{margin:8px 0}.ig-g small{display:block;color:var(--dim);margin-bottom:5px;font-weight:700}.ig-chips{display:flex;flex-wrap:wrap;gap:6px}.ig-c{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#e8ecf2;border-radius:999px;padding:7px 12px;font:600 13px var(--body);cursor:pointer}.ig-c.on{background:var(--acc);border-color:var(--acc);color:#fff}.ig-c.mine:not(.on){border-color:var(--acc)}.ig-body{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05)}.ig-body>b{font-size:16px}
 .inst-big{display:inline-flex;align-items:center;justify-content:center;min-height:52px;min-width:240px;font-size:18px;text-decoration:none}.inst-copy{margin-top:14px}
 .inst-ban{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;align-items:stretch;max-width:min(560px,92vw);border-radius:999px;background:#1a6fe0;box-shadow:0 6px 24px rgba(0,0,0,.45);overflow:hidden}
 .inst-ban button{border:0;background:none;color:#fff;font:700 14px var(--body);cursor:pointer}.inst-ban-go{padding:11px 6px 11px 18px;text-align:left}.inst-ban-x{padding:0 16px;font-size:22px!important;opacity:.8}
@@ -10911,7 +10912,8 @@ const PWA = (() => {
     return '';
   })();
   const iosBrowser = !ios ? '' : /CriOS/.test(ua) ? 'Chrome' : /FxiOS/.test(ua) ? 'Firefox' : /EdgiOS/.test(ua) ? 'Edge' : /YaBrowser/.test(ua) ? 'Яндекс Браузер' : /OPiOS|OPT\//.test(ua) ? 'Opera' : 'Safari';
-  const andBrowser = !android ? '' : /SamsungBrowser/.test(ua) ? 'samsung' : /YaBrowser/.test(ua) ? 'yandex' : /Firefox/.test(ua) ? 'firefox' : /OPR\/|Opera/.test(ua) ? 'opera' : /EdgA/.test(ua) ? 'edge' : 'chrome';
+  const andBrowser = !android ? '' : /SamsungBrowser/.test(ua) ? 'samsung' : /YaBrowser|YaApp/.test(ua) ? 'yandex' : /MiuiBrowser|XiaoMi\/Mint/i.test(ua) ? 'miui' : /HuaweiBrowser|HONORBrowser|HiBrowser/i.test(ua) ? 'huawei' : /HeyTapBrowser|OppoBrowser|RealmeBrowser/i.test(ua) ? 'heytap' : /VivoBrowser/i.test(ua) ? 'vivo' : /PHX\//.test(ua) ? 'phoenix' : /UCBrowser/.test(ua) ? 'uc' : /DuckDuckGo\//.test(ua) ? 'ddg' : /Firefox/.test(ua) ? 'firefox' : /OPR\/|Opera/.test(ua) ? 'opera' : /EdgA/.test(ua) ? 'edge' : navigator.brave ? 'brave' : 'chrome';
+  const brand = !android ? '' : /Xiaomi|Redmi|POCO|MIUI|HyperOS|\b(M2\d{3}|2\d{3}[0-9A-Z]{4,}[A-Z]{1,3})\b/i.test(ua) ? 'xiaomi' : /HUAWEI|HONOR|\b(ELS|ANA|NOH|LIO|VOG|JNY|CDY|MAR|STK|JSN|BRQ)-/i.test(ua) ? 'huawei' : /OPPO|Realme|RMX\d|CPH\d|OnePlus/i.test(ua) ? 'oppo' : /vivo|\bV2\d{3}/i.test(ua) ? 'vivo' : /SM-|Samsung/i.test(ua) ? 'samsung' : /TECNO|Infinix|itel/i.test(ua) ? 'transsion' : '';
   const desktop = !ios && !android;
   const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: minimal-ui)').matches || navigator.standalone === true; } catch (e) { return false; } };
   let ev = null, done = false;
@@ -10938,7 +10940,7 @@ const PWA = (() => {
     } catch (e) { /* */ }
   }
   return {
-    ios, android, desktop, iosVer, inAppName, iosBrowser, andBrowser, adminManifest, prompt,
+    ios, android, desktop, iosVer, inAppName, iosBrowser, andBrowser, brand, adminManifest, prompt,
     get canPrompt() { return !!ev; }, get installed() { return done || standalone(); }, standalone,
     on: f => { subs.add(f); return () => subs.delete(f); }
   };
@@ -11557,7 +11559,7 @@ const UI = (() => {
     const items = [];
     if (S().last) items.push(['continue', 'Продолжить']);
     items.push(['play', 'Играть'], ['online', 'Онлайн'], ['tutorial', 'Обучение'], ['challenges', 'Испытания'], ['garage', 'Гараж'], ['bikes', 'Транспорт'], ['auction', 'Аукцион'], ...(SHOP_ON ? [['shop', 'Магазин ₽']] : []),
-      ['stats', 'Статистика'], ['records', 'Рекорды'], ['settings', 'Настройки'], ...(Net.creator ? [['creator', 'Создатель']] : []), ...(Net.admin && !Net.creator ? [['admin', 'Админ']] : []), ...(PWA.installed ? [] : [['install', 'Установить игру']]));
+      ['stats', 'Статистика'], ['records', 'Рекорды'], ['settings', 'Настройки'], ...(Net.creator ? [['creator', 'Создатель']] : []), ...(Net.admin && !Net.creator ? [['admin', 'Админ']] : []), ['install', PWA.installed ? 'Установка' : 'Установить игру']);
     items.splice(1, 0, ['profile', 'Профиль']); // профиль — всегда вторая кнопка, выделенная
     return items;
   }
@@ -12087,6 +12089,91 @@ const UI = (() => {
   const I_DOTS = '<b class="kb">⋮</b>';
   const steps = list => `<ol class="inst-steps">${list.map(x => `<li>${x}</li>`).join('')}</ol>`;
   const pageUrl = () => location.href.split('#')[0];
+  // ---- инструкции «На экран Домой» для всех устройств и браузеров
+  const KB = t => `<b class="kb">${t}</b>`;
+  const BRAND_TIP = {
+    xiaomi: 'Xiaomi / Redmi / POCO: если иконка не появилась — Настройки → Приложения → ваш браузер → <b>Другие разрешения</b> → <b>«Ярлыки на рабочем столе»</b> → «Разрешить», потом повторите.',
+    huawei: 'Huawei / Honor: если иконка не появилась — Настройки → Приложения → ваш браузер → <b>Права</b> → <b>«Ярлыки на рабочем экране»</b> → включить. Без сервисов Google ставьте через <b>«Браузер»</b> Huawei.',
+    oppo: 'OPPO / Realme / OnePlus: если иконка не появилась — Настройки → Приложения → ваш браузер → <b>Разрешения</b> → <b>«Ярлыки на рабочем столе»</b> → «Разрешить».',
+    vivo: 'vivo / iQOO: если иконка не появилась — i Manager (или Настройки) → Приложения → ваш браузер → <b>Разрешения</b> → <b>«Ярлыки на рабочем столе»</b> → «Разрешить».',
+    transsion: 'Tecno / Infinix / itel: если иконка не появилась — Настройки → Приложения → ваш браузер → <b>Разрешения</b> → <b>«Ярлыки»</b> → «Разрешить».',
+    samsung: ''
+  };
+  const CONFIRM = 'Подтвердите — <b>«Установить»</b> или <b>«Добавить»</b>';
+  const GUIDE = [
+    { g: 'iPhone и iPad', items: [
+      { id: 'ios-safari', n: 'Safari', s: [`Нажмите <b>«Поделиться»</b> ${I_SHARE} — на iPhone внизу, на iPad вверху справа. В iOS 26: сначала ${KB('•••')} справа от адреса, потом «Поделиться»`, `Пролистайте вниз и выберите <b>«На экран «Домой»»</b> ${I_ADD}`, 'Оставьте включённым <b>«Открыть как веб-приложение»</b> (если есть) и нажмите <b>«Добавить»</b>'], tip: 'Нет пункта «На экран «Домой»»? Внизу списка нажмите «Править действия» и добавьте его.' },
+      { id: 'ios-chrome', n: 'Chrome', s: [`Нажмите <b>«Поделиться»</b> ${I_SHARE} справа в адресной строке (или ${KB('•••')} → «Поделиться»)`, `Выберите <b>«На экран «Домой»»</b> ${I_ADD} (если не видно — «Ещё»)`, 'Нажмите <b>«Добавить»</b>'], tip: 'Нужна iOS 16.4 или новее. На старой iOS — только через Safari.' },
+      { id: 'ios-yandex', n: 'Яндекс Браузер', s: [`Нажмите ${KB('☰')} или ${KB('⋮')} → <b>«Поделиться»</b> ${I_SHARE}`, `Выберите <b>«На экран «Домой»»</b> ${I_ADD}`, 'Нажмите <b>«Добавить»</b>'], tip: 'Нужна iOS 16.4 или новее. На старой iOS — только через Safari.' },
+      { id: 'ios-edge', n: 'Edge', s: [`Нажмите ${KB('☰')} внизу → <b>«Поделиться»</b> ${I_SHARE}`, `Выберите <b>«На экран «Домой»»</b> ${I_ADD}`, 'Нажмите <b>«Добавить»</b>'], tip: 'Нужна iOS 16.4 или новее.' },
+      { id: 'ios-firefox', n: 'Firefox', s: [`Нажмите ${KB('☰')} внизу справа → <b>«Поделиться»</b> ${I_SHARE}`, `Выберите <b>«На экран «Домой»»</b> ${I_ADD}`, 'Нажмите <b>«Добавить»</b>'], tip: 'Нужна iOS 16.4 или новее.' },
+      { id: 'ios-opera', n: 'Opera / другие', s: [`Найдите в меню браузера <b>«Поделиться»</b> ${I_SHARE}`, `Выберите <b>«На экран «Домой»»</b> ${I_ADD}`, 'Нажмите <b>«Добавить»</b>'], tip: 'Не нашли? Откройте ссылку в Safari — там работает всегда.' }
+    ] },
+    { g: 'Android', items: [
+      { id: 'and-chrome', n: 'Chrome', s: [`Нажмите ${KB('⋮')} вверху справа`, 'Выберите <b>«Добавить на главный экран»</b> или <b>«Установить приложение»</b>', 'Нажмите <b>«Установить»</b>'] },
+      { id: 'and-samsung', n: 'Samsung Internet', s: [`Нажмите ${KB('☰')} внизу справа`, 'Выберите <b>«Добавить страницу на»</b> → <b>«Главный экран»</b>', 'Нажмите <b>«Добавить»</b>'] },
+      { id: 'and-yandex', n: 'Яндекс Браузер', s: [`Нажмите ${KB('⋮')} в строке адреса (или ${KB('☰')} внизу)`, 'Выберите <b>«Добавить ярлык»</b> или <b>«Установить приложение»</b>', CONFIRM] },
+      { id: 'and-miui', n: 'Xiaomi: Mi Браузер', s: [`Нажмите ${KB('☰')} внизу справа`, 'Выберите <b>«Добавить на»</b> → <b>«Рабочий стол»</b>', CONFIRM], brand: 'xiaomi' },
+      { id: 'and-huawei', n: 'Huawei / Honor: Браузер', s: [`Нажмите ${KB('☰')} или ${KB('⋮')} внизу`, 'Выберите <b>«Добавить в»</b> → <b>«Рабочий экран»</b>', CONFIRM], brand: 'huawei' },
+      { id: 'and-heytap', n: 'OPPO / Realme / OnePlus: Браузер', s: [`Нажмите ${KB('☰')} внизу`, 'Выберите <b>«Добавить на главный экран»</b>', CONFIRM], brand: 'oppo' },
+      { id: 'and-vivo', n: 'vivo: Браузер', s: [`Нажмите ${KB('☰')} внизу`, 'Выберите <b>«Добавить на рабочий стол»</b>', CONFIRM], brand: 'vivo' },
+      { id: 'and-phoenix', n: 'Tecno / Infinix: Phoenix', s: [`Нажмите ${KB('⋮')} или ${KB('☰')}`, 'Выберите <b>«Добавить на рабочий стол»</b>', CONFIRM], brand: 'transsion' },
+      { id: 'and-opera', n: 'Opera', s: [`Нажмите ${KB('⋮')} вверху справа`, 'Выберите <b>«Добавить на…»</b> → <b>«Домашний экран»</b>', CONFIRM] },
+      { id: 'and-firefox', n: 'Firefox', s: [`Нажмите ${KB('⋮')}`, 'Выберите <b>«Установить»</b> или <b>«Добавить на главный экран»</b>', CONFIRM] },
+      { id: 'and-edge', n: 'Edge', s: [`Нажмите ${KB('…')} внизу посередине`, 'Выберите <b>«Добавить на телефон»</b>', CONFIRM] },
+      { id: 'and-brave', n: 'Brave / Vivaldi / Kiwi', s: [`Нажмите ${KB('⋮')}`, 'Выберите <b>«Добавить на главный экран»</b> или <b>«Установить приложение»</b>', CONFIRM] },
+      { id: 'and-uc', n: 'UC Browser', s: [`Нажмите ${KB('☰')} внизу`, 'Выберите <b>«Добавить в»</b> → <b>«Главный экран»</b> (или «Ярлык на рабочем столе»)', CONFIRM], tip: 'Если не получается — откройте ссылку в Chrome.' },
+      { id: 'and-ddg', n: 'DuckDuckGo', s: [`Нажмите ${KB('⋮')}`, 'Выберите <b>«Добавить на главный экран»</b>', CONFIRM] }
+    ] },
+    { g: 'Компьютер', items: [
+      { id: 'pc-chrome', n: 'Chrome (Windows, Mac, Linux, Chromebook)', s: [`Нажмите значок установки ${I_ADD} справа в адресной строке → <b>«Установить»</b>`, `Или ${KB('⋮')} → <b>«Трансляция, сохранение и отправка»</b> → <b>«Установить страницу как приложение»</b>`, 'Иконка появится на рабочем столе и в меню «Пуск» / Launchpad'] },
+      { id: 'pc-edge', n: 'Edge', s: [`Нажмите значок <b>«Приложение доступно»</b> ${I_ADD} в адресной строке → <b>«Установить»</b>`, `Или ${KB('…')} → <b>«Приложения»</b> → <b>«Установить этот сайт как приложение»</b>`] },
+      { id: 'pc-yandex', n: 'Яндекс Браузер', s: [`Нажмите значок установки ${I_ADD} справа в Умной строке`, 'Нажмите <b>«Установить»</b>'] },
+      { id: 'pc-safari', n: 'Safari на Mac', s: [`Меню <b>«Файл»</b> → <b>«Добавить в Dock»</b> (или «Поделиться» ${I_SHARE} → «Добавить в Dock»)`, 'Нажмите <b>«Добавить»</b>'], tip: 'Нужна macOS Sonoma (14) или новее.' },
+      { id: 'pc-firefox', n: 'Firefox / Opera', s: ['Эти браузеры не ставят сайты как приложения', 'Сделайте ярлык: уменьшите окно и перетащите <b>замок 🔒</b> слева от адреса на рабочий стол', 'Или откройте игру в Chrome, Edge или Яндекс Браузере и установите там'] }
+    ] },
+    { g: 'Открыто из приложения', items: [
+      { id: 'app-telegram', n: 'Telegram', s: [`Нажмите ${KB('⋮')} или ${KB('•••')} вверху справа`, 'Выберите <b>«Открыть в браузере»</b> (на iPhone — «Открыть в Safari»)', 'В браузере снова откройте «Установить игру» — там покажем, куда нажать'] },
+      { id: 'app-tiktok', n: 'TikTok', s: [`Нажмите ${KB('•••')} вверху справа`, 'Выберите <b>«Открыть в браузере»</b>', 'В браузере снова откройте «Установить игру» — там покажем, куда нажать'] },
+      { id: 'app-vk', n: 'ВКонтакте', s: [`Нажмите ${KB('⋮')} или ${KB('•••')} вверху`, 'Выберите <b>«Открыть в браузере»</b>', 'В браузере снова откройте «Установить игру» — там покажем, куда нажать'] },
+      { id: 'app-insta', n: 'Instagram / Facebook', s: [`Нажмите ${KB('⋮')} или ${KB('•••')} вверху справа`, 'Выберите <b>«Открыть во внешнем браузере»</b>', 'В браузере снова откройте «Установить игру» — там покажем, куда нажать'] },
+      { id: 'app-other', n: 'Другое приложение', s: ['Найдите в меню <b>«Открыть в браузере»</b>', 'Или скопируйте ссылку кнопкой выше и вставьте её в браузер', 'В браузере снова откройте «Установить игру» — там покажем, куда нажать'] }
+    ] },
+    { g: 'Телевизор и приставка', items: [
+      { id: 'tv', n: 'Smart TV / приставка', s: ['Откройте встроенный браузер и введите адрес игры', 'Добавьте страницу в <b>«Избранное»</b> / закладки — она будет в списке браузера', 'Играть удобнее с клавиатурой или геймпадом'] }
+    ] }
+  ];
+  const guideItem = id => { for (const g of GUIDE) for (const it of g.items) if (it.id === id) return { ...it, tip: [it.tip, BRAND_TIP[it.brand || PWA.brand] || ''].filter(Boolean).join('<br>') }; return null; };
+  function guideMine() {
+    const P = PWA;
+    if (P.inAppName) return ({ Telegram: 'app-telegram', TikTok: 'app-tiktok', 'ВКонтакте': 'app-vk', Instagram: 'app-insta', Facebook: 'app-insta' })[P.inAppName] || 'app-other';
+    if (P.ios) return ({ Safari: 'ios-safari', Chrome: 'ios-chrome', 'Яндекс Браузер': 'ios-yandex', Edge: 'ios-edge', Firefox: 'ios-firefox' })[P.iosBrowser] || 'ios-opera';
+    if (P.android) return 'and-' + (P.andBrowser || 'chrome');
+    const u = navigator.userAgent;
+    if (/YaBrowser/.test(u)) return 'pc-yandex';
+    if (/Edg\//.test(u)) return 'pc-edge';
+    if (/Firefox|OPR\//.test(u)) return 'pc-firefox';
+    if (/Macintosh/.test(u) && /Safari\//.test(u) && !/Chrome|Chromium/.test(u)) return 'pc-safari';
+    if (/SMART-TV|SmartTV|Tizen|Web0S|webOS|BRAVIA|AFT[A-Z]|PlayStation|Xbox|Nintendo/i.test(u)) return 'tv';
+    return 'pc-chrome';
+  }
+  function guideHTML() {
+    const mine = guideMine();
+    return `<details class="inst-all"><summary>Инструкции для всех устройств и браузеров</summary>
+      <p class="muted">Выберите телефон, браузер или приложение — покажем, куда нажать. ✓ — ваше устройство.</p>
+      ${GUIDE.map(g => `<div class="ig-g"><small>${g.g}</small><div class="ig-chips">${g.items.map(it => `<button class="ig-c${it.id === mine ? ' on mine' : ''}" data-ig="${it.id}">${it.id === mine ? '✓ ' : ''}${it.n}</button>`).join('')}</div></div>`).join('')}
+      <div class="ig-body" id="ig-body"></div></details>`;
+  }
+  function wireGuide(root) {
+    const body = root.querySelector('#ig-body'); if (!body) return;
+    const show = id => {
+      const it = guideItem(id); if (!it) return;
+      root.querySelectorAll('.ig-c').forEach(b => b.classList.toggle('on', b.dataset.ig === id));
+      body.innerHTML = `<b>${it.n}</b>${steps(it.s)}${it.tip ? `<p class="muted">${it.tip}</p>` : ''}`;
+    };
+    root.querySelectorAll('.ig-c').forEach(b => b.onclick = () => { sfxClick(); show(b.dataset.ig); });
+    show(guideMine());
+  }
   function panelInstall() {
     const P = PWA, url = pageUrl();
     let body = '';
@@ -12103,19 +12190,11 @@ const UI = (() => {
     } else if (P.ios) {
       const ok = P.iosBrowser === 'Safari' || P.iosVer >= 16.4;
       body = ok ? `<p class="inst-lead">Игра появится отдельной иконкой <b>«Вольтлайн»</b> и будет открываться на весь экран, даже без интернета.</p>
-        ${steps([`Нажмите <b>«Поделиться»</b> ${I_SHARE} — ${P.iosBrowser === 'Safari' ? 'на iPhone внизу экрана, на iPad вверху справа' : 'в адресной строке или в меню браузера'}`, `Пролистайте вниз и выберите <b>«На экран «Домой»»</b> ${I_ADD}`, 'Нажмите <b>«Добавить»</b> в правом верхнем углу'])}
-        <p class="muted">Если пункта «На экран «Домой»» нет — нажмите «Править действия» внизу списка и добавьте его.</p>`
+        ${steps(guideItem(guideMine()).s)}<p class="muted">${guideItem(guideMine()).tip || ''}</p>`
         : `<p class="inst-lead">В ${esc(P.iosBrowser)} на этой версии iOS установка не работает. Откройте игру в <b>Safari</b> и нажмите там «Установить игру».</p>`;
     } else if (P.android) {
-      const how = {
-        samsung: [`Нажмите <b class="kb">☰</b> внизу справа`, 'Выберите <b>«Добавить страницу на»</b> → <b>«Главный экран»</b>'],
-        yandex: [`Нажмите ${I_DOTS} (в строке поиска или внизу)`, 'Выберите <b>«Установить приложение»</b> или <b>«Добавить ярлык»</b>'],
-        firefox: [`Нажмите ${I_DOTS} (меню браузера)`, 'Выберите <b>«Установить»</b> или <b>«Добавить на главный экран»</b>'],
-        opera: [`Нажмите ${I_DOTS} вверху справа`, 'Выберите <b>«Домашний экран»</b>'],
-        edge: [`Нажмите <b class="kb">…</b> внизу`, 'Выберите <b>«Добавить на телефон»</b>'],
-        chrome: [`Нажмите ${I_DOTS} вверху справа`, 'Выберите <b>«Установить приложение»</b> или <b>«Добавить на главный экран»</b>']
-      }[P.andBrowser] || [];
-      body = `<p class="inst-lead">Игра появится отдельной иконкой <b>«Вольтлайн»</b> и будет открываться на весь экран, даже без интернета.</p>${steps([...how, 'Подтвердите — <b>«Установить»</b> / <b>«Добавить»</b>'])}`;
+      const it = guideItem(guideMine());
+      body = `<p class="inst-lead">Игра появится отдельной иконкой <b>«Вольтлайн»</b> и будет открываться на весь экран, даже без интернета.</p>${steps(it ? it.s : [])}${it && it.tip ? `<p class="muted">${it.tip}</p>` : ''}`;
     } else {
       const ff = /Firefox/.test(navigator.userAgent), mac = /Macintosh/.test(navigator.userAgent) && /Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|Edg\//.test(navigator.userAgent);
       body = ff ? `<p class="inst-lead">Firefox не умеет ставить сайты как приложения. Откройте игру в <b>Chrome</b>, <b>Edge</b> или <b>Яндекс Браузере</b> — там будет кнопка установки.</p>`
@@ -12123,8 +12202,9 @@ const UI = (() => {
         : `<p class="inst-lead">Игра появится на рабочем столе и в меню «Пуск» отдельной иконкой и откроется в своём окне.</p>${steps([`Нажмите значок установки ${I_ADD} справа в адресной строке`, `или меню ${I_DOTS} → <b>«Трансляция, сохранение и отправка»</b> → <b>«Установить страницу как приложение»</b>`])}`;
     }
     panel.innerHTML = `<h2>Установить игру</h2><div class="inst-card"><img class="inst-ico" src="icons/icon-192.png" alt="" onerror="this.remove()"><div><b>Вольтлайн</b><small>${location.host}</small></div></div>${body}
-      <div class="row wrap inst-copy"><button class="btn ghost sm copy" data-copy="${esc(url)}">Скопировать ссылку на игру</button></div>`;
-    wireCopy(panel);
+      <div class="row wrap inst-copy"><button class="btn ghost sm copy" data-copy="${esc(url)}">Скопировать ссылку на игру</button></div>
+      ${guideHTML()}`;
+    wireCopy(panel); wireGuide(panel);
     const go = $('#inst-go');
     if (go) go.onclick = async () => {
       const r = await PWA.prompt();
@@ -12137,7 +12217,7 @@ const UI = (() => {
     if (pwaHooked) return; pwaHooked = true;
     PWA.on(() => {
       if (!menu.classList.contains('show')) return;
-      if (PWA.installed) { const b = menu.querySelector('.nav-item[data-p="install"]'); if (b) b.remove(); const ban = menu.querySelector('.inst-ban'); if (ban) ban.remove(); }
+      if (PWA.installed) { const ban = menu.querySelector('.inst-ban'); if (ban) ban.remove(); }
       if (current === 'install') open('install');
     });
   }
