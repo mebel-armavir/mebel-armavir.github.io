@@ -14912,14 +14912,22 @@ const Net = (() => {
     switch (parts[0]) {
       case 'hb': {
         const sv = +String(parts[1]).replace('s', '') || 0;
-        if (!m || !m.i || m.i === pid()) return;
-        for (let k = 0; k <= SERVERS; k++) st.hb[k].delete(m.i);
-        const ent = { t: now(), n: cleanNick(m.n), l: m.l, look: m.look, rl: m.rl, b: m.b, c: m.c, k: keyOk(m.k) ? { x: m.k.x, y: m.k.y } : null, a: m.a, sv };
-        st.hb[Math.max(0, Math.min(SERVERS, sv))].set(m.i, ent);
-        checkBadges(m.i, ent);
-        const g = st.ghosts.get(m.i);
-        if (g) { g.look = m.look || g.look; g.rl = m.rl || g.rl; g.cn = m.c; verifyGhost(g, m); }
-        countServers();
+        if (!m || !m.i || m.i === pid() || !/^VL-[A-Z0-9]{6}$/.test(m.i)) return;
+        let prev = null; for (let k = 0; k <= SERVERS; k++) { const e = st.hb[k].get(m.i); if (e) { prev = e; break; } }
+        const ent = { t: now(), n: cleanNick(m.n), l: m.l, look: m.look, rl: m.rl, b: m.b, c: m.c, k: keyOk(m.k) ? { x: m.k.x, y: m.k.y } : null, a: m.a, sv, ts: +m.ts || 0, w: +m.w, ds: m.ds, ok: false, dn: '' };
+        ent.vk = `${ent.n}|${ent.k ? ent.k.x : ''}|${ent.ts}|${m.ds || ''}|${m.c || ''}|${ent.w}|${guard.lv}`;
+        const install = () => {
+          for (let k = 0; k <= SERVERS; k++) st.hb[k].delete(m.i);
+          st.hb[Math.max(0, Math.min(SERVERS, sv))].set(m.i, ent);
+          checkBadges(m.i, ent);
+          const g = st.ghosts.get(m.i);
+          if (g) { g.look = m.look || g.look; g.rl = m.rl || g.rl; g.cn = m.c; g.n = ent.dn; verifyGhost(g, m); }
+          countServers();
+        };
+        if (prev && prev.vk === ent.vk) { ent.ok = prev.ok; ent.dn = prev.dn; install(); return; }
+        // уже подтверждённого игрока нельзя «перебить» чужим сообщением с другим ключом — сначала проверка
+        if (prev && prev.ok && !(ent.k && prev.k && ent.k.x === prev.k.x)) { hbVerify(m.i, ent).then(ok => { if (ok) install(); }); return; }
+        install(); hbVerify(m.i, ent);
         return;
       }
       case 's1': case 's2': case 's3': case 's4': case 's5': {
@@ -14952,7 +14960,11 @@ const Net = (() => {
         // пустое сообщение ничего не снимает: снять мут можно только подписанной записью.
         // Если кто-то стёр запись на брокере — возвращаем её (подпись создателя/админа проверит любой)
         if (!m || !(+m.ts > 0)) { if (known && known.sig) setTimeout(() => { if (cli && cli.ok) cli.pub(`${BASE}/mute/${who}`, JSON.stringify(known), true); }, 800 + Math.random() * 3000); return; }
-        if (known && known.ts >= +m.ts) return;
+        if (known && known.ts >= +m.ts) {
+          // кто-то положил старую запись (например, давний «размут») поверх новой — возвращаем новую
+          if (known.ts > +m.ts && known.sig) setTimeout(() => { if (cli && cli.ok) cli.pub(`${BASE}/mute/${who}`, JSON.stringify(known), true); }, 800 + Math.random() * 3000);
+          return;
+        }
         if (m.off) {
           const ok = m.by ? (isAdminPid(m.by) && await verifyAdmin(m.by, `unmute|${who}|${m.ts}|${m.by}`, m.sig)) : await verify(`unmute|${who}|${m.ts}`, m.sig);
           if (ok) { unmuteLocal(who); logMute(who, m); emit('chat'); }
@@ -14973,6 +14985,7 @@ const Net = (() => {
           return;
         }
         if (parts[1] === 'req' && st.creator) {
+          if (m && st.muted.has(parts[2])) return;
           const key = parts[2] + '/' + parts[3];
           if (!m) { st.requests.delete(key); emit('requests'); return; }
           const sender = m.sx ? await unseal(m.sx) : '';
@@ -14991,10 +15004,13 @@ const Net = (() => {
     const key = (m.n || '') + '|' + (m.c || '');
     if (g.cKey === key) return;
     g.cKey = key; g.creator = !!m.c && await verify('nick|' + m.i + '|' + cleanNick(m.n), m.c);
+    if (g.creator) rememberCreatorNick(m.n);
   }
   function onState(m) {
     if (!m.i || m.i === pid()) return;
-    if ((st.muted.has(m.i) || (mutedKeys.size && hbKey(m.i) && mutedKeys.has(kidOf(hbKey(m.i))))) && !(badge.get(m.i) || {}).cr) return;
+    const hb = st.hb[server()].get(m.i);
+    if (!hb || !hb.ok) return;                                   // без подтверждённого «я в игре» призрака не показываем
+    if (isMutedId(m.i) && !(badge.get(m.i) || {}).cr) return;
     let g = st.ghosts.get(m.i);
     if (g && m.q && g.q && m.q <= g.q && g.q - m.q < 5000) return; // дубль или устаревшее (пришло через второй брокер)
     if (!g) {
@@ -15004,7 +15020,7 @@ const Net = (() => {
       if (hb.c) verifyGhost(g, { i: m.i, n: hb.n, c: hb.c });
     }
     Object.assign(g, { tx: +m.x || 0, ty: +m.y || 0, tp: +m.p || 0, vx: +m.vx || 0, d: m.d < 0 ? -1 : 1, l: m.l, b: m.b, n: cleanNick(m.n), stt: m.s || 'ground', pose: m.tp || null, pw: +m.tw || 0, up: !!m.u, sp: +m.sp || 0, cr: !!m.cr, q: +m.q || 0, rt: now() });
-    if (g.n && !g.creator) g.n = censor(g.n);
+    g.n = hb.dn;   // ник — только из подписанного «я в игре», не из сообщения о движении
   }
   async function onChat(m) {
     if (!m.i || !m.t) return;
@@ -15015,6 +15031,7 @@ const Net = (() => {
     const msg = { i: m.i, n, t: text, ts: +m.ts || now(), creator: false, mine: m.i === pid() };
     if (Math.abs(now() - msg.ts) > 10 * 60e3) return;
     if (m.sig) msg.creator = await verify(`chat|${server()}|${m.ts}|${n}|${text}`, m.sig);
+    if (msg.creator) rememberCreatorNick(n);
     if (!msg.creator) {
       // обычный игрок: подпись ключом устройства, ключ «оплачен» вычислениями, не заглушён, не флудит
       if (!keyOk(m.k)) return;
@@ -15028,7 +15045,7 @@ const Net = (() => {
       if (!msg.admin && !msg.mine && (r.length >= 5 || (r.length && t - r[r.length - 1] < 900))) return;
       r.push(t); rate.set(kid, r);
       pidKid.set(m.i, kid);
-      msg.t = censor(msg.t); msg.n = censor(msg.n);
+      msg.t = censor(msg.t); msg.n = msg.mine ? n : shownNick(m.i, n, false);
     }
     pushChat(msg);
   }
@@ -15073,7 +15090,11 @@ const Net = (() => {
     for (const [who, r] of Object.entries(S().muteLog || {})) if (r && r.sig && t - r.ts < 60 * 864e5) cli.pub(`${BASE}/mute/${who}`, JSON.stringify(r), true);
     const g = S().guardRec; if (g && g.sig) cli.pub(`${BASE}/cfg/chat`, JSON.stringify(g), true);
   }
-  function muteLocal(who, kid) { st.muted.add(who); if (kid) { mutedKeys.add(kid); muteKid.set(who, kid); } }
+  function muteLocal(who, kid) {
+    st.muted.add(who); if (kid) { mutedKeys.add(kid); muteKid.set(who, kid); }
+    for (const [lid, l] of auc.lots) if (l.s === who || (kid && l.k && kidOf(l.k) === kid)) auc.lots.delete(lid);
+    st.ghosts.delete(who); emit('auction');
+  }
   function unmuteLocal(who) { st.muted.delete(who); const k = muteKid.get(who); if (k) mutedKeys.delete(k); muteKid.delete(who); }
   async function mute(who, on = true) {
     if (!(st.creator || amAdmin()) || !cli) return false;
@@ -15143,7 +15164,57 @@ const Net = (() => {
   const mutedKeys = new Set(), muteKid = new Map(), pidKid = new Map(), rate = new Map(), devKeys = new Map();
   const needBits = () => GUARD[guard.lv] || GUARD.normal;
   const powBits = (k, n) => (Number.isInteger(n) && n >= 0 && n < 2 ** 40) ? powSearch(powPre(k), n, 1).best : 0;
-  function hbKey(who) { for (let k = 0; k <= SERVERS; k++) { const e = st.hb[k].get(who); if (e && e.k) return e.k; } return null; }
+  function hbKey(who) { for (let k = 0; k <= SERVERS; k++) { const e = st.hb[k].get(who); if (e && e.k && e.ok) return e.k; } return null; }
+  const isMutedId = id => st.muted.has(id) || (mutedKeys.size > 0 && !!hbKey(id) && mutedKeys.has(kidOf(hbKey(id))));
+  const powN = () => { const p = powState(); return p ? p.n : -1; };
+  // чужой ник не может притворяться создателем или админом
+  const SKEL = { 'а': 'a', 'е': 'e', 'ё': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'х': 'x', 'у': 'y', 'к': 'k', 'м': 'm', 'т': 't', 'н': 'n', 'в': 'b', 'и': 'u', 'з': '3', '0': 'o', '1': 'l', 'і': 'i', 'h': 'n' };
+  const skel = v => { let o = ''; for (const ch of String(v || '').toLowerCase()) { const c = SKEL[ch] || ch; if (/[a-z0-9а-я]/.test(c)) o += c; } return o; };
+  const RESERVED = ['создател', 'админ', 'модер', 'разраб', 'автор', 'admin', 'creator', 'moder', 'owner', 'deliksan'].map(skel);
+  function shownNick(who, n, isCr) {
+    n = cleanNick(n);
+    if (isCr) return n;
+    if (isAdminPid(who)) return censor(n);
+    const sk = skel(n), cr = skel(S().crNick || '');
+    let bad = !sk || (cr && sk === cr) || RESERVED.some(w => w && sk.includes(w));
+    if (!bad) for (const g of adm.list.values()) if (grantLive(g) && g.p !== who && g.n && skel(g.n) === sk) { bad = true; break; }
+    return bad ? 'Райдер ' + String(who).slice(3, 7) : censor(n);
+  }
+  function rememberCreatorNick(n) { n = cleanNick(n); if (n && S().crNick !== n) { S().crNick = n; SaveSystem.save(); } }
+  // «я в игре»: подписано ключом устройства; ник над байком показываем только проверенным и не заглушённым
+  async function hbVerify(who, e) {
+    let ok = false, cr = false;
+    if (e.c && await verify('nick|' + who + '|' + e.n, e.c)) { ok = cr = true; rememberCreatorNick(e.n); }
+    else if (e.k && Math.abs(now() - e.ts) < 12 * 3600e3 && await verifyDev(e.k, `hb|${who}|${e.n}|${e.ts}`, e.ds)) {
+      const g = adm.list.get(who);
+      ok = (grantLive(g) && g.kx === e.k.x) || powBits(e.k, e.w) >= needBits();
+    }
+    e.ok = ok; e.dn = ok ? shownNick(who, e.n, cr) : '';
+    const g = st.ghosts.get(who); if (g) g.n = e.dn;
+    if (ok && e.k && !cr) autoKeyMute(who, e.k);
+    emit('counts');
+    return ok;
+  }
+  // старый мут (до обновления) был только на ID — как только увидим ключ устройства, создатель/админ перевешивает мут и на ключ
+  const autoUp = new Set();
+  function autoKeyMute(who, k) {
+    if (!(st.creator || amAdmin()) || !st.muted.has(who) || mutedKeys.has(kidOf(k)) || autoUp.has(who)) return;
+    autoUp.add(who); setTimeout(() => mute(who), 500);
+  }
+  let hbSig = null;
+  async function hbSign() {
+    const n = nick(), t = now();
+    if (hbSig && hbSig.n === n && hbSig.p === pid() && t - hbSig.ts < 60e3) return hbSig;
+    if (!devPriv) return null;
+    const ds = await devSign(`hb|${pid()}|${n}|${t}`);
+    hbSig = { n, p: pid(), ts: t, ds }; return hbSig;
+  }
+  async function lotPub(l) {
+    const n = nick(), m = { ...l, s: pid(), n };
+    if (devPriv) { m.k = devPub; m.w = powN(); m.ds = await devSign(`lot|${l.lid}|${pid()}|${l.b}|${l.price}|${l.ts}|${n}`); }
+    if (cli && cli.ok) cli.pub(`${BASE}/auc/lot/${l.lid}`, JSON.stringify(m), true);
+    return m;
+  }
   async function verifyDev(k, str, sig) {
     if (!subtle || !sig || !keyOk(k)) return false;
     try {
@@ -15303,11 +15374,13 @@ const Net = (() => {
     const list = [...maps.values()].map(e => ({ l: e.l, runs: e.runs, min: Math.round(e.sec / 60), players: e.players.size })).sort((a, b) => b.runs - a.runs || b.min - a.min);
     return { list, days: perDay.map(d => ({ k: d.k, runs: d.runs, players: d.players.size })).reverse(), players: players.size, runs: list.reduce((a, e) => a + e.runs, 0) };
   }
-  function heartbeat() {
+  async function heartbeat() {
+    if (!cli || !cli.ok) return;
+    const sg = st.creator ? null : await hbSign();
     if (!cli || !cli.ok) return;
     const s = typeof Game !== 'undefined' && Game.session;
     const d = S();
-    cli.pub(`${BASE}/hb/s${server()}`, JSON.stringify({ i: pid(), n: nick(), l: s && !s.demo ? s.locId : null, b: d.bike, look: Progression.bikeLook(d.bike), rl: d.rider, c: st.creator ? creatorSig : undefined, k: devPub || undefined, a: !st.creator && amAdmin() ? adminSig : undefined }));
+    cli.pub(`${BASE}/hb/s${server()}`, JSON.stringify({ i: pid(), n: nick(), ts: sg ? sg.ts : undefined, ds: sg ? sg.ds : undefined, w: sg ? powN() : undefined, l: s && !s.demo ? s.locId : null, b: d.bike, look: Progression.bikeLook(d.bike), rl: d.rider, c: st.creator ? creatorSig : undefined, k: devPub || undefined, a: !st.creator && amAdmin() ? adminSig : undefined }));
   }
   function tick(dt, s, mode) {
     mstTick(dt, s, mode);
@@ -15331,7 +15404,12 @@ const Net = (() => {
   function visibleGhosts(s) {
     const out = [];
     if (!server() || !s || s.demo) return out;
-    for (const g of st.ghosts.values()) if (g.l === s.locId && now() - g.rt < 3000) out.push(g);
+    for (const g of st.ghosts.values()) {
+      if (g.l !== s.locId || now() - g.rt >= 3000) continue;
+      const hb = st.hb[server()].get(g.id);
+      if (!hb || !hb.ok || (isMutedId(g.id) && !g.creator)) continue;
+      out.push(g);
+    }
     return out;
   }
   function drawGhosts(ctx, s, dt = 1 / 60) {
@@ -15464,12 +15542,20 @@ const Net = (() => {
   const lotOk = m => m && typeof m.lid === 'string' && /^VL-[A-Z0-9]{6}$/.test(m.s || '') && typeof m.b === 'string' && Motorcycle.BIKES.some(b => b.id === m.b) &&
     m.price >= AUC_MIN && m.price <= AUC_MAX && now() - (m.ts || 0) < AUC_MS;
   function aucSubs(c) { c.sub(`${BASE}/auc/lot/+`); c.sub(`${BASE}/auc/claim/+`); c.sub(`${BASE}/auc/sold/${pid()}/+`); c.sub(`${BASE}/gift/${pid()}/+`); }
-  function aucMsg(parts, topic, m) {
+  async function aucMsg(parts, topic, m) {
     if (parts[1] === 'lot') {
       const lid = parts[2];
       if (!m) { auc.lots.delete(lid); emit('auction'); return; }
       if (!lotOk(m) || m.lid !== lid) return;
-      m.n = cleanNick(m.n) || 'Райдер';
+      if (m.s !== pid()) {
+        // лот подписан ключом продавца; заглушённых не показываем
+        if (!keyOk(m.k) || st.muted.has(m.s) || mutedKeys.has(kidOf(m.k))) { if (auc.lots.delete(lid)) emit('auction'); return; }
+        const hk = hbKey(m.s); if (hk && hk.x !== m.k.x) return;
+        const g = adm.list.get(m.s);
+        if (!(grantLive(g) && g.kx === m.k.x) && powBits(m.k, +m.w) < GUARD.normal) return;
+        if (!await verifyDev(m.k, `lot|${m.lid}|${m.s}|${m.b}|${m.price}|${m.ts}|${cleanNick(m.n)}`, m.ds)) return;
+      }
+      m.n = m.s === pid() ? nick() : shownNick(m.s, m.n, false);
       auc.lots.set(lid, m); emit('auction');
       return;
     }
@@ -15486,7 +15572,7 @@ const Net = (() => {
         S().cash += lot.price; S().stats.auction = (S().stats.auction || 0) + lot.price;
         SaveSystem.save();
         AudioSystem.coin && AudioSystem.coin();
-        UI.toast(`Аукцион: ${cleanNick(m.n) || 'игрок'} купил ваш «${Motorcycle.byId(lot.b).name}» · +${fmt(lot.price)} ₽`, 5000);
+        UI.toast(`Аукцион: ${isMutedId(m.buyer) ? 'игрок' : shownNick(m.buyer, m.n, false)} купил ваш «${Motorcycle.byId(lot.b).name}» · +${fmt(lot.price)} ₽`, 5000);
         emit('cash'); emit('auction');
       }
       if (cli) cli.pub(topic, '', true);
@@ -15496,7 +15582,7 @@ const Net = (() => {
     // висящие лоты переотправляем (брокер мог потерять), просроченные — возвращаем в гараж
     for (const l of [...myLots()]) {
       if (now() - l.ts >= AUC_MS) { aucReturn(l); UI.toast(`Лот «${Motorcycle.byId(l.b).name}» не продан за ${AUC_DAYS} дней и вернулся в гараж`, 4000); }
-      else if (cli && cli.ok) cli.pub(`${BASE}/auc/lot/${l.lid}`, JSON.stringify({ ...l, s: pid(), n: nick() }), true);
+      else if (cli && cli.ok) lotPub(l);
     }
   }
   function aucReturn(l) {
@@ -15525,7 +15611,7 @@ const Net = (() => {
     if (d.bike === bikeId) d.bike = d.ownedBikes[0];
     SaveSystem.save();
     const pubL = { ...l, s: pid(), n: nick() };
-    cli.pub(`${BASE}/auc/lot/${l.lid}`, JSON.stringify(pubL), true);
+    lotPub(l);
     auc.lots.set(l.lid, pubL); emit('auction');
     return { ok: true, lot: l };
   }
@@ -15732,7 +15818,7 @@ const Net = (() => {
       if (now() - e.t > 13000) continue;
       const bd = badge.get(id) || {};
       const g = adm.list.get(id);
-      out.push({ pid: id, n: e.n || 'Райдер', sv: k, l: e.l, b: e.b, k: e.k, cr: !!bd.cr, ad: !bd.cr && (!!bd.ad || (isAdminPid(id) && !!e.k && g.kx === e.k.x)), t: e.t, muted: st.muted.has(id) });
+      out.push({ pid: id, n: e.n || 'Райдер', sv: k, l: e.l, b: e.b, k: e.k, cr: !!bd.cr, ad: !bd.cr && (!!bd.ad || (isAdminPid(id) && !!e.k && g.kx === e.k.x)), t: e.t, muted: isMutedId(id), unv: !e.ok });
     }
     return out.sort((a, b) => (!!b.me - !!a.me) || (!!b.cr - !!a.cr) || (!!b.ad - !!a.ad) || (a.sv || 9) - (b.sv || 9) || a.n.localeCompare(b.n));
   }
