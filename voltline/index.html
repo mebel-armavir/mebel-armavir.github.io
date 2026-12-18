@@ -8858,7 +8858,7 @@ const WheelieSystem = (() => {
     freshStats() {
       return {
         tricks: 0, flips: 0, perfect: 0, comboBest: 0, wheelieMax: 0, stoppieMax: 0, maxHeight: 0, counts: {},
-        wdist: 0, wtotal: 0, idealMax: 0, multMax: 1, switchMax: 0, saves: 0, wheelies: 0,
+        wdist: 0, wtotal: 0, wmPlain: 0, wmTrick: 0, idealMax: 0, multMax: 1, switchMax: 0, saves: 0, wheelies: 0,
         pose_oneHand: 0, pose_seatStand: 0, pose_bikeSurf: 0, pose_noHands: 0, pose_sideSaddle: 0, pose_kneeKnock: 0, pose_footOverBar: 0, pose_crisscross: 0, pose_brakeHand: 0
       };
     }
@@ -9028,6 +9028,8 @@ const WheelieSystem = (() => {
         const dx = Math.max(0, (b.x - r.lastX) * b.dir);
         r.lastX = b.x;
         r.dist += dx; r.t += dt;
+        // деньги за дистанцию: метры в станте — обычные и с трюком (платятся, даже если заезд закончился падением)
+        if (a) this.stats.wmTrick += dx; else this.stats.wmPlain += dx;
         const deg = p * DEG;
         const z = zoneOf(deg);
         this.zone = z;
@@ -12754,7 +12756,7 @@ const UI = (() => {
         <span class="why">${esc(why)}${d.record ? ' · новый рекорд' : ''}${d.rank >= 0 ? ` · ${d.rank + 1}-е место в таблице` : ''}</span></div>
       ${s.medal ? `<div class="res-medal"><i class="medal ${MEDAL[s.medal]}"></i><b>${MEDAL_RU[s.medal]}</b>${d.newMedal ? '<span>новая медаль</span>' : ''}</div>` : ''}
       <div class="res-grid">${rows.map(([a, b]) => `<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>
-      <div class="res-rew"><div><small>Заработано</small><b>+${money(r.cash)}</b></div><div><small>Опыт</small><b>+${fmt(r.xp)}</b></div>
+      <div class="res-rew"><div><small>Заработано</small><b>+${money(r.cash)}</b>${r.distCash ? `<small>из них за ${fmt(Math.round((st.wmPlain || 0) + (st.wmTrick || 0)))} м станта: +${money(r.distCash)}</small>` : ''}</div><div><small>Опыт</small><b>+${fmt(r.xp)}</b></div>
         <div class="res-lvl"><small>Уровень ${r.levelAfter}${r.levelAfter > r.levelBefore ? ' · новый уровень!' : ''}</small><i><em id="res-bar" style="width:0%"></em></i></div></div>
       ${r.unlocks.length ? `<div class="res-unl"><small>Открыто</small><p>${r.unlocks.slice(0, 10).map(esc).join(' · ')}</p></div>` : ''}
       <div class="row end"><button class="btn ghost" data-a="menu">Меню</button><button class="btn primary" data-a="retry">Ещё раз</button></div></div>`;
@@ -15967,14 +15969,16 @@ const Game = (() => {
   const TIERS = [
     { name: 'Ультра 4K', dpr: 3, maxPx: 8.4e6, rs: 2.4, q: 'high' },   // 3840×2160 — только мощные компьютеры
     { name: 'Высокое', dpr: 2, maxPx: 4.2e6, rs: 2, q: 'high' },
-    { name: 'Высокое−', dpr: 1.5, maxPx: 2.6e6, rs: 1.5, q: 'high' },
-    { name: 'Среднее', dpr: 1.25, maxPx: 1.9e6, rs: 1.25, q: 'medium' },
-    { name: 'Среднее−', dpr: 1, maxPx: 1.3e6, rs: 0.9, q: 'medium' },
-    { name: 'Низкое', dpr: 0.8, maxPx: 8.5e5, rs: 0.8, q: 'low' },
-    { name: 'Минимальное', dpr: 0.62, maxPx: 5.2e5, rs: 0.62, q: 'low', bgHalf: true, lite: true }
+    // при нехватке мощности сначала выключаем эффекты и упрощаем детали, а чёткость (разрешение) снижаем в последнюю очередь:
+    // на телефоне экран маленький — даже 2 пикселя на точку стоят недорого, а «мыло» видно сразу
+    { name: 'Высокое−', dpr: 2, maxPx: 3.6e6, rs: 2, q: 'medium' },
+    { name: 'Среднее', dpr: 2, maxPx: 3.0e6, rs: 1.6, q: 'medium' },
+    { name: 'Среднее−', dpr: 1.6, maxPx: 2.2e6, rs: 1.3, q: 'low' },
+    { name: 'Низкое', dpr: 1.3, maxPx: 1.5e6, rs: 1.1, q: 'low' },
+    { name: 'Минимальное', dpr: 1, maxPx: 1.0e6, rs: 1, q: 'low', bgHalf: true, lite: true }
   ];
   const FIXED = { ultra: 0, high: 1, medium: 3, low: 5, min: 6 };
-  const PERF_KEY = 'voltline.perf3';
+  const PERF_KEY = 'voltline.perf4';   // новая лестница качества — все начинают заново, с чёткой картинки
   const auto = { tier: null, minT: 0, maxT: TIERS.length - 1, sum: 0, n: 0, t: 0, settle: 1.5, good: 0, prev: null, from: null, lock: 0, up: 0 };
   function guessTier() {
     try { const m = JSON.parse(localStorage.getItem(PERF_KEY) || 'null'); if (m && m.tier >= 0 && m.tier < TIERS.length) return m.tier; } catch (e) { /* */ }
@@ -15989,7 +15993,7 @@ const Game = (() => {
     // новые iPhone/iPad (iOS 16+) и мощные Android тянут больше — начинаем со «Среднего», дальше игра поднимет сама
     const iosV = (/OS (\d+)_/.exec(ua) || [])[1] | 0, modernIOS = ios && (iosV >= 16 || /Macintosh/.test(ua));
     const strongAnd = /Android/i.test(ua) && cores >= 8 && mem >= 6;
-    if (ios || /Android|Mobile/i.test(ua)) t = Math.max(t, modernIOS || strongAnd ? 3 : 4);
+    if (ios || /Android|Mobile/i.test(ua)) t = Math.max(t, modernIOS || strongAnd ? 2 : 3);
     if (ios && /OS (9|10|11|12|13|14|15)_/.test(ua)) t = Math.max(t, 5);
     if (/Android [4-8]\b/.test(ua)) t = Math.max(t, 5);
     return t;
@@ -16049,7 +16053,7 @@ const Game = (() => {
     P = calcP(isWh(sess));
     DETAIL.q = T.q; DETAIL.lite = !!T.lite;
     if (sess) { sess.world.setView(W, H, P, dpr, T.q, T.rs, T.bgHalf); sess.world.lite = !!T.lite; }
-    GFX.main = canvas; GFX.lod = tierIdx() >= 5 ? 2 : tierIdx() >= 2 ? 1 : 0; GFX.nsmooth = tierIdx() >= 5;
+    GFX.main = canvas; GFX.lod = tierIdx() >= 5 ? 2 : tierIdx() >= 2 ? 1 : 0; GFX.nsmooth = tierIdx() >= 6;
     document.body.classList.toggle('lowfx', T.q !== 'high');
     UI.onResize && UI.onResize(W, H);
   }
@@ -16605,8 +16609,12 @@ const Game = (() => {
     T.wheelieMax = Math.max(T.wheelieMax, st.wheelieMax); T.stoppieMax = Math.max(T.stoppieMax, st.stoppieMax); T.maxHeight = Math.max(T.maxHeight, st.maxHeight);
     for (const k in st.counts) T.counts[k] = (T.counts[k] || 0) + st.counts[k];
     if (s.mode === 'tutorial' && reason === 'tutorial') extraCash += 500;
+    // за каждые 1000 м станта: обычного — 30 ₽, с трюками — 50 ₽
+    const distCash = s.wh && s.mode !== 'tutorial' ? Math.round((st.wmPlain || 0) * 0.03 + (st.wmTrick || 0) * 0.05) : 0;
+    extraCash += distCash;
     if (s.wh) { S.best.wdist = Math.max(S.best.wdist || 0, st.wdist || 0); T.wdist = Math.max(T.wdist || 0, st.wdist || 0); T.wtotal = (T.wtotal || 0) + (st.wtotal || 0); }
     const reward = Progression.award(score, { cash: extraCash, xp: extraCash });
+    reward.distCash = distCash;
     SaveSystem.save();
     AudioSystem.silenceEngine();
     mode = 'results';
