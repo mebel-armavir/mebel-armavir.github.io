@@ -12371,10 +12371,11 @@ const UI = (() => {
     if (al) {
       const L = Net.admins(cr).filter(g => cr || g.live);
       al.innerHTML = L.length ? `<div class="gf-log adm-list"><small>${cr ? `Список админов: включено ${L.filter(g => g.live).length} из ${L.length}` : 'Админы игры'}</small>${L.map(g => `<div class="${g.live ? 'ok' : 'off'}">
-          <i class="dot ${g.online ? 'on' : ''}" title="${g.online ? 'в игре' : 'не в игре'}"></i><b>${esc(g.n || 'Райдер')}</b><code>${esc(g.p)}</code><span>${g.live ? '✓ админка включена' + (g.u ? ' · ' + leftText(g.u) : '') : g.off ? 'выключена' : 'срок истёк'}</span>
-          ${cr ? `<span class="pl-act">${g.live ? `<button class="btn ghost sm" data-revoke="${esc(g.p)}">Выключить</button>` : `<button class="btn primary sm" data-regrant="${esc(g.p)}">Включить</button>`}</span>` : ''}</div>`).join('')}</div>`
+          <i class="dot ${g.online ? 'on' : ''}" title="${g.online ? 'в игре' : 'не в игре'}"></i><b>${esc(g.n || 'Райдер')}</b><code>${esc(g.p)}</code><span>${g.pend ? '⏳ выдастся, когда зайдёт в игру' : g.live ? '✓ админка включена' + (g.u ? ' · ' + leftText(g.u) : '') : g.off ? 'выключена' : 'срок истёк'}</span>
+          ${cr ? `<span class="pl-act">${g.pend ? `<button class="btn ghost sm" data-unpend="${esc(g.p)}">Отменить</button>` : g.live ? `<button class="btn ghost sm" data-revoke="${esc(g.p)}">Выключить</button>` : `<button class="btn primary sm" data-regrant="${esc(g.p)}">Включить</button>`}</span>` : ''}</div>`).join('')}</div>`
         : `<p class="muted">${cr ? 'Админов пока нет. Впишите ID игрока выше и нажмите «Выдать админку».' : 'Других админов пока нет.'}</p>`;
       al.querySelectorAll('[data-regrant]').forEach(b => b.onclick = () => grantAdm(b.dataset.regrant));
+      al.querySelectorAll('[data-unpend]').forEach(b => b.onclick = async () => { await Net.grantAdmin(b.dataset.unpend, -1); toast('Отменено', 1400); renderPeople(); });
       al.querySelectorAll('[data-revoke]').forEach(b => b.onclick = () => revokeAdm(b.dataset.revoke));
     }
   }
@@ -12400,7 +12401,7 @@ const UI = (() => {
   // выдать / включить админку — сразу навсегда, без выбора срока
   async function grantAdm(id) {
     const r = await Net.grantAdmin(id, 0);
-    toast(r.ok ? `Админка выдана: ${String(id).toUpperCase()}` + (r.sent ? '' : ' (отправится, когда появится связь)') : r.msg, 2600);
+    toast(!r.ok ? r.msg : r.pend ? `Игрока ${String(id).toUpperCase()} сейчас нет в игре — админка выдастся сама, как только он зайдёт (пока у вас открыта игра)` : `Админка выдана: ${String(id).toUpperCase()}` + (r.sent ? '' : ' (отправится, когда появится связь)'), r.pend ? 5000 : 2600);
     renderPeople();
     return r;
   }
@@ -12436,7 +12437,7 @@ const UI = (() => {
         <select id="gf-item" class="txt"></select><input id="gf-sum" class="txt" type="number" min="1" max="1000000000" inputmode="numeric" placeholder="Сколько ₽"><button class="btn primary" id="gf-go">Подарить</button></div>
       <div id="gf-list"></div>
       <h3>Админы</h3>
-      <p class="muted">Впишите ID игрока и нажмите «Выдать админку» — она включится сразу и навсегда. Выключить — кнопка «Выключить» в списке и подтверждение. Админ видит список игроков, заглушает нарушителей в чате, у него синяя метка «АДМИН». Игрок должен хотя бы раз зайти в игру онлайн, пока у вас открыта админка.</p>
+      <p class="muted">Впишите ID игрока и нажмите «Выдать админку» — она включится сразу и навсегда. Выключить — кнопка «Выключить» в списке и подтверждение. Админ видит список игроков, заглушает нарушителей в чате, у него синяя метка «АДМИН». Если игрока сейчас нет в игре — админка выдастся сама, как только он зайдёт (пока у вас открыта игра).</p>
       <div class="gift-row"><input id="ad-pid" class="txt" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ID игрока, VL-…" maxlength="9"><button class="btn primary" id="ad-go">Выдать админку</button></div>
       <div id="ad-list"></div>
       <h3>Защита чата</h3>
@@ -15274,7 +15275,7 @@ const Net = (() => {
     }
     e.ok = ok; e.dn = ok ? shownNick(who, e.n, cr) : '';
     const g = st.ghosts.get(who); if (g) g.n = e.dn;
-    if (ok && e.k && !cr) autoKeyMute(who, e.k);
+    if (ok && e.k && !cr) { autoKeyMute(who, e.k); if (st.creator) seenKey(who, e.k); }
     emit('counts');
     return ok;
   }
@@ -15902,6 +15903,19 @@ const Net = (() => {
     else if (cat === 'bike') { v.ownedBikes = v.ownedBikes || []; if (!v.ownedBikes.includes(id)) v.ownedBikes.push(id); }
     else if (cat) { v.owned = v.owned || {}; const o = v.owned[cat] = v.owned[cat] || []; if (!o.includes(id)) o.push(id); }
   }
+  // создатель запоминает ключ устройства каждого игрока, которого видел (первый ключ — главный),
+  // поэтому админку можно выдать и тому, кого сейчас нет в игре
+  const admPend = () => { const d = S(); if (!Array.isArray(d.admPend)) d.admPend = []; return d.admPend; };
+  function seenKey(who, k) {
+    const d = S(), m = d.seenKeys = d.seenKeys || {};
+    if (!m[who]) {
+      m[who] = { x: k.x, y: k.y, t: now() };
+      const ids = Object.keys(m); if (ids.length > 3000) { ids.sort((a, b) => m[a].t - m[b].t); for (const id of ids.slice(0, ids.length - 3000)) delete m[id]; }
+      SaveSystem.save();
+    } else if (m[who].x === k.x) m[who].t = now();
+    const P = admPend(), i = P.indexOf(who);
+    if (i >= 0 && m[who].x === k.x) { P.splice(i, 1); SaveSystem.save(); grantAdmin(who, 0).then(r => { if (r.ok) UI.toast(`Игрок ${who} зашёл в игру — админка выдана`, 4000); }); }
+  }
   const admLog = () => { const d = S(); if (!Array.isArray(d.admGrants)) d.admGrants = []; return d.admGrants; };
   function admRepublish() { if (!cli || !cli.ok) return; for (const g of admLog()) if (g.u === -1 || grantLive(g) || now() - g.ts < 30 * 864e5) cli.pub(`${BASE}/adm/${g.p}`, JSON.stringify(g), true); }
   // выдать (dur — мс, 0 — навсегда) или снять (dur = -1) админку игроку
@@ -15910,9 +15924,14 @@ const Net = (() => {
     who = String(who || '').trim().toUpperCase();
     if (!/^VL-[A-Z0-9]{6}$/.test(who)) return { ok: false, msg: 'ID игрока выглядит так: VL-ABC234' };
     if (who === pid()) return { ok: false, msg: 'Вы и так создатель' };
-    const p = playerInfo(who), old = adm.list.get(who);
-    const k = (p && p.k) || (old && old.kx ? { x: old.kx, y: old.ky } : null);
-    if (dur !== -1 && !k) return { ok: false, msg: 'Игрок должен быть в игре онлайн хотя бы раз, пока открыта админка, — нужен ключ его устройства' };
+    const p = playerInfo(who), old = adm.list.get(who), sk = (S().seenKeys || {})[who];
+    const k = (old && old.kx ? { x: old.kx, y: old.ky } : null) || (sk ? { x: sk.x, y: sk.y } : null) || hbKey(who);
+    if (dur === -1) { const P = admPend(), i = P.indexOf(who); if (i >= 0) { P.splice(i, 1); SaveSystem.save(); emit('admins'); if (!old) return { ok: true, pend: false }; } }
+    if (dur !== -1 && !k) {
+      // игрока ещё не видели — выдадим сами, как только он зайдёт в игру
+      const P = admPend(); if (!P.includes(who)) P.push(who); SaveSystem.save(); emit('admins');
+      return { ok: true, pend: true };
+    }
     const g = { p: who, u: dur === -1 ? -1 : dur > 0 ? now() + dur : 0, ts: Math.max(now(), ((old && old.ts) || 0) + 1), n: (p && p.n) || (old && old.n) || '', kx: k ? k.x : '', ky: k ? k.y : '' };
     g.sig = await sign(admStr(g));
     adm.list.set(who, g);
@@ -15926,6 +15945,7 @@ const Net = (() => {
     const m = new Map();
     for (const g of admLog()) m.set(g.p, g);
     for (const [p, g] of adm.list) if (!m.has(p) || m.get(p).ts < g.ts) m.set(p, g);
+    if (all) for (const p of admPend()) if (!m.has(p) || m.get(p).u === -1) m.set(p, { p, u: -1, ts: 1, n: '', pend: true });
     return [...m.values()].filter(g => all || g.u !== -1).map(g => ({ ...g, off: g.u === -1, live: g.u !== -1 && grantLive(g), online: g.p === pid() || !!playerInfo(g.p) })).sort((a, b) => (b.live - a.live) || (b.ts - a.ts));
   }
   // кто сейчас в игре: все, от кого был heartbeat за последние ~13 с, на любом сервере (0 — в меню, без сервера)
