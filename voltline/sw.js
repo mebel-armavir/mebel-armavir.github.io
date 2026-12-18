@@ -1,7 +1,7 @@
 // Вольтлайн — офлайн-режим. Игра сохраняется в памяти телефона и запускается без интернета.
 // Страница: сначала из сети (чтобы всегда была свежая версия), без сети — из сохранённой копии.
 // Шрифты: из сохранённой копии, в фоне обновляются.
-const CACHE = 'voltline-v8';
+const CACHE = 'voltline-v9';
 const PAGE = new URL('./', self.location).href;
 // иконка и описание приложения для установки на экран «Домой»
 const ASSETS = ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'].map(f => new URL(f, self.location).href);

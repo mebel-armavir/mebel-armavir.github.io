@@ -11058,6 +11058,8 @@ const SaveSystem = (() => {
     try { const d = migrate(merge(defaults(), obj)); clearTimeout(pending); localStorage.setItem(KEY, JSON.stringify(d)); data = d; return true; } catch (e) { return false; }
   }
   function saveNow() { clearTimeout(pending); try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { available = false; } }
+  // закрыли / перезагрузили вкладку сразу после покупки — сохраняем, не дожидаясь таймера
+  try { addEventListener('pagehide', () => { if (pending) saveNow(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && pending) saveNow(); }); } catch (e) { /* */ }
   function wipe() { clearTimeout(pending); data = defaults(); try { localStorage.removeItem(KEY); } catch (e) { /* */ } }
   return { load, save, saveNow, reset, replace, wipe, get data() { return data; }, get available() { return available; } };
 })();
@@ -12393,7 +12395,7 @@ const UI = (() => {
       : '<p class="muted">Заездов за неделю пока нет.</p>'}`;
   }
   function revokeAdm(id) {
-    confirmBox('Выключить админку?', `Игрок ${id} перестанет быть админом сразу у всех. Включить обратно можно в любой момент в списке админов.`, async () => { const r = await Net.grantAdmin(id, -1); toast(r.ok ? 'Админка выключена' : r.msg, 2000); renderPeople(); }, 'Да, выключить');
+    confirmBox('Выключить админку?', `Игрок ${id} перестанет быть админом сразу у всех. Всё, что он получил за время админки (деньги, транспорт, вещи, уровень), пропадёт — у него вернётся то, что было в момент выдачи. Включить обратно можно в любой момент в списке админов.`, async () => { const r = await Net.grantAdmin(id, -1); toast(r.ok ? 'Админка выключена' : r.msg, 2000); renderPeople(); }, 'Да, выключить');
   }
   // выдать / включить админку — сразу навсегда, без выбора срока
   async function grantAdm(id) {
@@ -12405,6 +12407,7 @@ const UI = (() => {
   function panelAdmin() {
     panel.innerHTML = `<h2>Панель админа</h2>
       <p class="muted">Создатель выдал вам админку. В чате и над байком у вас синяя метка «АДМИН». Вы можете заглушать нарушителей в чате — у всех игроков сразу.</p>
+      <p class="muted warn">Важно: всё, что вы получите, пока вы админ (деньги, транспорт, вещи, прокачка, уровень), пропадёт, если админку снимут, — игра вернётся к тому, что было в момент выдачи. Подарки и покупки от создателя останутся.</p>
       <h3>Защита чата</h3>
       <p class="muted">Заглушённый игрок не сможет писать даже с нового ID: мут вешается и на ID, и на устройство. Если нарушитель всё равно заходит снова и снова с новых ID — включите усиленную защиту: каждому новому ID придётся ждать перед первым сообщением. Игроки, которые давно в игре, пишут сразу.</p>
       <div class="row wrap" id="cg-box"></div>
@@ -15589,6 +15592,7 @@ const Net = (() => {
     if (!(cash > 0 && cash <= 1e9)) return { ok: false, msg: 'Код недействителен' };
     S().usedCodes.push(nonce);
     S().cash += cash; S().stats.bought = (S().stats.bought || 0) + cash;
+    snapAdd(null, null, cash);
     SaveSystem.save();
     AudioSystem.coin && AudioSystem.coin();
     UI.toast(`${auto === 'gift' ? 'Подарок от создателя: ' : auto ? 'Оплата подтверждена! ' : ''}+${fmt(cash)} ₽ на счёт`, 4200);
@@ -15781,6 +15785,7 @@ const Net = (() => {
     else if (Progression.CATALOG[cat] && Progression.CATALOG[cat].some(x => x.id === id)) { const o = d.owned[cat] = d.owned[cat] || []; if (!o.includes(id)) o.push(id); }
     else return { ok: false, msg: 'Неизвестная вещь' };
     d.usedCodes.push(nonce);
+    snapAdd(cat, id, 0);
     SaveSystem.save();
     AudioSystem.coin && AudioSystem.coin();
     UI.toast(`Подарок от создателя: ${giftName(cat, id)}${cat === 'bike' ? ' — уже в гараже' : ''}`, 5000);
@@ -15860,7 +15865,42 @@ const Net = (() => {
       if (now2 !== was) emit('creator');
     }
     for (const [w, pm] of [...pendMute]) if (pm.by === who) onMsg(`${BASE}/mute/${w}`, JSON.stringify(pm), true);
+    if (who === pid()) admCheck();
     emit('admins');
+  }
+  // Всё, что игрок получил, пока был админом (деньги, транспорт, вещи, прокачка, уровень), — временное.
+  // В момент выдачи запоминаем, что у него было; если создатель снял админку (или кончился срок) —
+  // возвращаем всё как было. Подарки и оплаченные покупки от создателя за это время сохраняются.
+  const SNAP_KEYS = ['cash', 'xp', 'level', 'ownedBikes', 'bike', 'owned', 'bikeLooks', 'bikeState', 'rider', 'aucLots'];
+  const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+  function admCheck() {
+    if (st.creator) return;
+    const d = S(), me = adm.list.get(pid());
+    if (amAdmin()) {
+      if (!d.admSnap) { d.admSnap = { g: me.ts, ts: now(), v: Object.fromEntries(SNAP_KEYS.map(k => [k, clone(d[k])])) }; SaveSystem.save(); }
+      return;
+    }
+    const sn = d.admSnap;
+    if (!sn || !me) return;   // запись ещё не пришла — ничего не трогаем
+    const revoked = (me.u === -1 && me.ts > sn.g) || (me.u > 0 && me.u <= now() && me.ts >= sn.g);
+    if (!revoked) return;
+    const v = sn.v, before = new Set(((v.aucLots || [])).map(l => l.lid));
+    for (const l of myLots()) if (!before.has(l.lid)) { auc.lots.delete(l.lid); if (cli && cli.ok) cli.pub(`${BASE}/auc/lot/${l.lid}`, '', true); }
+    for (const k of SNAP_KEYS) if (v[k] !== undefined) d[k] = clone(v[k]);
+    if (!Array.isArray(d.ownedBikes) || !d.ownedBikes.length) d.ownedBikes = ['mira'];
+    if (!d.ownedBikes.includes(d.bike)) d.bike = d.ownedBikes[0];
+    delete d.admSnap;
+    SaveSystem.save();
+    UI.toast('Админку сняли — всё, что было получено за время админки, отменено', 6000);
+    emit('cash'); emit('auction'); emit('creator');
+  }
+  // подарок или оплата от создателя, полученные во время админки, не пропадут при снятии
+  function snapAdd(cat, id, cash) {
+    const sn = S().admSnap; if (!sn) return;
+    const v = sn.v;
+    if (cash) v.cash = (+v.cash || 0) + cash;
+    else if (cat === 'bike') { v.ownedBikes = v.ownedBikes || []; if (!v.ownedBikes.includes(id)) v.ownedBikes.push(id); }
+    else if (cat) { v.owned = v.owned || {}; const o = v.owned[cat] = v.owned[cat] || []; if (!o.includes(id)) o.push(id); }
   }
   const admLog = () => { const d = S(); if (!Array.isArray(d.admGrants)) d.admGrants = []; return d.admGrants; };
   function admRepublish() { if (!cli || !cli.ok) return; for (const g of admLog()) if (g.u === -1 || grantLive(g) || now() - g.ts < 30 * 864e5) cli.pub(`${BASE}/adm/${g.p}`, JSON.stringify(g), true); }
@@ -15969,6 +16009,7 @@ const Net = (() => {
     await devInit();
     muteRestore();
     setInterval(powTick, 700);
+    setInterval(admCheck, 30e3);   // срок админки мог закончиться
     let d = null;
     try {
       const m = /[#&]creator=([A-Za-z0-9_-]{40,50})/.exec(location.hash || '');
