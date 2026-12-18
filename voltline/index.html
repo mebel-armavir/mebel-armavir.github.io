@@ -8207,10 +8207,11 @@ const ScoreSystem = (() => {
     // returns the value that was added
     add(def, base) {
       const same = this.tricks.filter(t => t === def.id).length;
-      const val = Math.round(base * VARIETY[Math.min(same, 3)] / 5) * 5;
+      // один и тот же трюк по кругу: после 8 повторов очков и множителя за него больше нет
+      const val = same >= 8 ? 0 : Math.round(base * VARIETY[Math.min(same, 3)] / 5) * 5;
       this.tricks.push(def.id);
       this.pot += val;
-      this.mult = Math.min(MAX_MULT, this.mult + def.mult * (same ? 0.4 : 1));
+      this.mult = Math.min(MAX_MULT, this.mult + (same >= 4 ? 0 : def.mult * (same ? 0.4 : 1)));
       this.idle = 0;
       return { val, same };
     }
@@ -8341,6 +8342,7 @@ const TrickSystem = (() => {
       this.reset();
     }
     reset() {
+      this.stillT = 0; this.still = false;
       this.state = 'ground'; this.stateT = 0; this.airT = 0; this.time = 0;
       this.pose = null;
       this.cont = {}; this.locks = {};
@@ -8503,6 +8505,9 @@ const TrickSystem = (() => {
       if (this.crashed) return;
 
       const speed = Math.abs(b.fwdSpeed);
+      // стоя на месте очки не копятся (бернаут на месте — только первые секунды)
+      if (st !== 'air' && speed < 1) this.stillT += dt; else if (speed > 2 || st === 'air') this.stillT = 0;
+      this.still = this.stillT > 6;
       this.stats.distance = Math.max(this.stats.distance, b.x);
       if (this.special && !this.special.holding) {
         this.special.t += dt;
@@ -8562,7 +8567,7 @@ const TrickSystem = (() => {
 
       this.updateYaw(dt, b, st);
 
-      const busy = st === 'air' || st === 'wheelie' || st === 'stoppie' || !!this.pose || !!this.spin || Object.keys(this.cont).length > 0;
+      const busy = !this.still && (st === 'air' || st === 'wheelie' || st === 'stoppie' || !!this.pose || !!this.spin || Object.keys(this.cont).length > 0);
       if (this.combo.tick(dt, busy)) this.bank();
     }
 
@@ -8630,7 +8635,8 @@ const TrickSystem = (() => {
         if (!this.isUnlocked(def)) { if (!this.locks[id] || this.time - this.locks[id] > 4) { this.lockedMsg(def); this.locks[id] = this.time; } return; }
         if (!c) { this.cont[id] = { t: 0, pts: 0, off: 0 }; return; }
         c.t += dt; c.off = 0;
-        c.pts += def.pps * dt * mul;
+        // на месте очки идут только первые 6 с; любой непрерывный трюк приносит очки максимум 40 с подряд
+        if (!this.still && c.t <= 40) c.pts += def.pps * dt * mul;
         const S = this.stats;
         if (id === 'wheelie') S.wheelieMax = Math.max(S.wheelieMax, c.t);
         if (id === 'highWheelie') S.highMax = Math.max(S.highMax, c.t);
@@ -8662,7 +8668,8 @@ const TrickSystem = (() => {
     register(id, pts = null, mulExtra = 1, dur = 0) {
       const def = T[id];
       if (!def || !this.isUnlocked(def)) return;
-      const base = (pts != null ? pts : def.pts || 0) * mulExtra * this.bikeMul;
+      if (this.still && id !== 'burnout') return;
+      const base = (pts != null ? pts : def.pts || 0) * Math.min(mulExtra, 4) * this.bikeMul;
       const { val, same } = this.combo.add(def, base);
       this.stats.tricks++;
       this.stats.counts[id] = (this.stats.counts[id] || 0) + 1;
@@ -8930,13 +8937,16 @@ const WheelieSystem = (() => {
     }
     doSwitch() {
       const sw = this.swap;
+      // смена ног занимает время: нажатия чаще, чем раз в 0,7 с, не считаются (раньше спамом кнопки набирались миллионы)
+      if (this.clock - (sw.last || -9) < 0.7) return;
+      sw.last = this.clock;
       sw.n = sw.t > 0 ? sw.n + 1 : 1;
       sw.t = 2.6;
       sw.anim = 0.34;
-      const inW = this.state === 'wheelie';
-      const p = inW ? Math.round(TRICKS.switch.pts * sw.n * this.combo.mult) : 0;
+      const inW = this.state === 'wheelie' && (this.mv || 0) > 0.5;
+      const p = inW ? Math.round(TRICKS.switch.pts * Math.min(sw.n, 3) * this.combo.mult) : 0;
       sw.pts += p;
-      if (this.run) { this.run.pts += p; this.run.tricks++; this.flowAdd(0.18); }
+      if (this.run && inW) { this.run.pts += p; this.run.tricks++; if (sw.n <= 3) this.flowAdd(0.18); }
       this.stats.switchMax = Math.max(this.stats.switchMax, sw.n);
       this.count('switch');
       if (!sw.line) sw.line = 'sw' + (++this.feedId);
@@ -9025,6 +9035,12 @@ const WheelieSystem = (() => {
       if (sw.t > 0) { sw.t -= dt; if (sw.t <= 0) { sw.n = 0; sw.pts = 0; sw.line = null; } }
       if (sw.anim > 0) sw.anim -= dt;
 
+      // очки за время (позы, скрейп, баланс) — только на ходу: стоя на месте очки не копятся
+      const spd = Math.abs(b.vx || 0);
+      if (spd < 1) this.stillT = (this.stillT || 0) + dt; else if (spd > 2) this.stillT = 0;
+      const mv = (this.stillT || 0) > 2.5 ? 0 : clamp((spd - 0.5) / 3, 0, 1);
+      this.mv = mv;
+      this.saveCd = Math.max(0, (this.saveCd || 0) - dt);
       // вилли
       if (this.state === 'wheelie') {
         if (!this.run) this.startRun(b);
@@ -9039,27 +9055,31 @@ const WheelieSystem = (() => {
         this.zone = z;
         const mul = this.combo.mult * (this.tc ? 1 : 1.5);
         r.pts += dx * 3 * z.mul * mul;
-        if (z.id === 'ideal') { r.idealT += dt; r.idealRun += dt; this.stats.idealMax = Math.max(this.stats.idealMax, r.idealRun); this.flowAdd(dt / 4.5); }
-        else { r.idealRun = 0; if (z.id !== 'low') this.flowAdd(dt / 9); }
+        if (z.id === 'ideal') { r.idealT += dt; r.idealRun += dt; this.stats.idealMax = Math.max(this.stats.idealMax, r.idealRun); this.flowAdd(dt / 4.5 * mv); }
+        else { r.idealRun = 0; if (z.id !== 'low') this.flowAdd(dt / 9 * mv); }
         r.maxDeg = Math.max(r.maxDeg, deg);
         if (a) {
           a.wt += dt;
-          const v = a.def.pts * dt * mul;
+          const v = a.def.pts * dt * mul * mv;
           a.pts += v; r.pts += v;
         }
         // спасение тормозом
+        // (не чаще раза в 6 с и только на ходу — иначе качелями «вверх-вниз» можно накручивать очки)
         if (deg > 74 && this.ctrl && this.ctrl.brakeR > 0) this.saveArm = true;
         if (this.saveArm && deg < 58) {
           this.saveArm = false;
+          if (this.saveCd > 0 || mv < 0.5) { /* без очков */ } else {
+          this.saveCd = 6;
           const v = Math.round(300 * this.combo.mult);
           r.pts += v; this.stats.saves++;
           this.feed('Спасение тормозом', v, 'save');
           this.emit({ type: 'trick', id: 'save', diff: 3 });
+          }
         }
         // хвост на асфальте — это «12 часов» со скрейпом, а не падение
         if (b.tailDown) {
           r.scrapeT += dt;
-          const v = 120 * dt * mul;
+          const v = 120 * dt * mul * mv;
           r.scrapePts += v; r.pts += v;
           this.stats.scrapeMax = Math.max(this.stats.scrapeMax || 0, r.scrapeT);
         } else if (r.scrapeT > 0) this.endScrape(r);
@@ -12055,8 +12075,8 @@ const UI = (() => {
         <canvas id="auc-pv"></canvas>
         <div>
           <label class="auc-f"><span>Транспорт</span><select id="auc-b" class="txt">${own.map(id => `<option value="${id}" ${id === aucSel ? 'selected' : ''}>${esc(Motorcycle.byId(id).name)} · ${esc(Motorcycle.byId(id).cat)}</option>`).join('')}</select></label>
-          <p class="muted">Прокачка: ${upgText(upg)}. В магазине новый стоит ${money(sd.price)}.</p>
-          <label class="auc-f"><span>Цена, ₽</span><input id="auc-p" class="txt" type="number" min="1000" max="1000000000" step="100" value="${hint}"></label>
+          <p class="muted">Прокачка: ${upgText(upg)}. В магазине новый стоит ${money(sd.price)}. Цена на аукционе — до ${money(Net.aucCap(sd.id))}.</p>
+          <label class="auc-f"><span>Цена, ₽</span><input id="auc-p" class="txt" type="number" min="1000" max="${Net.aucCap(sd.id)}" step="100" value="${Math.min(hint, Net.aucCap(sd.id))}"></label>
           <button class="btn primary" id="auc-go" ${online && own.length > 1 ? '' : 'disabled'}>Выставить на аукцион</button>
           ${own.length > 1 ? '' : '<p class="muted">Нужно минимум два транспорта в гараже: на чём-то же надо ездить.</p>'}
         </div>
@@ -15638,8 +15658,10 @@ const Net = (() => {
   const AUC_DAYS = 7, AUC_MS = AUC_DAYS * 864e5, AUC_MIN = 1000, AUC_MAX = 1e9;
   const auc = { lots: new Map(), claims: new Map(), busy: new Set() };
   const myLots = () => { const d = S(); if (!Array.isArray(d.aucLots)) d.aucLots = []; return d.aucLots; };
+  // цена лота — не дороже двух цен транспорта в магазине: иначе через аукцион (и поддельную «продажу») можно было накачать миллиарды
+  const aucCap = id => { const d = Motorcycle.BIKES.find(b => b.id === id); return Math.min(AUC_MAX, Math.max(5000, Math.round(((d && d.price) || 0) * 2 / 100) * 100)); };
   const lotOk = m => m && typeof m.lid === 'string' && /^VL-[A-Z0-9]{6}$/.test(m.s || '') && typeof m.b === 'string' && Motorcycle.BIKES.some(b => b.id === m.b) &&
-    m.price >= AUC_MIN && m.price <= AUC_MAX && now() - (m.ts || 0) < AUC_MS;
+    m.price >= AUC_MIN && m.price <= aucCap(m.b) && now() - (m.ts || 0) < AUC_MS;
   function aucSubs(c) { c.sub(`${BASE}/auc/lot/+`); c.sub(`${BASE}/auc/claim/+`); c.sub(`${BASE}/auc/sold/${pid()}/+`); c.sub(`${BASE}/gift/${pid()}/+`); }
   async function aucMsg(parts, topic, m) {
     if (parts[1] === 'lot') {
@@ -15668,6 +15690,7 @@ const Net = (() => {
       if (i >= 0) {
         const lot = mine[i];
         mine.splice(i, 1);
+        lot.price = Math.min(lot.price, aucCap(lot.b));
         S().cash += lot.price; S().stats.auction = (S().stats.auction || 0) + lot.price;
         SaveSystem.save();
         AudioSystem.coin && AudioSystem.coin();
@@ -15702,7 +15725,7 @@ const Net = (() => {
     if (!cli || !cli.ok) return { ok: false, msg: 'Нет связи с сервером — аукцион работает только онлайн' };
     if (!d.ownedBikes.includes(bikeId)) return { ok: false, msg: 'Этого транспорта нет в гараже' };
     if (d.ownedBikes.length < 2) return { ok: false, msg: 'Нельзя продать единственный транспорт' };
-    if (!(price >= AUC_MIN && price <= AUC_MAX)) return { ok: false, msg: `Цена — от ${fmt(AUC_MIN)} до ${fmt(AUC_MAX)} ₽` };
+    if (!(price >= AUC_MIN && price <= aucCap(bikeId))) return { ok: false, msg: `Цена — от ${fmt(AUC_MIN)} до ${fmt(aucCap(bikeId))} ₽ (не дороже двух цен в магазине)` };
     if (myLots().length >= 5) return { ok: false, msg: 'Одновременно можно выставить не больше 5 лотов' };
     const l = { lid: pid().slice(3) + rnd(6), b: bikeId, look: { ...Progression.bikeLook(bikeId) }, upg: { ...Progression.bikeState(bikeId).upg }, price, ts: now() };
     myLots().push(l);
@@ -16151,7 +16174,7 @@ const Net = (() => {
 
   return {
     init, tick, drawGhosts, drawTags, connect, setServer, setNick, sendChat, mute, redeem, requestPay, makeCode, grant, reject,
-    makeGift, giftName, aucList, aucCancel, aucBuy, get lots() { return [...auc.lots.values()].sort((a, b) => b.ts - a.ts); }, get myLots() { return myLots(); }, AUC_DAYS,
+    makeGift, giftName, aucList, aucCancel, aucBuy, aucCap, get lots() { return [...auc.lots.values()].sort((a, b) => b.ts - a.ts); }, get myLots() { return myLots(); }, AUC_DAYS,
     setCreatorKey, dropCreator, PACKS, CARD, BANK, SERVERS,
     grantAdmin, admins, players, mapStats, ADM_DUR, get admin() { return amAdmin(); }, isMuted: id => st.muted.has(id),
     setGuard, GUARD_NAMES, get guard() { return guard.lv; }, powProgress, powReady, censor,
@@ -16849,7 +16872,7 @@ const Game = (() => {
     T.crashes += s.respawns + (s.crashed ? 1 : 0); T.perfect += st.perfect; T.bestCombo = Math.max(T.bestCombo, st.comboBest);
     T.wheelieMax = Math.max(T.wheelieMax, st.wheelieMax); T.stoppieMax = Math.max(T.stoppieMax, st.stoppieMax); T.maxHeight = Math.max(T.maxHeight, st.maxHeight);
     for (const k in st.counts) T.counts[k] = (T.counts[k] || 0) + st.counts[k];
-    if (s.mode === 'tutorial' && reason === 'tutorial') extraCash += 500;
+    if (s.mode === 'tutorial' && reason === 'tutorial' && !S.tutorialPaid) { extraCash += 500; S.tutorialPaid = true; }   // награда за обучение — один раз
     // за каждые 1000 м станта: обычного — 30 ₽, с трюками — 50 ₽
     const distCash = s.wh && s.mode !== 'tutorial' ? Math.round((st.wmPlain || 0) * 0.03 + (st.wmTrick || 0) * 0.05) : 0;
     extraCash += distCash;
