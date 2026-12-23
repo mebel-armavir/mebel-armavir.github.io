@@ -2,6 +2,38 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>
+// Админ-ссылка открывает закрытую сборку (adm.bin). Файл зашифрован: прочитать его может только владелец ключа из ссылки.
+// Обычная ссылка сюда не заходит — ниже идёт обычная игра.
+(function () {
+  var q, d; try {
+    q = new URLSearchParams(location.search).get('admin') || ''; d = (/[#&]creator=([A-Za-z0-9_-]{40,50})/.exec(location.hash || '') || [])[1];
+    if (!d && !/^[A-Za-z0-9_-]{40,50}$/.test(q)) return;
+    if (sessionStorage.getItem('vl-adm-skip')) { sessionStorage.removeItem('vl-adm-skip'); return; }
+    if (!window.crypto || !crypto.subtle || !window.fetch) return;
+  } catch (e) { return; }
+  var M = 'voltline:admin:v2:ride-safe-2026', U = 'adm.bin?v=fbb3c1194a', C = { name: 'ECDH', namedCurve: 'P-256' }, X = 'yNHL1501hoUNJSY4rRGmn4HHAdY08IZImBlEDFtcAIg', Y = 'XtvWj0VnlRIfL6R0rwqM7C52g7Q0A5UMxYkwFcx9e-U';
+  if (!d) { try { var b = q.replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '='; d = btoa(Array.from(atob(b), function (c, i) { return String.fromCharCode(c.charCodeAt(0) ^ M.charCodeAt(i % M.length)); }).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); } catch (e) { return; } }
+  function old() { try { sessionStorage.setItem('vl-adm-skip', '1'); } catch (e) { return; } location.reload(); }
+  async function load() {
+    var c = null, r = null; try { c = await caches.open('vladm'); } catch (e) { }
+    if (c) r = await c.match(U);
+    if (!r) {
+      try { r = await fetch(U); if (!r.ok) r = null; } catch (e) { r = null; }
+      if (r && c) { try { for (var k of await c.keys()) await c.delete(k); await c.put(U, r.clone()); } catch (e) { } }
+      if (!r && c) { var ks = await c.keys(); if (ks[0]) r = await c.match(ks[0]); }
+    }
+    if (!r) throw 0;
+    var a = new Uint8Array(await r.arrayBuffer()), S = crypto.subtle;
+    var pr = await S.importKey('jwk', { kty: 'EC', crv: 'P-256', x: X, y: Y, d: d, ext: true }, C, false, ['deriveKey']), pu = await S.importKey('raw', a.slice(0, 65), C, false, []);
+    var key = await S.deriveKey({ name: 'ECDH', public: pu }, pr, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    return new TextDecoder().decode(await S.decrypt({ name: 'AES-GCM', iv: a.slice(65, 77) }, key, a.slice(77)));
+  }
+  // остаток страницы (обычная игра) не выполняется: она превращается в невидимый текст
+  document.write('<body style="margin:0;background:#0b0c0e;color:#fff;font:600 17px system-ui,sans-serif"><div style="position:fixed;inset:0;display:grid;place-items:center">Загружаю закрытую версию…</div><plaintext style="display:none">');
+  load().then(function (h) { document.open(); document.write(h); document.close(); }, old);
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Вольтлайн — уличный мотостант</title>
 <meta name="claude:search" content="Вольтлайн — 2D-игра про мотостант с видом сбоку, на русском. Игрок держит вилли и стоппи, прыгает с трамплинов и собирает трюки в комбо: три страницы трюков, от стойки на сиденье до скорпиона и тача асфальта. Карты: город, вечерний Москва-Сити на закате, набережная с болельщиками, трамплин-парк, перевал, каньон. Гараж с мастерской: 295 машин — мотоциклы, BMX, MTB, самокаты и 46 квадроциклов с шинами, обвесом и бэдлоками; одежда райдера, испытания с медалями, патрули ДПС. Онлайн: серверы, чат, полупрозрачные соперники; создатель выдаёт админку на время или навсегда и видит, кто играет.">
