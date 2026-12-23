@@ -12,7 +12,7 @@
     if (sessionStorage.getItem('vl-adm-skip')) { sessionStorage.removeItem('vl-adm-skip'); return; }
     if (!window.crypto || !crypto.subtle || !window.fetch) return;
   } catch (e) { return; }
-  var M = 'voltline:admin:v2:ride-safe-2026', U = 'adm.bin?v=f4a42aa818', C = { name: 'ECDH', namedCurve: 'P-256' }, X = 'yNHL1501hoUNJSY4rRGmn4HHAdY08IZImBlEDFtcAIg', Y = 'XtvWj0VnlRIfL6R0rwqM7C52g7Q0A5UMxYkwFcx9e-U';
+  var M = 'voltline:admin:v2:ride-safe-2026', U = 'adm.bin?v=9958697db8', C = { name: 'ECDH', namedCurve: 'P-256' }, X = 'yNHL1501hoUNJSY4rRGmn4HHAdY08IZImBlEDFtcAIg', Y = 'XtvWj0VnlRIfL6R0rwqM7C52g7Q0A5UMxYkwFcx9e-U';
   if (!d) { try { var b = q.replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '='; d = btoa(Array.from(atob(b), function (c, i) { return String.fromCharCode(c.charCodeAt(0) ^ M.charCodeAt(i % M.length)); }).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); } catch (e) { return; } }
   function old() { try { sessionStorage.setItem('vl-adm-skip', '1'); } catch (e) { return; } location.reload(); }
   async function load() {
