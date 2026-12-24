@@ -33,7 +33,7 @@
   document.write('<body style="margin:0;background:#0b0c0e;color:#fff;font:600 17px system-ui,sans-serif"><div style="position:fixed;inset:0;display:grid;place-items:center">Загружаю закрытую версию…</div><plaintext style="display:none">');
   // надстройка с оптимизацией (perf.bin, зашифрована тем же ключом) ставится на закрытую сборку уже на устройстве владельца.
   // Не подошла, не загрузилась или дала сбой — открывается закрытая сборка как есть. Выключить вручную: &perf=0 в адресе.
-  var PU = 'perf.bin?v=ad60b23484';
+  var PU = 'perf.bin?v=103f54a485';
   function opt(h) {
     var add = load(PU, 'vladmp').then(function (src) { return new Function(src)()(h, U + PU); });
     return Promise.race([add, new Promise(function (ok) { setTimeout(function () { ok(h); }, 8000); })]).catch(function () { return h; });
