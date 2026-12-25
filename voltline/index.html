@@ -12,7 +12,7 @@
     if (sessionStorage.getItem('vl-adm-skip')) { sessionStorage.removeItem('vl-adm-skip'); return; }
     if (!window.crypto || !crypto.subtle || !window.fetch) return;
   } catch (e) { return; }
-  var M = 'voltline:admin:v2:ride-safe-2026', U = 'adm.bin?v=195173ee82', C = { name: 'ECDH', namedCurve: 'P-256' }, X = 'yNHL1501hoUNJSY4rRGmn4HHAdY08IZImBlEDFtcAIg', Y = 'XtvWj0VnlRIfL6R0rwqM7C52g7Q0A5UMxYkwFcx9e-U';
+  var M = 'voltline:admin:v2:ride-safe-2026', U = 'adm.bin?v=6213839282', C = { name: 'ECDH', namedCurve: 'P-256' }, X = 'yNHL1501hoUNJSY4rRGmn4HHAdY08IZImBlEDFtcAIg', Y = 'XtvWj0VnlRIfL6R0rwqM7C52g7Q0A5UMxYkwFcx9e-U';
   if (!d) { try { var b = q.replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '='; d = btoa(Array.from(atob(b), function (c, i) { return String.fromCharCode(c.charCodeAt(0) ^ M.charCodeAt(i % M.length)); }).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); } catch (e) { return; } }
   function old() { try { sessionStorage.setItem('vl-adm-skip', '1'); } catch (e) { return; } location.reload(); }
   async function load(U, box) {
@@ -848,7 +848,7 @@ const FEAT = window.FEAT = (() => {
     sound: ['Новые звуки транспорта', 'У каждого класса и модели свой мотор, велосипеды без двигателя, пролетающие машины слышно по сторонам'],
     phases: ['Плавные трюки', 'Подготовка тела → перенос веса → ноги → руки → возврат. Отмена трюка возвращает райдера по тому же пути'],
     economy: ['Новая экономика', 'Выплата за очки станта зависит от разнообразия и сложности трюков'],
-    lineup: ['Новый ассортимент', '21 мотоцикл и 10 самокатов в магазине. Купленные раньше модели остаются у владельцев']
+    lineup: ['Новый ассортимент', '37 мотоциклов и 15 самокатов в магазине, цены до 45 млн ₽. Купленные раньше модели остаются у владельцев']
   };
   let st = {};
   try { st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { /* */ }
@@ -19102,7 +19102,7 @@ FEAT.sound = VSound;
   // остальные девять — разные колёса, высота руля и база
   const mod = (id, o) => { const d = by(id); if (!d) return; if (o.off) d.off = true; if (o.r) d.r = o.r; if (o.stem) { d.sc.stem[2] += o.stem * 0.1; d.sc.stem[3] += o.stem; d.bar[1] += o.stem; d.bar[0] += o.stem * 0.1; } if (o.w) d.sc.stem[4] *= o.w; };
   mod('sc3', { r: 0.13 }); mod('sc6', { off: true, r: 0.165 }); mod('sc10', { stem: 0.05, w: 1.15 }); mod('sc13', { r: 0.128, stem: -0.04 }); mod('sc16', { off: true, r: 0.172, stem: 0.03, w: 1.2 }); mod('sc21', { w: 1.35, r: 0.158 }); mod('sc23', { off: true, r: 0.176, w: 1.3 });
-  const MOTO = ['mira', 'x0_0', 'x0_5', 'x0_9', 'x2_3', 'x5_2', 'x5_7', 'x6_2', 'x3_0', 'x4_4', 'x7_0', 'rook', 'x8_3', 'x9_3', 'x10_0', 'x11_2', 'vanta', 'x12_2', 'x13_3', 'helion', 'x15_0', 'xo1', 'xo2'];
+  const MOTO = ['mira', 'x0_0', 'x0_5', 'x0_9', 'x2_3', 'x5_2', 'x5_7', 'x6_2', 'x3_0', 'x4_4', 'x7_0', 'rook', 'x8_3', 'x9_3', 'x10_0', 'x11_2', 'vanta', 'x12_2', 'x13_3', 'helion', 'x15_0', 'xo1', 'xo2', 'x7_9', 'x10_7', 'x8_9', 'x9_9', 'x15_4', 'x12_7', 'x10_9', 'x11_9', 'x13_8', 'x12_9', 'x13_9', 'x15_7', 'x14_9', 'x15_9'];
   const SCOOT = ['g4', 'dlk', 'esc1', 'esc2', 'esc3', 'off1', 'sc0', 'sc3', 'sc6', 'sc10', 'sc13', 'sc16', 'sc18', 'sc21', 'sc23'], show = new Set([...MOTO, ...SCOOT]);
   // одинаковые цвета рядом не стоят
   const paint = { x0_0: 'yellow', x0_5: 'lime', x0_9: 'signal', x2_3: 'cobalt', x5_2: 'forest', x5_7: 'lava', x6_2: 'arctic', x3_0: 'bronzep', x4_4: 'sand', x7_0: 'obsidian', x8_3: 'cyan', x9_3: 'ruby', x10_0: 'graphite', x11_2: 'midnight', x12_2: 'sunset', x13_3: 'violet', x15_0: 'blackgold' };
