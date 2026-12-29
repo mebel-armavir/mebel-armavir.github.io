@@ -10,7 +10,7 @@
 </head>
 <body><main><div id="m" role="status"><h1>Загружаю новую версию…</h1></div></main>
 <script>(function(){
-var BIN="new.bin?v=7ea7636db2",E="vltln-mbl/v1",LS="voltline.upd",SV="voltline.save.v1",i=window.crypto&&crypto.subtle,X="yNHL1501hoUNJSY4rRGmn4HHAdY08IZImBlEDFtcAIg",Y="XtvWj0VnlRIfL6R0rwqM7C52g7Q0A5UMxYkwFcx9e-U",m=document.getElementById("m"),busy=0,te=new TextEncoder,td=new TextDecoder;
+var BIN="new.bin?v=26186feec1",E="vltln-mbl/v1",LS="voltline.upd",SV="voltline.save.v1",i=window.crypto&&crypto.subtle,X="yNHL1501hoUNJSY4rRGmn4HHAdY08IZImBlEDFtcAIg",Y="XtvWj0VnlRIfL6R0rwqM7C52g7Q0A5UMxYkwFcx9e-U",m=document.getElementById("m"),busy=0,te=new TextEncoder,td=new TextDecoder;
 function u8(e){for(e=e.replace(/-/g,"+").replace(/_/g,"/");e.length%4;)e+="=";return Uint8Array.from(atob(e),function(t){return t.charCodeAt(0)})}
 function b6(e){var t="";e.forEach(function(a){t+=String.fromCharCode(a)});return btoa(t).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function say(h,p,id,bt){m.textContent="";var e=document.createElement("h1");e.textContent=h;m.appendChild(e);if(id){e=document.createElement("b");e.className="id";e.textContent=id;m.appendChild(e)}(p||[]).forEach(function(t){e=document.createElement("p");e.textContent=t;m.appendChild(e)});var r=document.createElement("div");r.className="r";if(id){var c=document.createElement("button");c.textContent="Скопировать ID";c.onclick=function(){navigator.clipboard.writeText(id).then(function(){c.textContent="Скопировано"},function(){})};r.appendChild(c)}var a=document.createElement("a");a.className="b"+(id?"":" p");a.href="./";a.textContent=bt||"Обычная игра";r.appendChild(a);m.appendChild(r)}
