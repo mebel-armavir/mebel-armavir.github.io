@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Полигон</title>
+<meta name="description" content="Полигон: 3D-симулятор вождения в браузере. Москва, Дубай, Краснодар, Армавир, Новокубанск, 45 машин, аварии, дрифт и четыре режима езды.">
+<meta property="og:title" content="Полигон">
+<meta property="og:description" content="3D-симулятор вождения в браузере: пять городов, 45 машин, аварии и дрифт">
+<meta property="og:image" content="https://mebel-armavir.github.io/poligon/img/moscow.webp">
+<meta name="theme-color" content="#101415">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Полигон">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.png">
+<link rel="apple-touch-icon" href="./icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Sofia+Sans+Extra+Condensed:wght@700;800&display=swap">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}</script>
+</head><body>
+<canvas id="view"></canvas>
+<div id="menu" class="scr">
+ <nav id="nav"><h1>Полигон</h1><button data-go="play" class="big">Играть</button><button data-go="garage">Гараж</button><button data-go="maps">Карты</button><button data-go="base">Коллекция</button><button data-go="opts">Настройки</button></nav>
+ <div id="now"></div>
+</div>
+<div id="garage" class="scr" hidden><header><button data-go="main">Назад</button><h2>Гараж</h2></header><div id="gcls"></div><div id="gcars"></div><aside id="ginfo"></aside></div>
+<div id="maps" class="scr veil" hidden><header><button data-go="main">Назад</button><h2>Карты</h2></header><div id="mlist"></div></div>
+<div id="base" class="scr veil" hidden><header><button data-go="main">Назад</button><h2>Коллекция</h2></header><div id="bbody"></div></div>
+<div id="opts" class="scr veil" hidden><header><button data-go="back">Назад</button><h2>Настройки</h2></header><div id="obody"></div></div>
+<div id="load" class="scr" hidden><div><h2 id="lt">Загрузка</h2><div class="bar"><i id="lb"></i></div><p id="ls"></p></div></div>
+<div id="hud" hidden>
+ <canvas id="mini" width="200" height="200"></canvas><div id="street"></div><div id="msg"></div>
+ <div id="dash"><div id="rev"><i></i></div><div class="sp"><em id="tnl">◀</em><b id="kmh">0</b><span>км/ч</span><b id="gear">1</b><em id="tnr">▶</em></div><div id="fuel"><span>Топливо</span><i><b></b></i></div><div id="hurt"></div></div>
+ <div id="modes" role="radiogroup" aria-label="Режим вождения"><i></i></div>
+ <div id="top"><button id="bcam" aria-label="Сменить камеру">Камера</button><button id="bfix">Починить</button><button id="bpause" aria-label="Пауза">Пауза</button></div>
+ <div id="tch" hidden>
+  <div id="whl" class="ctl" data-c="whl" role="slider" aria-label="Руль" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><svg viewBox="-100 -100 200 200" aria-hidden="true"><defs><radialGradient id="wg" cx="0" cy="-.1" r=".75"><stop offset="0" stop-color="#3a4045"/><stop offset=".8" stop-color="#191c1f"/><stop offset="1" stop-color="#0c0e10"/></radialGradient><linearGradient id="wm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe4e7"/><stop offset=".5" stop-color="#8d969c"/><stop offset="1" stop-color="#4b5359"/></linearGradient></defs><g id="wr"><path d="M-70 62A94 94 0 1 1 70 62Q62 72 48 72H-48Q-62 72-70 62Z" fill="none" stroke="#0a0c0d" stroke-width="23" stroke-linejoin="round"/><path d="M-70 62A94 94 0 1 1 70 62Q62 72 48 72H-48Q-62 72-70 62Z" fill="none" stroke="url(#wg)" stroke-width="18" stroke-linejoin="round"/><path d="M-85 -40A94 94 0 0 1 -28 -89M85 -40A94 94 0 0 0 28 -89" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="5" stroke-linecap="round"/><path d="M-87 -12Q-60 -14-36 -17L-36 15Q-60 18-83 24ZM87 -12Q60 -14 36 -17L36 15Q60 18 83 24Z" fill="#14171a" stroke="#000" stroke-width="1"/><path d="M-82 19Q-60 13-37 11M82 19Q60 13 37 11" stroke="url(#wm)" stroke-width="5" fill="none"/><path d="M-20 24L-13 70M20 24L13 70" stroke="url(#wm)" stroke-width="7"/><rect x="-38" y="-27" width="76" height="54" rx="20" fill="url(#wg)" stroke="#000"/><circle r="12" fill="#0b0d0e" stroke="url(#wm)" stroke-width="2.4"/><path d="M-5 6V-5H5V6" fill="none" stroke="url(#wm)" stroke-width="2.8"/><path d="M-6 -94A94 94 0 0 1 6 -94" stroke="#d3301b" stroke-width="19" fill="none"/><g fill="#cfd6da"><circle cx="-62" cy="-3" r="3"/><circle cx="-51" cy="-4" r="3"/><circle cx="62" cy="-3" r="3"/><circle cx="51" cy="-4" r="3"/></g></g></svg></div>
+  <div id="arr" class="ctl" data-c="whl" hidden><button data-t="l" aria-label="Влево">◀</button><button data-t="r" aria-label="Вправо">▶</button></div>
+  <button id="gas" class="ctl ped" data-c="gas" data-t="g"><span>ГАЗ</span></button>
+  <button id="brk" class="ctl ped" data-c="brk" data-t="b"><span>ТОРМОЗ</span></button>
+  <button id="hnd" class="ctl" data-c="hnd" data-t="h"><b>P</b><span>Ручник</span></button>
+  <div id="shf" class="ctl" data-c="shf" hidden><button data-k="up">+</button><span>КПП</span><button data-k="dn">−</button></div>
+  <div id="fn" class="ctl" data-c="fn"><button data-k="tl" aria-label="Поворотник влево">◀</button><button data-k="light">Фары</button><button data-t="horn">Гудок</button><button data-k="tr" aria-label="Поворотник вправо">▶</button></div>
+ </div>
+ <div id="edit" hidden><p>Перетащите элемент пальцем. Нажмите на него, чтобы изменить размер.</p><label>Размер <input type="range" id="esz" min=".7" max="1.5" step=".05" value="1"></label><button id="erst">Сбросить</button><button id="eok" class="act">Готово</button></div>
+</div>
+<div id="help" hidden></div>
+<div id="pause" class="scr" hidden><div id="pbody"></div></div>
+<script type="module" src="./js/ui.js"></script>
+</body></html>

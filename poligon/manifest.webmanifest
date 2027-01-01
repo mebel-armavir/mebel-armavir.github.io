@@ -1,0 +1,1 @@
+{"name": "Полигон", "short_name": "Полигон", "start_url": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#101415", "theme_color": "#101415", "icons": [{"src": "./icon.png", "sizes": "512x512", "type": "image/png"}]}
