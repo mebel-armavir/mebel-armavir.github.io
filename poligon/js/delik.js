@@ -41,7 +41,7 @@ export function delik(mats,o){const S=form(o),D=S.D,K=new Kit(mats),hi=Q.k===1,M
  const win=(x,y,z)=>Math.max(gg(x,y,z)+sg,S.y0+.030+bt(z)-y,(dz(y)-z)*.8,z-(D.zfw??9),.40-x);
  const spl=(A,mat,part)=>{let r=cut(M,A,(x,y,z)=>z-zb-(D.pb??.08)*(y-bl));const E=(p,A)=>{G(p,mat,A);if(mat!=='glass'&&hi)G(p,'liner',A,{off:-.020,flip:true})};E('door*',r.b);if(D.doors===2)E('body',r.a);else{const q=cut(M,r.a,(x,y,z)=>z-z3);E('rdoor*',q.b);E('body',q.a)}};
  if(!D.open){const e=D.trimw||'gloss';let q=cut(M,B,(x,y,z)=>win(x,y,z)-.012);let w=cut(M,q.a,win);spl(w.b,e);let r=cut(M,w.a,(x,y,z)=>ab(z-zb-(D.pb??.08)*(y-bl))-pw);if(D.nopil)r={a:[],b:w.a};const g2_=A=>{G('body','gloss',A);if(hi)G('body','liner',A,{off:-.020,flip:true})};g2_(r.a);if(D.doors!==2){const r3=cut(M,r.b,(x,y,z)=>ab(z-z3)-.014);g2_(r3.a);r=r3}spl(r.b,'glass');B=q.b}
- const inn=(part,A)=>hi&&G(part,'liner',A,{off:-.020,flip:true});const scr=(f,mat,part,e=.022)=>{const q=cut(M,B,(x,y,z)=>f(x,y,z)-e);const r=cut(M,q.a,f);G(part,'gloss',r.b);inn(part,r.b);G(part,mat,r.a);B=q.b};
+ const inn=(part,A)=>hi&&G(part,'liner',A,{off:-.020,flip:true});const scr=(f,mat,part,e=.022)=>{const q=cut(M,B,(x,y,z)=>f(x,y,z)-e);const r=cut(M,q.a,f);G(part,'gloss',r.b);inn(part,r.b);G(part,mat,r.a);if(hi&&mat===D.roofm)mat==='gpane'?G('body','glass',r.a,{off:-.012}):inn('body',r.a);B=q.b};
  if(D.open){ // открытый кузов: остаётся рамка ветрового стекла, проём салона вырезан
   const fs=(x,y,z)=>Math.max(gs(x,y,z)+wm,D.zh+(D.zhm??.05)-z,S.y0+.040-y,z-D.zw-.2),q=cut(M,B,(x,y,z)=>Math.max(.018-fs(x,y,z),S.y0+.022-y,D.zo-z));B=q.b;wall('body','gloss',q.seg,(p,i)=>[p[0]-N[i*3]*.030,p[1]-N[i*3+1]*.030,p[2]-N[i*3+2]*.030])}
  scr((x,y,z)=>Math.max(gs(x,y,z)+wm,D.zh+(D.zhm??.05)-z,S.y0+.040-y,z-D.zw-.2),'glass','body');
