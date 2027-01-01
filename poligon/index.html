@@ -14,8 +14,9 @@
 <link rel="apple-touch-icon" href="./icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Sofia+Sans+Extra+Condensed:wght@700;800&display=swap">
-<link rel="stylesheet" href="./style.css">
-<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}</script>
+<link rel="stylesheet" href="./style.css?v=6">
+<script>(V=>{fetch('./version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{let d;try{d=sessionStorage.pgv}catch{}if(j.v&&j.v!==V&&d!==j.v){try{sessionStorage.pgv=j.v}catch{return}location.replace(location.pathname+'?v='+j.v)}}).catch(()=>{})})('6')</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/","./js/cabin.js":"./js/cabin.js?v=6","./js/carkit.js":"./js/carkit.js?v=6","./js/cars.js":"./js/cars.js?v=6","./js/carview.js":"./js/carview.js?v=6","./js/catalog.js":"./js/catalog.js?v=6","./js/cine.js":"./js/cine.js?v=6","./js/cities.js":"./js/cities.js?v=6","./js/driver.js":"./js/driver.js?v=6","./js/env.js":"./js/env.js?v=6","./js/facade.js":"./js/facade.js?v=6","./js/fill.js":"./js/fill.js?v=6","./js/forge.js":"./js/forge.js?v=6","./js/fx.js":"./js/fx.js?v=6","./js/game.js":"./js/game.js?v=6","./js/garage.js":"./js/garage.js?v=6","./js/gloss.js":"./js/gloss.js?v=6","./js/link.js":"./js/link.js?v=6","./js/maps.js":"./js/maps.js?v=6","./js/net.js":"./js/net.js?v=6","./js/physics.js":"./js/physics.js?v=6","./js/room.js":"./js/room.js?v=6","./js/specs.js":"./js/specs.js?v=6","./js/traffic.js":"./js/traffic.js?v=6","./js/ui.js":"./js/ui.js?v=6","./js/world.js":"./js/world.js?v=6"}}</script>
 </head><body>
 <canvas id="view"></canvas>
 <div id="menu" class="scr">
@@ -46,5 +47,5 @@
 </div>
 <div id="help" hidden></div>
 <div id="pause" class="scr" hidden><div id="pbody"></div></div>
-<script type="module" src="./js/ui.js"></script>
+<script type="module" src="./js/ui.js?v=6"></script>
 </body></html>
