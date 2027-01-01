@@ -19,15 +19,16 @@
 </head><body>
 <canvas id="view"></canvas>
 <div id="menu" class="scr">
- <nav id="nav"><h1>Полигон</h1><button data-go="play" class="big">Играть</button><button data-go="garage">Гараж</button><button data-go="maps">Карты</button><button data-go="base">Коллекция</button><button data-go="opts">Настройки</button></nav>
+ <nav id="nav"><h1>Полигон</h1><button data-go="play" class="big">Играть</button><button data-go="net">Онлайн</button><button data-go="garage">Гараж</button><button data-go="maps">Карты</button><button data-go="base">Коллекция</button><button data-go="opts">Настройки</button></nav>
  <div id="now"></div>
 </div>
 <div id="garage" class="scr" hidden><header><button data-go="main">Назад</button><h2>Гараж</h2></header><div id="gcls"></div><div id="gcars"></div><aside id="ginfo"></aside></div>
 <div id="maps" class="scr veil" hidden><header><button data-go="main">Назад</button><h2>Карты</h2></header><div id="mlist"></div></div>
 <div id="base" class="scr veil" hidden><header><button data-go="main">Назад</button><h2>Коллекция</h2></header><div id="bbody"></div></div>
 <div id="opts" class="scr veil" hidden><header><button data-go="back">Назад</button><h2>Настройки</h2></header><div id="obody"></div></div>
+<div id="net" class="scr veil" hidden><header><button data-go="main">Назад</button><h2>Онлайн</h2></header><div id="nbody"></div></div>
 <div id="load" class="scr" hidden><div><h2 id="lt">Загрузка</h2><div class="bar"><i id="lb"></i></div><p id="ls"></p></div></div>
-<div id="hud" hidden>
+<div id="hud" hidden><div id="tags" aria-hidden="true"></div><div id="onl" hidden></div>
  <canvas id="mini" width="200" height="200"></canvas><div id="street"></div><div id="msg"></div>
  <div id="dash"><div id="rev"><i></i></div><div class="sp"><em id="tnl">◀</em><b id="kmh">0</b><span>км/ч</span><b id="gear">1</b><em id="tnr">▶</em></div><div id="fuel"><span>Топливо</span><i><b></b></i></div><div id="hurt"></div></div>
  <div id="modes" role="radiogroup" aria-label="Режим вождения"><i></i></div>
