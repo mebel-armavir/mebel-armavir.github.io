@@ -6,7 +6,10 @@ import {Body} from './physics.js';
 import {dressMap,fillLink,liteCar,liteDim,boxCont} from './fill.js';
 import {lowCar,COLORS} from './cars.js';
 const{bx,cy,at,mg,memo}=parts,PI=Math.PI;
-export const MAPS=[...CITYLIST,
+// места старта на карте Сочи: примерная точка и улица, на которую ставим машину
+export const PLACES=[['port','Морской порт',620,-330,0,'Войкова|Несебрская|Навагинская'],['center','Курортный проспект',-560,-620,0,'Курортный проспект'],['station','Вокзал Сочи',-640,860,0,'Горького'],['riviera','Парк «Ривьера»',330,1010],['sputnik','Мацеста',-5950,-4450],['hosta','Хоста',-11760,-7900,0,'Платановая|Ялтинская|50 лет'],['adler','Адлер',-16050,-17350,0,'Ленина'],['airport','Аэропорт',-17640,-15060],['olymp','Олимпийский парк',-19300,-19350,0,'Олимпийский проспект|Триумфальная|Международная'],['polyana','Красная Поляна',-39300,10900,0,'Защитников Кавказа'],['rosa','Роза Хутор',-45850,9800,0,'Олимпийская'],['dagomys','Дагомыс',5500,8000],['lazar','Лазаревское',32000,37000,0,'Победы|Лазарева']].map(([id,name,x,z,yaw,st])=>({id,name,x,z,yaw,st}));
+export const OSM='Карта Сочи: © участники <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), рельеф NASA SRTM';
+export const MAPS=[{id:'sochi',name:'Сочи',text:'Настоящий город в масштабе 1:1: центр, порт, Мацеста, Хоста, Адлер, Олимпийский парк, Красная Поляна, Дагомыс и Лазаревское',size:'110 км побережья, горы до 2300 м'},...CITYLIST,
  {id:'city',name:'Город-сетка',text:'Кварталы, высотки, канал с мостами, светофоры и поток машин',size:'1,3 × 1,3 км'},
  {id:'highway',name:'Трасса',text:'Кольцо с холмами, мостами и тоннелями, по две полосы в каждую сторону',size:'кольцо около 7 км'},
  {id:'village',name:'Деревня',text:'Избы, поля, лес, ямы на асфальте и размытые грунтовки',size:'1,5 × 1,5 км'},
@@ -21,7 +24,7 @@ const rc=r=>COLORS[(r()*COLORS.length)|0][1];
 fillLink({parked:(...a)=>parked(...a),low:id=>lowOf(id),rc:r=>COLORS[(r()*COLORS.length)|0][1],contG:()=>contG()});
 link({izba:(...a)=>izba(...a),fence:(...a)=>fence(...a),gas:(...a)=>gas(...a),parked:(...a)=>parked(...a),rc});
 const nextFrame=()=>new Promise(r=>setTimeout(r,0));
-export async function buildMap(id,q,step=()=>{}){const M=await({...CITY,city,highway,village,offroad,industry,arena})[id](q,async(p,t)=>{step(p,t);await nextFrame()});step(.84,'Обживаю карту');await dressMap(id,M,q,async(p,t)=>{step(p,t);await nextFrame()});step(.92,'Собираю сцену');await nextFrame();M.terrain();M.finish();M.id=id;return M}
+export async function buildMap(id,q,step=()=>{}){if(id==='sochi'){const{Sochi}=await import('./sochi.js'),M=new Sochi(q);M.camO=q.cam;await M.init(step);return M}const M=await({...CITY,city,highway,village,offroad,industry,arena})[id](q,async(p,t)=>{step(p,t);await nextFrame()});step(.84,'Обживаю карту');await dressMap(id,M,q,async(p,t)=>{step(p,t);await nextFrame()});step(.92,'Собираю сцену');await nextFrame();M.terrain();M.finish();M.id=id;return M}
 // ================= ГОРОД =================
 async function city(q,st){const M=new GameMap({half:900,cell:3,seed:11}),r=M.r,P=128,K=4,E=K*P,RW=16,SW=4.5;M.treeRange=q.trees;const cz0=46,cz1=82;
  M.relief((x,z)=>{const d=Math.max(Math.abs(x),Math.abs(z)),o=ss(E+22,E+190,d);const canal=z>cz0-2&&z<cz1+2&&d<E+30;const t=o*(18+30*fbm(x*.003,z*.003,4)+22*ss(620,900,d));return canal?-5.5:t});M.carve();const inC=(x,z)=>Math.abs(x)<E+14&&Math.abs(z)<E+14;M.each((k,x,z)=>{if(inC(x,z))M.SU[k]=1});M.roadAt=(x,z)=>inC(x,z)&&!(z>cz0&&z<cz1)?'asphalt':null;M.skip=(x,z,h)=>Math.abs(x)+h<E+10&&Math.abs(z)+h<E+10&&(z+h<cz0-4||z-h>cz1+4);
