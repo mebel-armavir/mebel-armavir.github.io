@@ -93,9 +93,9 @@ function titan(mats){const K=new Kit(mats),z0=1.62,z1=3.42,yb=1.02,yt=3.02,w=1.2
 
 const BUILD={classic,ranger,titan};for(const k in FORGE)BUILD[k]=m=>forge(m,FORGE[k]);for(const k in DKF)BUILD[k]=m=>delik(m,DKF[k]());
 const NEWW=new Set(['star','y10','multi','mesh','turbo','blade','five','lux']),mkWheel=(m,o)=>o.style==='dk'?wheel3(m,o):NEWW.has(o.style)?wheel2(m,wheel,o):wheel(m,o);
-export const COLORS=[['Красный',0xa81e18],['Белый',0xe9e9e4],['Чёрный',0x0e0f11],['Графит',0x4a4f54],['Серебро',0xa9afb3],['Синий',0x153f7d],['Бирюза',0x1d6f78],['Зелёный',0x27492f],['Беж',0xb9a27c],['Жёлтый',0xd79b12],['Оранжевый',0xc7521a],['Вишня',0x4f0f1a],['Ярко-жёлтый',0xf2bb04],['Лайм',0x7fb51e],['Фиолетовый',0x46287a],['Голубой',0x5f9ec4]];
+export const COLORS=[['Красный',0xa81e18],['Белый',0xe9e9e4],['Чёрный',0x0e0f11],['Графит',0x4a4f54],['Серебро',0xa9afb3],['Синий',0x0f3796],['Бирюза',0x0f7f7e],['Зелёный',0x12491f],['Беж',0xb9a27c],['Жёлтый',0xd79b12],['Оранжевый',0xc7521a],['Вишня',0x4f0f1a],['Ярко-жёлтый',0xffc702],['Лайм',0x7fb51e],['Фиолетовый',0x43209a],['Голубой',0x74bbe2]];
 // непрозрачные эмали почти без металлика, остальные с блёстками
-const MET={[0xf2bb04]:.05,[0xe9e9e4]:.10,[0x7fb51e]:.22};
+const MET={[0xffc702]:.05,[0xe9e9e4]:.10,[0x7fb51e]:.22};
 export const DEFCOLOR={concept:5,classic:8,ranger:7,titan:10,...FCOL,...DKC};
 let concept=null;
 async function loadConcept(tick){if(concept)return concept;const l=new GLTFLoader;l.register(p=>{p.textureLoader=new T.TextureLoader(p.options.manager);return{name:'plain-textures'}});concept=(await l.loadAsync('./models/concept.glb',e=>tick&&tick(e.loaded))).scene;return concept}
