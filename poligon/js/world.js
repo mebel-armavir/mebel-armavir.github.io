@@ -1,4 +1,5 @@
 // Мир: рельеф, дороги, здания, деревья, предметы. Всё строится кодом, одинаково при каждом запуске.
+import {lampGeo,headGeo} from './furn.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {World,Box} from './physics.js';
@@ -125,7 +126,7 @@ export function tree(M,kind,x,z,s=1){const A=TMIX[kind]||TMIX.leaf,k=A[(M.r()*A.
 export function tufts(M,x0,x1,z0,z1,n,f,color=0xffffff){const g=memo('tuft',()=>{const a=[];for(let i=0;i<3;i++)a.push([0,.42,0,.95,i*1.05,0,0,-1,0]);return crown(a)});for(let i=0;i<n;i++){const x=lerp(x0,x1,M.r()),z=lerp(z0,z1,M.r());if(f&&!f(x,z))continue;const k=M.rd[Math.round((z+M.half)/M.cell)*M.w+Math.round((x+M.half)/M.cell)];if(k<.25)continue;M.add('tuft',g,mat('tuft'),x,M.h(x,z)-.06,z,M.r()*6.28,.55+M.r()*.8,{range:75,noShadow:1,color})}}
 // ломаемый предмет: стоит, пока не ударят достаточно сильно
 export function prop(M,key,geo,m,x,z,ry,o){const y=o.y??M.h(x,z),q=M.add(key,geo,mat(m),x,y,z,ry,o.s||1,{range:o.range||300,color:o.color});if(o.extra)q.ex=o.extra.map(([k,g,mm])=>M.add(k,g,mat(mm),x,y,z,ry,o.s||1,{range:o.range||300}));if(o.box){const[w,h,d,oy=h/2]=o.box;M.solid(x,y+oy,z,w,h,d,ry,{brk:o.brk||0,mass:o.mass||60,inst:q,oy,geo,mat:m,ry,surf:o.surf,kind:key,extra:o.extra})}return q}
-export const LAMP=()=>memo('lamp',()=>mg([cy(.09,8.4,0,4.2,0,10,.055),bx(.08,.08,2.2,0,8.35,1.0,-.08),cy(.16,.5,0,.25,0,10)])),LHEAD=()=>memo('lhead',()=>bx(.26,.10,.62,0,8.42,2.1));
+export const LAMP=()=>memo('lamp',()=>lampGeo(mg,bx,cy)),LHEAD=()=>memo('lhead',()=>headGeo(mg,bx));
 export function lamp(M,x,z,ry,y){prop(M,'lamp',LAMP(),'metal',x,z,ry,{y,box:[.22,8,.22],brk:9000,mass:160,range:420,extra:[['lhead',LHEAD(),'lampon']]});M.lamps.push([x+Math.sin(ry)*2.1,(y??M.h(x,z))+8.2,z+Math.cos(ry)*2.1,0,y])}
 export const cone=(M,x,z,y)=>prop(M,'cone',memo('cone',()=>mg([bx(.36,.03,.36,0,.015,0),cy(.14,.62,0,.33,0,16,.025)])),'orange',x,z,M.r()*6,{y,box:[.30,.62,.30],brk:60,mass:3,range:160});
 export const barrel=(M,x,z,y,c)=>prop(M,'barrel'+(c||'red'),memo('barrel',()=>mg([cy(.29,.88,0,.44,0,20),cy(.305,.03,0,.03,0,20),cy(.305,.03,0,.30,0,20),cy(.305,.03,0,.59,0,20),cy(.305,.03,0,.86,0,20)])),c||'red',x,z,0,{y,box:[.54,.88,.54],brk:300,mass:28,range:240});
