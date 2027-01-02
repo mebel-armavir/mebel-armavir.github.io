@@ -9,9 +9,9 @@ k=k.replace('#if ( NUM_RECT_AREA_LIGHTS > 0 ) && defined( RE_Direct_RectArea )',
 #ifdef USE_CLEARCOAT
 vec3 k0_=clearcoatSpecularDirect;
 #endif
-RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);reflectedLight.directSpecular=s0_+min(reflectedLight.directSpecular-s0_,vec3(.85));
+RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);reflectedLight.directSpecular=s0_+min(reflectedLight.directSpecular-s0_,vec3(.34));
 #ifdef USE_CLEARCOAT
-clearcoatSpecularDirect=k0_+min(clearcoatSpecularDirect-k0_,vec3(.75));
+clearcoatSpecularDirect=k0_+min(clearcoatSpecularDirect-k0_,vec3(.28));
 #endif
 reflectedLight.indirectDiffuse+=material.diffuseColor*vec3(1.,.74,.46)*e_*.50;}}}}
 #endif
