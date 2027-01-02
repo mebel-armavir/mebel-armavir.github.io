@@ -90,7 +90,7 @@ export class Vehicle{constructor(world,spec,pos,yaw){this.world=world;this.spec=
  input(i){this.in=i}
  pre(dt){const s=this.spec,b=this.body,i=this.in||{g:0,b:0,s:0,h:1};up.set(0,1,0).applyQuaternion(b.q);fw.set(0,0,1).applyQuaternion(b.q);sd.set(1,0,0).applyQuaternion(b.q);const vz=this.vz=b.v.dot(fw);this.speed=b.v.length();const av=Math.abs(vz);
   // педали: S тормозит, а на месте включает задний ход
-  const P=this.M;let g=i.g,br=i.b;if(!this.auto&&!s.sound.el){}else if(this.gear>0&&br>0&&vz<.7&&g<.05){this.gear=-1;this.shift=.12}else if(this.gear<0&&g>0&&vz>-.7){this.gear=1;this.shift=.12}if(this.gear<0&&(this.auto||s.sound.el)){const t=g;g=br;br=t}
+  const P=this.M;let g=i.g,br=i.b;if(br>0){if(!this.brP)this.rvOk=vz<1.2;this.brP=1}else{this.brP=0;this.rvOk=false;this.rvT=0}if(vz>1.2)this.rvT=0;if(!this.auto&&!s.sound.el){}else if(this.gear>0&&br>0&&vz<.7&&g<.05&&(this.rvOk||(this.rvT=(this.rvT||0)+dt)>.65)){this.gear=-1;this.shift=.12}else if(this.gear<0&&g>0&&vz>-.7){this.gear=1;this.shift=.12}if(this.gear<0&&(this.auto||s.sound.el)){const t=g;g=br;br=t}
   if(!this.engine)g=0;const g1=Math.pow(cl(g,0,1),P.gas)*(s.sound.el&&P.gas>1.2?.9:1),rt=i.analog?Math.max(14,P.rate):P.rate;this.thr+=cl(g1-this.thr,-dt*9,dt*rt);this.brk+=cl(br-this.brk,-dt*9,dt*(i.analog?14:5.5+P.rate*.5));if(this.engine)this.fuel=Math.max(0,this.fuel-dt*(.00003+.00034*this.thr*this.rpm/s.red));this.hand=i.h;
   // автоудержание: без педалей машина сама стоит на склоне
   this.hold=g<.03&&br<.03&&(this.hold?this.speed<1.4:this.speed<.5);

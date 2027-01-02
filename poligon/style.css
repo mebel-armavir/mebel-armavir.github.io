@@ -83,3 +83,5 @@ header{display:flex;align-items:center;gap:18px;padding:18px clamp(16px,4vw,48px
 /* выбор района Сочи */
 #mlist .plc{grid-column:1/-1;padding:4px 0 6px;color:#14181a}#mlist .plc>b{font:800 30px/1.1 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif;margin:0 0 8px}#mlist .plc>div{display:flex;flex-wrap:wrap;gap:8px}#mlist .plc button{aspect-ratio:auto;min-height:44px;padding:0 15px;font-size:16px;font-weight:600;background:#14181a1f;color:#14181a;border-radius:7px;overflow:visible}#mlist .plc button[aria-pressed=true]{background:var(--red);color:#fff;outline:0}
 .osm,#mlist .plc p{margin:10px 0 0;font-size:13px;line-height:1.4;color:#c5cccd}#mlist .plc p{color:#3a4246}.osm a,#mlist .plc a{color:inherit;pointer-events:auto}
+
+#top button.on,#fn button.on,#modes button.on,#shf button.on{background:#fff;color:#111;text-shadow:none}#bsnd[aria-pressed=false]{color:#ffb4a6}.ped::before,#hnd::before{content:"";position:absolute;inset:-12px;border-radius:inherit}
