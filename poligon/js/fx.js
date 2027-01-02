@@ -29,7 +29,7 @@ export class Sound{constructor(){this.on=false;this.vol=.7}
  // окружение: зовётся каждый кадр вместе с двигателем
  amb(s,S){const t=this.c.currentTime,dt=s.dt||.016,out=s.inside?.35:1,quiet=1/(1+s.speed*.06);
   const sd=Math.max(0,s.sea),sk=sd<260?Math.pow(1-sd/260,1.8):0,w=.5+.5*Math.sin(t*.52)+.35*Math.sin(t*.31+1);S(this.sea.g.gain,sk*(.055+.055*Math.max(0,w))*out,.25);S(this.sea2.g.gain,sk*sk*.035*Math.max(0,w-.35)*out,.2);
-  S(this.cty.g.gain,s.city*(.020-.012*s.night)*out,.5);S(this.sp.g.gain,Math.min(.09,s.wet*Math.max(0,s.speed-3)*.0045)*(s.inside?.5:1)*(s.ground?1:0),.1);S(this.fl.g.gain,s.flat?Math.min(.5,s.speed*.035)*(.6+.4*Math.sin(t*s.speed*3.2)):0,.03);
+  S(this.cty.g.gain,s.city*(.020-.012*s.night)*out,.5);S(this.sp.g.gain,Math.min(.09,s.wet*Math.max(0,s.speed-3)*.0045)*(s.inside?.5:1)*(s.ground?1:0),.1);if(s.inside)S(this.cty.g.gain,s.city*(.020-.012*s.night)*out+(s.fan||0)*.0032,.3);S(this.fl.g.gain,s.flat?Math.min(.5,s.speed*.035)*(.6+.4*Math.sin(t*s.speed*3.2)):0,.03);
   this.nb2-=dt;if(this.nb2<0){const g=s.green*quiet*out*(1-Math.min(1,s.rain*2));if(s.night<.4&&g>.12){this.chirp();this.nb2=.5+Math.random()*3.2/(s.green+.2)}else if(s.night>.6&&g>.12){this.cricket();this.nb2=.5+Math.random()*.9}else this.nb2=1}}
  drive(s,S,z,n){const t=this.c.currentTime,dt=s.dt||.016,on=s.engine?1:0,el=z.el;
   // наддув копится с оборотами и газом; свист турбины и «пшш» при сбросе газа

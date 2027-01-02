@@ -10,6 +10,7 @@ import {FORGE,FCOL} from './garage.js';
 import {DKF,DKC} from './collect.js';import {delik} from './delik.js';import {wheel3} from './disks.js';
 import {shine,lacquer} from './gloss.js';
 import {WetGlass} from './wet.js';
+import {DKS_} from './cabset.js';
 const PI=Math.PI;
 // окно двери: рамка в цвет кузова, чёрный уплотнитель, стекло
 function windowed(K,part,glassPart,poly,map,{d=.045,r=.03,t=.03,frame='paint',s=1}={}){const add=(p,m,g)=>s?K.both(p,m,g):K.add(p,m,g);const a=rounded(poly,r*.6),ip=inset(poly,d),b=rounded(ip,r),c=rounded(inset(ip,.014),r*.8);add(part,frame,frameRing(a,b,map,t,1));add(part,'rubber',frameRing(b,c,(x,y,q)=>map(x,y,q-.006),.012,1));add(glassPart,'glass',polyFill(b,map,-.012,1))}
@@ -91,7 +92,7 @@ function titan(mats){const K=new Kit(mats),z0=1.62,z1=3.42,yb=1.02,yt=3.02,w=1.2
  K.add('body','carpet',box(2.28,.05,1.75,0,1.36,2.5));seat(K,'body',.62,1.72,2.25,'seat2',.54);seat(K,'body',-.62,1.72,2.25,'seat2',.54);K.add('body','trim',rbox(.60,.40,1.2,.06,0,1.52,2.45));K.both('door*','trim',rbox(.03,.50,.95,.01,1.15,1.62,2.74));const sw=dash(K,mats,{x:.62,y:2.02,z:3.0,w:1.08,max:120,red:2400,sr:.235,tilt:.85,spokes:[-.3,PI+.3,-PI/2],old:1,ys:1.72,zs:2.25,fl:1.40,eye:[.62,2.50,2.36]});K.add('body','black',tube([[.22,1.5,2.75],[.26,1.98,2.66]],.012,8,6),put(new T.SphereGeometry(.032,12,8),.26,2.0,2.655));
  return{K,sw,eye:[.62,2.50,2.36],hood:[0,2.35,3.60],bump:[0,1.15,3.75],wheel:{rim:.53,style:'truck'},exhaust:[-.95,3.3,1.1],heads:[[.90,.86,3.58]],size:[2.5,3.3,7.2]}}
 
-export const BUILD={classic,ranger,titan};for(const k in FORGE)BUILD[k]=m=>forge(m,FORGE[k]);for(const k in DKF)BUILD[k]=m=>delik(m,DKF[k]());
+export const BUILD={classic,ranger,titan};for(const k in FORGE)BUILD[k]=m=>forge(m,{...FORGE[k],id:k});for(const k in DKF)BUILD[k]=m=>{const o=DKF[k](),s=DKS_[k];return delik(m,s?{...o,lux:{...o.lux,...s}}:o)};
 const NEWW=new Set(['star','y10','multi','mesh','turbo','blade','five','lux']),mkWheel_=(m,o)=>o.style==='dk'?wheel3(m,o):NEWW.has(o.style)?wheel2(m,wheel,o):wheel(m,o);
 export const mkWheel=mkWheel_;
 export const COLORS=[['Красный',0xa81e18],['Белый',0xe9e9e4],['Чёрный',0x0e0f11],['Графит',0x4a4f54],['Серебро',0xa9afb3],['Синий',0x0f3796],['Бирюза',0x0f7f7e],['Зелёный',0x12491f],['Беж',0xb9a27c],['Жёлтый',0xd79b12],['Оранжевый',0xc7521a],['Вишня',0x4f0f1a],['Ярко-жёлтый',0xffc702],['Лайм',0x7fb51e],['Фиолетовый',0x43209a],['Голубой',0x74bbe2]];

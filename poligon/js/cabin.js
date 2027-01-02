@@ -1,6 +1,7 @@
 // Салон: панель, руль, живые приборы, консоль, педали. Всё объёмное, своей геометрией
 import * as T from 'three';
 import {Q,Kit,patch,lerp,cl,ss,rbox,box,cyl,tube,put,mirror} from './carkit.js';
+import {helm,helmMats} from './helm.js';
 const PI=Math.PI,V=T.Vector3;
 // мягкая подсветка салона: днём свет из окон, ночью приборы. Значение ставит игра
 export const CAB={uCab:{value:new V(.2,.2,.2)}};
@@ -41,9 +42,7 @@ export function dash(K,mats,o){const S_=new T.Group;if(Q.k<1)return S_;const{x,y
  A('dashp',rbox(.43,.165,.13,.045,x,y+.052,z+.045));A('piano',rbox(.402,.146,.016,.010,x,y+.050,z-.018));face('gauge',.386,.1367,[x,y+.050,z-.0268]);A('dashp',put(patch((u,v)=>{const a=lerp(-1,1,u);return[a*.208,.139-.055*Math.pow(Math.abs(a),9)+.006*Math.sin(v*PI),lerp(.06,-.075,v)]},24,4,{t:.012}),x,y,z));
  // руль стоит так, чтобы приборы были видны в верхнем окне обода
  const tilt=Math.abs(o.tilt??.36),zw=z-.265,yc=y+.050,zr=zw+R*Math.sin(tilt),t=(eye[2]-zr)/(eye[2]-(z-.026)),yw=Math.max(eye[1]+(yc-eye[1])*t+.060-R*Math.cos(tilt),ys+.10+R*Math.cos(tilt)),q=new Kit(mats),I=(m,...g)=>q.add('s',m,...g),fb=!old&&R<.2,rr=old?(R>.2?.0165:.0135):.0165;
- const pt=a=>{let Y=Math.sin(a)*R;const X=Math.cos(a)*R;if(fb&&Y<-R*.84)Y=-R*.84-(-Y-R*.84)*.18;return[X,Y,0]};const ring=(a0,a1,r,m,n=40)=>I(m,tube(Array.from({length:n+1},(_,i)=>pt(lerp(a0,a1,i/n))),r,n*2,14));ring(0,2*PI,rr,'grip',72);if(!old){for(const c of[0,PI])ring(c-.36,c+.36,rr*1.10,'grip2',14);ring(PI/2-.045,PI/2+.045,rr*1.06,'accent',4);I('thread',tube(Array.from({length:61},(_,i)=>{const p=pt(i/60*2*PI),k=1-rr*.55/R;return[p[0]*k,p[1]*k,-rr*.86]}),.0011,120,4))}
- if(old){const sp=o.spokes||[0,PI,-PI/2];for(const a of sp)I('inb',put(rbox(R,.030,.012,.006,R/2,0,0),0,0,.012,0,0,a));I('inb',rbox(R*.95,.075,.035,.020,0,-.005,.002));I('steel',cyl(.026,.008,0,-.002,-.018,'z',24))}else{for(const s of[1,-1]){I('piano',put(rbox(R-.055,.046,.020,.009),s*(R/2+.022),-.004,.006,0,s*.10));I('steel',put(rbox(R-.085,.005,.022,.002),s*(R/2+.022),-.031,.004,0,s*.10));for(let i=0;i<2;i++)for(let j=0;j<2;j++)I('btn',rbox(.010,.007,.004,.002,s*(.090+i*.022),.005-j*.017,-.0075+.001*i));I('steel',put(rbox(.011,R*.80,.014,.005),s*.030,-R*.50,.008,0,0,s*.10));I('steel',put(rbox(.030,.105,.006,.003),s*(R*.66),.030,.034,0,0,-s*.12))}
-  I('dashp',rbox(.136,.092,.050,.028,0,-.002,-.004));I('inc',put(new T.TorusGeometry(.019,.0022,8,32),0,0,-.0305));I('piano',cyl(.018,.003,0,0,-.0300,'z',28));I('steel',rbox(.018,.0035,.003,.001,0,.0065,-.0325),rbox(.0035,.016,.003,.001,-.0075,-.0005,-.0325),rbox(.0035,.016,.003,.001,.0075,-.0005,-.0325))}
+ helmMats(mats,{});const{rim:pt}=helm(I,mats,{t:'round',thin:1,R,rb:rr,hub:'disc',sm:'bzl',sp:o.spokes||[0,PI,-PI/2],w0:R>.21?.070:.056,w1:R>.21?.050:.040,hole:R<.21?1:0,st:R>.21?0:1});
  const sg=q.build().s;S_.add(sg);S_.position.set(x,yw,zw);S_.rotation.order='XYZ';S_.rotation.x=tilt;
  {const L=z+.02-zw;A('dashp',put(rbox(.088,.066,L+.03,.026),x,yw-.045+L*.10,zw+L*.58,tilt*.35));for(const s of[1,-1])A('inb',tube([[x+s*.03,yw-.030,zw+.095],[x+s*.11,yw-.005,zw+.075],[x+s*.172,yw+.012,zw+.058]],.0062,12,8),put(cyl(.0085,.040,0,0,0,'x',12),x+s*.182,yw+.014,zw+.055,0,s*.15,s*.1))}
  // консоль между сиденьями

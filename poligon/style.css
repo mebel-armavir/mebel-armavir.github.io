@@ -87,3 +87,6 @@ header{display:flex;align-items:center;gap:18px;padding:18px clamp(16px,4vw,48px
 #top button.on,#fn button.on,#modes button.on,#shf button.on{background:#fff;color:#111;text-shadow:none}#bsnd[aria-pressed=false]{color:#ffb4a6}.ped::before,#hnd::before{content:"";position:absolute;inset:-12px;border-radius:inherit}
 
 #lap{position:absolute;left:50%;top:70px;transform:translateX(-50%);padding:6px 16px;border-radius:9px;background:#0d1416c9;display:flex;gap:12px;align-items:baseline;white-space:nowrap}#lap[hidden]{display:none}#lap span{font-size:14px;opacity:.85}#lap b{font:800 30px/1 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}#lap i{font-style:normal;font-size:14px;color:#ffc02e}@media(max-width:760px){#lap{top:182px}#lap span{display:none}}
+
+/* в салоне скорость и карта показаны на экранах машины */
+.ck #mini,.ck #street,.ck #dash{visibility:hidden}.ck #modes{top:68px;right:18px;bottom:auto}.touch.ck #modes{top:14px;bottom:auto;left:14px;right:auto;transform:none}@media(max-height:480px){.touch.ck #modes{top:10px;left:10px;width:236px}}@media(max-width:760px) and (min-height:481px){.touch.ck #modes{top:66px;left:14px}}
