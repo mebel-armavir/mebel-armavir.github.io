@@ -2,7 +2,7 @@
 // Дизайн, названия и эмблема свои: чужие модели, логотипы и чертежи не используются.
 import * as T from 'three';
 import {Q,Kit,geo,rbox,box,cyl,tube,put,lathe,mirror,pl,lerp,cl,ss,rounded,inset,patch} from './carkit.js';
-import {nets,cut,smo,smax,smin,sdP,extra,hex,under} from './forge.js';
+import {nets,cut,lips,smo,smax,smin,sdP,extra,hex,under} from './forge.js';
 import {lux} from './lux.js';
 import {rr,sweep,badge,word,foil,carbonT} from './lofts.js';
 const PI=Math.PI,H=Math.hypot,ab=Math.abs,ex=Math.exp,C_=Math.cos,S_=Math.sin,g2=(x,s)=>ex(-x*x/s/s);
@@ -63,11 +63,11 @@ export function delik(mats,o){const S=form(o),D=S.D,K=new Kit(mats),hi=Q.k===1,M
  X.lampB=(p,{d=.028,bars=[],r=.008,bw=.012,base='tlens'}={})=>{const q=region('b',p,{part:'tlamp*',mat:base,d:.004,r,lip:.002,lipm:'gloss',uv:()=>[0,0]});if(!q)return;for(const l of bars)X.bar('tlamp*','tail','b',l,bw,.014,{dp:-.001,r:.0045,n:7})};
  D.cuts?.(X);
  // --- панели ---
- const near=A=>{const o=[],a=D.hatch?-h:(D.zr2??(D.zs??0)-.55)-.85,b=D.zw+.20;for(let t=0;t<A.length;t+=3){const z=P[A[t]*3+2];if(z>a&&z<b)o.push(A[t],A[t+1],A[t+2])}return o};const gp=hi?.0024:0,panel=(name,f)=>{if(gp){const t=cut(M,cut(M,B,(x,y,z)=>f(x,y,z)+gp*3).b,(x,y,z)=>f(x,y,z)-gp*3).a;G('body','black',t,{off:-.0035});G('body','liner',near(t),{off:-.022,flip:true})}const q=cut(M,B,(x,y,z)=>f(x,y,z)+gp);skin(name,q.a);B=gp?cut(M,q.b,(x,y,z)=>f(x,y,z)-gp).b:q.b},skin=(name,A)=>{if(D.two){const r=cut(M,A,(x,y,z)=>D.two(x,y,z));G(name,D.twom||'aero',r.a);A=r.b}G(name,'paint',A);if(hi&&!/bumper|fender/.test(name))G(name,name==='body'||name==='door*'||name==='rdoor*'?'liner':'frame',name==='body'?near(A):A,{off:-.020,flip:true})};
+ const near=A=>{const o=[],a=D.hatch?-h:(D.zr2??(D.zs??0)-.55)-.85,b=D.zw+.20;for(let t=0;t<A.length;t+=3){const z=P[A[t]*3+2];if(z>a&&z<b)o.push(A[t],A[t+1],A[t+2])}return o};const gp=hi?.0024:0,panel=(name,f)=>{if(gp){const t=cut(M,cut(M,B,(x,y,z)=>f(x,y,z)+gp*3).b,(x,y,z)=>f(x,y,z)-gp*3).a;G('body','black',t,{off:-.0065});G('body','liner',near(t),{off:-.022,flip:true})}const q=cut(M,B,(x,y,z)=>f(x,y,z)+gp);if(gp){const r=cut(M,q.b,(x,y,z)=>f(x,y,z)-gp);skin(name,lips(M,S,q.a,q.seg,f,-gp,-1));B=lips(M,S,r.b,r.seg,f,gp,1)}else{skin(name,q.a);B=q.b}},skin=(name,A)=>{if(D.two){const r=cut(M,A,(x,y,z)=>D.two(x,y,z));G(name,D.twom||'aero',r.a);A=r.b}G(name,'paint',A);if(hi&&!/bumper|fender/.test(name))G(name,name==='body'||name==='door*'||name==='rdoor*'?'liner':'frame',name==='body'?near(A):A,{off:-.020,flip:true})};
  const zc=D.zw-.035,xh=D.xh?pl(D.xh):z=>S.plan(z)-.17,dR=(y,z)=>Ra+.045-H(z-zR,y-ya),z0=D.zd??zF-Ra-.10,sl=D.sl??.10,zhf=D.zhf??h-.28;
- if(!D.noh)panel('hood',(x,y,z)=>Math.max(x-xh(z),zc+.10*x*x-z,z-zhf+(D.hq??.30)*x*x,lo(x,y,z)-.10-y));
- const ztf=D.ztf??-h+.9,xt=D.xt??W-.24,ytl=D.ytl??.60;if(D.hatch)panel('trunk',(x,y,z)=>Math.max(x-Math.min(xt,D.wc-.05+.3*Math.max(0,bl+.1-y)),z-(D.zr-.012),ytl-y));else panel('trunk',(x,y,z)=>Math.max(x-xt-(D.xtq||0)*(z+h),z-ztf-(D.tq??-.1)*x*x,ytl-y,S.g1!=null&&y>S.top(z)+.03?.02:-1));
- const yl=yb+(D.sill??.11),yu=(x,y,z)=>y-lo(x,y,z)-.012-bt(z);if(D.doorf)panel('door*',(x,y,z)=>D.doorf(x,y,z,S));else panel('door*',(x,y,z)=>Math.max(z-z0-sl*(y-.6),zb-z-(D.dr??.03)*(y-.6),yl-y,yu(x,y,z),.45-x,dR(y,z)));if(D.doors!==2)panel('rdoor*',(x,y,z)=>Math.max(z-zb-(D.dr??.03)*(y-.6),yl-y,yu(x,y,z),.45-x,dR(y,z),(D.zq??-9)-z));
+ if(!D.noh)panel('hood',(x,y,z)=>Math.max(smax(x-xh(z),Math.max(zc+.10*x*x-z,z-zhf+(D.hq??.30)*x*x),.07),lo(x,y,z)-.10-y));
+ const ztf=D.ztf??-h+.9,xt=D.xt??W-.24,ytl=D.ytl??.60;if(D.hatch)panel('trunk',(x,y,z)=>Math.max(x-Math.min(xt,D.wc-.05+.3*Math.max(0,bl+.1-y)),z-(D.zr-.012),ytl-y));else panel('trunk',(x,y,z)=>Math.max(smax(x-xt-(D.xtq||0)*(z+h),Math.max(z-ztf-(D.tq??-.1)*x*x,ytl-y),.06),S.g1!=null&&y>S.top(z)+.03?.02:-1));
+ const yl=yb+(D.sill??.11),yu=(x,y,z)=>y-lo(x,y,z)-.012-bt(z);if(D.doorf)panel('door*',(x,y,z)=>D.doorf(x,y,z,S));else panel('door*',(x,y,z)=>Math.max(smax(Math.max(z-z0-sl*(y-.6),zb-z-(D.dr??.03)*(y-.6)),yl-y,.09),yu(x,y,z),.45-x,dR(y,z)));if(D.doors!==2)panel('rdoor*',(x,y,z)=>Math.max(smax(Math.max(z-zb-(D.dr??.03)*(y-.6),(D.zq??-9)-z),yl-y,.09),yu(x,y,z),.45-x,dR(y,z)));
  const bf=zF+Ra*.72,br=zR-Ra*.72,yf=D.ybf?pl(D.ybf):()=>.60,yr0=D.ybr?pl(D.ybr):()=>ytl-.01,yr=x=>Math.max(yr0(x),x<xt+.03?ytl+.02:-9);panel('bumperF',(x,y,z)=>Math.max(bf-z,y-yf(x)));panel('bumperR',(x,y,z)=>Math.max(z-br,y-yr(x)));panel('fender*',(x,y,z)=>Math.max(z0+sl*(y-.6)-z,.45-x,y-S.top(z)-.12));skin('body',B);
  // --- навесное ---
  D.deco?.(X);
