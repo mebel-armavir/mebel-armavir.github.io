@@ -32,7 +32,7 @@ export class Traffic{constructor(map,scene,n){this.m=map;this.s=scene;this.c=[];
    else{c.dead=(c.dead||0)+dt;const far=pl[0]&&pl[0].p.distanceTo(c.b.p)>160;if(c.dead>25&&far){c.dead=0;this.kin(c);c.b.w.set(0,0,0);c.v=0;c.s+=c.l.len*.4;c.yaw=null}}
    c.b.origin(c.g.position);c.g.quaternion.copy(c.b.q);const n=this.night,cam=this.cam||me?.p,D=cam?c.b.p.distanceToSquared(cam):0,N=c.near_;
    // вблизи подробная машина, дальше простая
-   if(c.id!=='titan'){const on=D<(N?.on?this.nr+7:this.nr)**2;if(on&&!N&&!this.made){this.made=1;const q=c.near_=botCar(c.id,c.i);q.on=0;c.g.add(q.g)}if(c.near_&&c.near_.on!==on){c.near_.on=on;c.near_.g.visible=on;c.far.visible=!on}}
+   if(c.id!=='titan'){const on=D<(N?.on?this.nr+7:this.nr)**2;if(on&&!N&&!this.made){this.made=1;const q=c.near_=botCar(c.id,c.i);q.on=0;c.g.add(q.g);q.g.traverse(m=>m.layers.set(1))}if(c.near_&&c.near_.on!==on){c.near_.on=on;c.near_.g.visible=on;for(const m of c.far.children)m.layers.set(on?2:0)}}
    const q=c.near_;if(q?.on){q.U.value.set((c.rl||0)%6.28318,c.st||0);if(q.tl)q.tl.emissiveIntensity=c.brk||!c.kin?3.0:n?.5:0;if(q.hd)q.hd.emissiveIntensity=n?2.1:.25}c.tl.emissiveIntensity=c.brk||!c.kin?3.6:n?1.3:0;c.hd.emissiveIntensity=n?3:.2;{const sh=D<65*65;c.g.visible=D<520*520;if(c.sh!==sh){c.sh=sh;for(const m of c.far.children)if(m.material!==c.gl)m.castShadow=sh&&!m.material.transparent}}}this.made=0;BNT.value=this.night?1:0}
  // позиция уже выставлена вручную, поэтому физике отдаём только скорость для расчёта удара
  before(){for(const c of this.c)if(c.kin){c.sv=c.b.p.clone()}}
