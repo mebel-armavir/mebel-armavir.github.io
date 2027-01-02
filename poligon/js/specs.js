@@ -1,7 +1,7 @@
 // Характеристики машин. Колёса: x — влево, z — вперёд. drive/brake/hand — доли.
 const axle=(z,x,y,R,w,o)=>[{x,y,z,R,w,...o,pair:0},{x:-x,y,z,R,w,...o,pair:0}];
 const wheels=(...ax)=>{const r=[];for(const a of ax){const i=r.length;a[0].pair=i+1;a[1].pair=i;r.push(...a)}return r};
-import {FSPECS} from './garage.js';import {DKS} from './collect.js';
+import {FIT} from './real.js';import {FSPECS} from './garage.js';import {DKS} from './collect.js';
 export const SPECS={...DKS,...FSPECS,
  concept:{cls:'Особые',name:'Concept GT',kind:'Суперкар',info:'Концепт Khronos, не серийная машина',mass:1420,com:[0,.44,-.08],inertia:[1900,2250,560],boxes:[{c:[0,.50,.0],h:[.93,.27,2.12]},{c:[0,.86,-.25],h:[.66,.22,1.05]}],
   wheels:wheels(axle(1.32,.80,.345,.345,.26,{steer:1,brake:1.25,drive:.35}),axle(-1.30,.80,.355,.355,.31,{drive:.65,brake:.75,hand:1})),travel:.10,freq:2.3,damp:.62,arb:.55,
@@ -16,3 +16,4 @@ export const SPECS={...DKS,...FSPECS,
   wheels:wheels(axle(2.35,1.02,.60,.60,.38,{steer:1,brake:1.1,drive:.34}),axle(-1.25,1.02,.60,.60,.40,{drive:.33,brake:.95,hand:1}),axle(-2.60,1.02,.60,.60,.40,{drive:.33,brake:.95,hand:1})),travel:.22,freq:1.35,damp:.45,arb:.35,
   torque:[[600,1000],[1100,1450],[1500,1500],[1900,1350],[2300,1050],[2600,700]],idle:650,red:2450,launch:1300,gears:[7.8,5.2,3.6,2.5,1.75,1.27,1],rev:7.4,final:5.4,shiftT:.42,brakeE:520,grip:.80,cda:5.6,lift:0,steerMax:.66,steerV:10,brakeT:13500,handT:16000,lsd:900,sound:{cyl:6,base:.55,rough:1}}
 };
+for(const k in SPECS)if(FIT[k])SPECS[k].fit=FIT[k];
