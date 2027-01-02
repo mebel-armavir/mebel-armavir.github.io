@@ -5,7 +5,15 @@ import './env.js';
 const N=256,S=320,TX=S/N,RK=26,H=T.DataUtils.toHalfFloat;
 {const C=T.ShaderChunk;let k=C.lights_fragment_begin;k=k.replace('#if ( SPOT_LIGHT_MAP_INDEX < NUM_SPOT_LIGHT_MAPS )','#if 0');
 k=k.replace('#if ( NUM_RECT_AREA_LIGHTS > 0 ) && defined( RE_Direct_RectArea )',`#if ( NUM_SPOT_LIGHT_MAPS > 0 ) && defined( RE_Direct )
-{vec4 m0_=texelFetch(spotLightMap[0],ivec2(0,0),0),m1_=texelFetch(spotLightMap[0],ivec2(1,0),0);if(m1_.w>0.){vec3 wp_=cameraPosition+geometryPosition*mat3(viewMatrix);vec2 c_=(m0_.xy*1024.+m0_.zw)*16.,u_=(wp_.xz-c_)/${S}.+.5,b_=abs(u_-.5);if(max(b_.x,b_.y)<.485){vec4 l_=texture2D(spotLightMap[0],u_);if(l_.x>.0015){vec3 q_=l_.yzw/l_.x;vec3 d_=vec3(q_.x*128.+c_.x-wp_.x,q_.z*64.+m1_.y-wp_.y,q_.y*128.+c_.y-wp_.z);float up_=smoothstep(-1.5,1.,d_.y),e_=l_.x*up_*m1_.w*(1.-smoothstep(.40,.485,max(b_.x,b_.y)));d_.y=max(d_.y,.5);directLight.direction=normalize((viewMatrix*vec4(d_,0.)).xyz);directLight.color=vec3(1.,.72,.42)*e_*8.2;directLight.visible=true;RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);reflectedLight.indirectDiffuse+=material.diffuseColor*vec3(1.,.74,.46)*e_*.50;}}}}
+{vec4 m0_=texelFetch(spotLightMap[0],ivec2(0,0),0),m1_=texelFetch(spotLightMap[0],ivec2(1,0),0);if(m1_.w>0.){vec3 wp_=cameraPosition+geometryPosition*mat3(viewMatrix);vec2 c_=(m0_.xy*1024.+m0_.zw)*16.,u_=(wp_.xz-c_)/${S}.+.5,b_=abs(u_-.5);if(max(b_.x,b_.y)<.485){vec4 l_=texture2D(spotLightMap[0],u_);if(l_.x>.0015){vec3 q_=l_.yzw/l_.x;vec3 d_=vec3(q_.x*128.+c_.x-wp_.x,q_.z*64.+m1_.y-wp_.y,q_.y*128.+c_.y-wp_.z);float up_=smoothstep(-1.5,1.,d_.y),e_=l_.x*up_*m1_.w*(1.-smoothstep(.40,.485,max(b_.x,b_.y)));d_.y=max(d_.y,.5);directLight.direction=normalize((viewMatrix*vec4(d_,0.)).xyz);directLight.color=vec3(1.,.72,.42)*e_*8.2;directLight.visible=true;vec3 s0_=reflectedLight.directSpecular;
+#ifdef USE_CLEARCOAT
+vec3 k0_=clearcoatSpecularDirect;
+#endif
+RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);reflectedLight.directSpecular=s0_+min(reflectedLight.directSpecular-s0_,vec3(.85));
+#ifdef USE_CLEARCOAT
+clearcoatSpecularDirect=k0_+min(clearcoatSpecularDirect-k0_,vec3(.75));
+#endif
+reflectedLight.indirectDiffuse+=material.diffuseColor*vec3(1.,.74,.46)*e_*.50;}}}}
 #endif
 #if ( NUM_RECT_AREA_LIGHTS > 0 ) && defined( RE_Direct_RectArea )`);C.lights_fragment_begin=k}
 export class LampMap{constructor(head){this.f=new Float32Array(N*N*4);this.h=new Uint16Array(N*N*4);const t=this.t=new T.DataTexture(this.h,N,N,T.RGBAFormat,T.HalfFloatType);t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;head.map=t;this.c=[1e9,1e9];this.on=-1;this.K=[]}
